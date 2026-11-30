@@ -1,19 +1,28 @@
 import { randomUUID } from 'node:crypto'
-import { discoverRefKey } from '../shared/discover-key'
 import type { DiscoverSource } from '../shared/discover-source'
 import type { RunParams } from '../shared/run-params'
+import { referencedDir } from '../shared/runnable'
 import { configOwnerKey } from '../shared/tree-entry'
-import type { EditableRunConfig, EditableRunConfigInput, RunConfig } from '../shared/types'
-import { liveReferencedKeys } from './discovery'
+import type {
+  EditableRunConfig,
+  EditableRunConfigInput,
+  ReferencedRunConfig,
+  RunConfig
+} from '../shared/types'
+import { isReferenceAlive } from './discovery'
 import { deleteRunParams, getConfigs, getProjects, setConfigs, setRunParams } from './store'
 import { projectDiscovery } from './wsl-discovery'
 
 // —— 纯核心（供测试） ——
 
-/** 晋升：若 (projectPath, source, scriptName) 尚无引用型配置，则追加一条；否则原样返回。 */
+/**
+ * 晋升：若 (projectPath, dir, source, scriptName) 尚无引用型配置，则追加一条；否则原样返回。
+ * dir 为清单所在的子目录，项目根为空串（落盘时不写这一项，同没有子目录之前的档案）。
+ */
 export function promote(
   configs: RunConfig[],
   projectPath: string,
+  dir: string,
   source: DiscoverSource,
   scriptName: string,
   id: string
@@ -22,28 +31,23 @@ export function promote(
     (c) =>
       c.kind === 'referenced' &&
       c.projectPath === projectPath &&
+      referencedDir(c) === dir &&
       c.source === source &&
       c.scriptName === scriptName
   )
   if (exists) return configs
-  return [...configs, { id, kind: 'referenced', projectPath, source, scriptName }]
+  return [
+    ...configs,
+    { id, kind: 'referenced', projectPath, ...(dir === '' ? {} : { dir }), source, scriptName }
+  ]
 }
 
-/**
- * 对账：删除「引用键已不在存活集合」的引用型配置。
- * - alive 缺项目：保留（未登记，交由 removeProject）
- * - alive 为 null：保留（探测快照不可用，防误删）
- */
+/** 对账：删除所引用的清单脚本 / 约定命令已不在的引用型配置（还在不在由 isAlive 判断）。 */
 export function reconcile(
   configs: RunConfig[],
-  aliveByProject: Map<string, Set<string> | null>
+  isAlive: (config: ReferencedRunConfig) => boolean
 ): RunConfig[] {
-  return configs.filter((c) => {
-    if (c.kind !== 'referenced') return true
-    const alive = aliveByProject.get(c.projectPath)
-    if (alive === undefined || alive === null) return true
-    return alive.has(discoverRefKey(c.source, c.scriptName))
-  })
+  return configs.filter((c) => c.kind !== 'referenced' || isAlive(c))
 }
 
 // —— store 包装 ——
@@ -51,27 +55,30 @@ export function reconcile(
 /** 运行 / 选中一条探测脚本时调用：若尚未晋升，则创建引用型配置并落盘。 */
 export function promoteScript(
   projectPath: string,
+  dir: string,
   source: DiscoverSource,
   scriptName: string
 ): void {
-  setConfigs(promote(getConfigs(), projectPath, source, scriptName, randomUUID()))
+  setConfigs(promote(getConfigs(), projectPath, dir, source, scriptName, randomUUID()))
 }
 
 /**
  * 依据各项目当前清单脚本与约定指纹做一次对账；落盘并返回**被删除的配置**（供调用方销毁其会话）。
- * WSL 项目还没读到过探测结果时不对账（保留引用）。
+ * 项目未登记（交由 removeProject）、WSL 项目还没读到过探测结果时不对账（保留引用）。
  */
 export function reconcileConfigs(): RunConfig[] {
-  const aliveByProject = new Map(
-    getProjects().map((p) => {
-      const snapshot = projectDiscovery(p.path)
-      const alive =
-        snapshot === null ? null : liveReferencedKeys(snapshot.scripts, snapshot.fingerprints)
-      return [p.path, alive] as const
-    })
-  )
   const before = getConfigs()
-  const after = reconcile(before, aliveByProject)
+  const discoveryByProject = new Map(
+    getProjects().map((p) => [p.path, projectDiscovery(p.path, before)])
+  )
+  const after = reconcile(before, (c) => {
+    const discovery = discoveryByProject.get(c.projectPath)
+    return (
+      discovery === undefined ||
+      discovery === null ||
+      isReferenceAlive(discovery, referencedDir(c), c.source, c.scriptName)
+    )
+  })
   const afterIds = new Set(after.map((c) => c.id))
   const removed = before.filter((c) => !afterIds.has(c.id))
   if (removed.length) setConfigs(after)

@@ -21,7 +21,12 @@ import {
   resolveGitDirs,
   type GitDirs
 } from './git-exec'
-import { isPathInside, relativeInside } from './project-watch-classify'
+import {
+  hasSkippedSegment,
+  isPathInside,
+  isSkippedScanDir,
+  relativeInside
+} from './project-watch-classify'
 import { toSlashPath } from './sys-path'
 
 /** 主进程里的仓库条目：比渲染端多出监听与写动作队列要的信息。 */
@@ -30,15 +35,6 @@ export interface ProjectRepo extends GitRepo {
   gitDirs: GitDirs | null
   /** 子模块所属的上级仓库（ProjectRepo.path）：子模块里的变化也会改上级的工作区状态；其余为 null */
   superPath: string | null
-}
-
-/** 发现时不进的目录名：隐藏目录与 node_modules。 */
-export function isSkippedScanDir(name: string): boolean {
-  return name.startsWith('.') || name === 'node_modules'
-}
-
-function hasSkippedSegment(rel: string): boolean {
-  return rel.split(/[/\\]/).some((seg) => seg !== '' && isSkippedScanDir(seg))
 }
 
 /** `ls-files --others --exclude-standard -z` 里的嵌套仓库：以 `/` 结尾的条目，去掉尾斜杠（相对 cwd，`/` 分隔）。 */

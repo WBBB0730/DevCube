@@ -29,7 +29,7 @@
 15. 作为用户，我想让引用型配置**完全不可自定义**（名字即 script 名，无自定义命令/cwd/env），以便它保持"就是这条 script"的纯粹语义。
 16. 作为用户，当引用型配置的来源消失（清单脚本从 `package.json` 删掉，或约定指纹不再成立）时，我想让它**自动删除**，以便"我的配置"里不留悬空项，且不会丢失任何我手工填的内容。
 17. 作为用户，我想**新建一条命令型 Run Configuration**（命令行 + 工作目录 + 环境变量），以便运行任意命令（如 `docker compose up`）。
-18. 作为用户，我想给命令型配置设置**相对项目根的自定义 cwd**，以便在子目录里运行命令（也用作 monorepo 子包的轻量绕过）。
+18. 作为用户，我想给命令型配置设置**相对项目根的自定义 cwd**，以便在子目录里运行命令。
 19. 作为用户，我想给命令型配置设置**环境变量**，叠加在继承的环境之上，以便注入 `NODE_ENV` 之类。
 20. 作为用户，当我想给某条 Discovered Script 加环境变量/改 cwd/改命令时，我想**新建命令型配置**来承载定制，以便引用型保持纯净、我的定制独立持久化且永不被自动删。
 21. 作为用户，我想给每条配置一个**运行按钮**和一个**更多按钮**，以便快速启动或访问其操作。
@@ -62,6 +62,7 @@
 47. 作为用户，我想让候补菜单按来源用**小标题**分组，以便一眼分辨 scripts 与各约定。
 48. 作为用户，我想让不同来源下的同名项各自晋升，以便 scripts 的 `test` 与 Go 的 `test` 互不覆盖。
 49. 作为用户，我想在左树已晋升配置上仍能靠名字认出约定项，并与清单脚本晋升项并列，以便多生态项目也好扫一眼。
+50. 作为用户，我想子目录里的清单也被检测，并在那个子目录里运行，以便 web、app、后端放在同一个仓库里的项目不用拆成几个 Project（见 `docs/prd/discovered-script-subdirs.md`）。
 
 ## Implementation Decisions
 
@@ -70,34 +71,34 @@
 **数据模型。**
 
 - **Project**：以**绝对路径**为标识的文件夹。
-- **Discovered Script**：从该 Project 根实时派生，**不持久化**；只看顶层，不展开 workspace。来源两类：清单脚本（顶层 `package.json` 的 `scripts`）与约定命令（按项目根指纹给出，见下「约定命令」）。
+- **Discovered Script**：从该 Project 实时派生，**不持久化**；项目根之外，项目里有清单的子目录也各自派生（`docs/prd/discovered-script-subdirs.md`）。来源两类：清单脚本（`package.json` 的 `scripts`）与约定命令（按清单所在目录的指纹给出，见下「约定命令」）。
 - **Run Configuration**，两型：
-  - **引用型**：只存 `(Project, 来源, 名)` 的引用，落盘必须带来源、不做旧档案兼容（ADR-0020）；运行时才按来源解析命令、随来源同步；无任何可自定义字段；来源消失即删。
+  - **引用型**：只存 `(Project, 子目录, 来源, 名)` 的引用，落盘必须带来源（ADR-0020），清单在项目根时不写子目录一项（ADR-0067）；运行时才按来源解析命令、随来源同步；无任何可自定义字段；来源消失即删。
   - **命令型**：存命令行 + 可选 cwd（相对项目根解析，默认根）+ 环境变量（叠加于继承环境）；完全独立，不引用、不随 script 变，永不自动删。命令、cwd 与环境变量的值里可以留参数，每次运行前填值（`docs/prd/run-config-params.md`）。
 - **Run Session**：仅存在于主进程的临时执行实例；一条配置**至多一个活跃会话**（单实例）；不同配置可并发。
 
-**约定命令**（来源 → 指纹 → 名与命令；cwd 恒为项目根）：
+**约定命令**（来源 → 指纹 → 名与命令；指纹看项目根与各有清单的子目录，cwd 为指纹所在的目录）：
 
 - **go**（`go.mod`）：`run` → `go run .`；`test` → `go test ./...`；`build` → `go build`。
 - **cargo**（`Cargo.toml`）：`run` / `test` / `build` / `check` → 对应 `cargo …`。
 - **flutter**（`pubspec.yaml` 且声明 flutter SDK 依赖）：`run` / `test` / `analyze` → 对应 `flutter …`。
-- **dotnet**（项目根存在 `*.csproj` 或 `*.sln`）：`run` / `test` / `build` → 对应 `dotnet …`。
+- **dotnet**（目录里存在 `*.csproj` 或 `*.sln`）：`run` / `test` / `build` → 对应 `dotnet …`。
 - **compose**（`compose.yaml` / `compose.yml` / `docker-compose.yaml` / `docker-compose.yml`）：`up` → `docker compose up`；`up -d` → `docker compose up -d`。
 
 同一 Project 可同时命中多个来源；候补菜单按来源用小标题分组，未命中的来源不出现空组。
 
 **关键规则。**
 
-- **晋升**：选中或运行一条 Discovered Script 即把它转成一条引用型 Run Configuration，按 `(Project, 来源, 名)` 去重（跨来源同名互不覆盖），候补区不再展示它。
+- **晋升**：选中或运行一条 Discovered Script 即把它转成一条引用型 Run Configuration，按 `(Project, 子目录, 来源, 名)` 去重（跨子目录、跨来源同名互不覆盖），候补区不再展示它。
 - **对账（reconcile）**：清单或约定指纹变化时和每次 App 启动时都重新派生 Discovered Script 并比对——新增的进候补；清单脚本对照当前 scripts、约定命令对照指纹是否仍命中，消失的对应引用型配置直接删除；script 改名视作"删旧出新"。
-- **执行**：引用型按来源解析命令（清单脚本跑 `<探测到的 PM> run <名>`，约定命令跑该约定的固定命令行），cwd 恒为项目根（避免"解析哪个 package.json"的歧义）；命令型跑用户命令、cwd 按相对项目根解析；两者都经登录 shell 起 PTY。posix 用 `$SHELL`（缺省 zsh）；Windows 用应用偏好（默认 Git Bash，可改 PowerShell / cmd；未检测到 Git Bash 时偏好里该项置灰，若偏好仍为它则运行时回退 PowerShell，见 ADR-0022）。Terminal 与 Run Session 共用同一解析结果。
+- **执行**：引用型按来源解析命令（清单脚本跑 `<探测到的 PM> run <名>`，约定命令跑该约定的固定命令行），cwd 为清单所在的目录（项目根或子目录），清单脚本的包管理器取从该目录往上最近的 lockfile；命令型跑用户命令、cwd 按相对项目根解析；两者都经登录 shell 起 PTY。posix 用 `$SHELL`（缺省 zsh）；Windows 用应用偏好（默认 Git Bash，可改 PowerShell / cmd；未检测到 Git Bash 时偏好里该项置灰，若偏好仍为它则运行时回退 PowerShell，见 ADR-0022）。Terminal 与 Run Session 共用同一解析结果。
 - **重新运行**：先杀整棵进程树再重启，复用同一运行会话 Tab。
 
 **IPC 边界。** 打开项目文件夹（`shell.openPath`）与「打开于」都只放行已登记的项目路径。主进程主动推给渲染端：会话输出增量、会话状态变更（运行中/成功/失败）、Discovered Script 增删、引用型配置被自动删除。
 
 **打开于。** 项目「更多」/右键菜单提供「打开于」子菜单（字母序：Claude、Codex、Cursor、T3 Code）。探测本机已安装的桌面端（应用路径或官方 CLI），只展示已安装项；全部未装时隐藏整个「打开于」子菜单；复用上次探测结果渲染并在打开菜单时后台静默刷新。唤起方式见 ADR-0018：各工具走官方推荐入口，跨 macOS / Windows / Linux 适配。子项前缀品牌图标：Claude 用 Claude Desktop App 图标、Codex 用官方浅色标（蓝云 `>_`）、Cursor 与 T3 Code 用各自官方 macOS App 图标（含 squircle 遮罩）。
 
-**文件监听。** discovery 只**响应**每个 Project 根级的 `package.json` / lockfile / 约定指纹（不因整树事件对账）；与 Files / Git 共用每项目一条 @parcel/watcher 原生递归订阅（ADR-0021），由分类层挑出根级变更。
+**文件监听。** discovery 只**响应**项目根与子目录里的 `package.json` / lockfile / 约定指纹（隐藏目录与 `node_modules` 里的不管，不因整树事件对账）；与 Files / Git 共用每项目一条 @parcel/watcher 原生递归订阅（ADR-0021），由分类层挑出这些变更。
 
 ## Testing Decisions
 
@@ -108,7 +109,7 @@
 - **探测**：各指纹命中/未命中时的约定命令（含 Flutter 有无 flutter SDK、Compose 文件名变体、.NET csproj/sln）；多来源并存时合并且来源可分，未命中不产出该来源项。
 - **晋升与去重**：选中或运行 Discovered Script 后它变成引用型配置、并从候补区按 `(Project, 来源, 名)` 去重消失；跨来源同名不合并。
 - **对账**：`package.json` 增/删/改名 script 时，候补新增、引用型配置在 script 消失时被删、改名走"删旧出新"；指纹消失删该来源全部约定引用，其它来源不受影响；App 启动时的一次性对账等价于监听路径。
-- **路径分类**：根级 `package.json` / lockfile / 约定指纹归入 discovery，非根级同名文件不归入。
+- **路径分类**：`package.json` / lockfile / 约定指纹归入 discovery 并带上所在的目录，隐藏目录与 `node_modules` 里的不归入。
 - **包管理器探测**：不同 lockfile 组合下解析出正确的 PM，无 lockfile 时回退 npm。
 - **引用型命令解析与同步**：清单脚本解析为 `pm run` 且随 script 内容变化；约定命令解析为该约定的固定命令行。
 - **命令型 cwd 解析**：相对项目根正确拼接，默认根。
@@ -126,7 +127,6 @@
 - OS 系统通知（靠左树状态点提示崩溃/退出）。
 - **Compound / 一键启动多个**（最贴合聚合诉求，列为紧随其后的下一迭代，但不在本 MVP）。
 - 项目分组。
-- monorepo / workspace 自动展开（子包各自作为 Project 添加，或用命令型配置的自定义 cwd 绕过）。
 - 配置的仓库内共享/提交、跨机同步。
 - 更多清单脚本源（Composer / Deno / Task / Just 等）。
 - Makefile、Xcode scheme、全量 Gradle/Maven 任务列举。

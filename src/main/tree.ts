@@ -1,5 +1,5 @@
 import { getConfigs, getProjects } from './store'
-import { discoverScripts, NO_FINGERPRINTS } from './discovery'
+import { discoverScripts } from './discovery'
 import { projectDiscovery } from './wsl-discovery'
 import { configOwnerKey } from '../shared/tree-entry'
 import type { ProjectNode } from '../shared/types'
@@ -25,19 +25,11 @@ export function clearProjectWorktreeOf(projectPath: string): void {
 export function buildTree(): ProjectNode[] {
   const configs = getConfigs()
   return getProjects().map((project) => {
-    const snapshot = projectDiscovery(project.path)
+    const discovery = projectDiscovery(project.path, configs)
     return {
       project,
-      packageManager: snapshot?.packageManager ?? null,
-      discovered:
-        snapshot === null
-          ? []
-          : discoverScripts(
-              project.path,
-              snapshot.scripts ?? {},
-              snapshot.fingerprints ?? NO_FINGERPRINTS,
-              configs
-            ),
+      packageManager: discovery?.get('')?.packageManager ?? null,
+      discovered: discovery === null ? [] : discoverScripts(project.path, discovery, configs),
       configs: configs.filter((c) => configOwnerKey(c) === project.path),
       worktreeOf: worktreeOfByProject.get(project.path) ?? null
     }

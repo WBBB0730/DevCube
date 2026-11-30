@@ -62,7 +62,6 @@ import type {
   ProjectSortMode,
   ProjectSortPrefs,
   RunConfig,
-  RunTarget,
   SessionState,
   SessionStatus
 } from '@shared/types'
@@ -81,7 +80,7 @@ import {
   DISCOVER_SOURCE_ORDER,
   type DiscoverSource
 } from '@shared/discover-source'
-import { configKey, scriptKey } from '@shared/runnable'
+import { configKey, configLabel, plainRunnableName, scriptKey } from '@shared/runnable'
 import { filterTreeEntries, sortTreeEntries } from '@shared/project-sort'
 import { SHORTCUT } from '@shared/shortcut-label'
 import { copyablePath } from '@shared/wsl-path'
@@ -92,7 +91,19 @@ import { TREE_FOCUS_GROUP, TREE_ROW_SELECTED } from '@renderer/components/ui/tre
 import { treeStickyLayout } from '@renderer/lib/tree-sticky'
 import { cn } from '@renderer/lib/utils'
 import { BAR_INPUT_ICON, BarInput, clearBarInputOnEscape } from '@renderer/components/ui/bar-input'
-import { Popover, PopoverContent, PopoverTrigger } from '@renderer/components/ui/popover'
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger
+} from '@renderer/components/ui/combobox'
+import { RunnableName } from '@renderer/components/RunnableName'
 import { LinuxMark } from '@renderer/components/ui/linux-mark'
 import { wslToLinuxPath } from '@shared/wsl-path'
 import {
@@ -1462,9 +1473,14 @@ function EntryConfigList({ entry }: { entry: TreeEntry }): React.JSX.Element {
   )
 }
 
-function groupDiscovered(
-  discovered: DiscoveredScript[]
-): Array<{ source: DiscoverSource; items: DiscoveredScript[] }> {
+/** 候补菜单的一组：一个来源下的探测脚本（形状即 Combobox 的分组，items 为组内各项）。 */
+interface DiscoveredGroup {
+  source: DiscoverSource
+  items: DiscoveredScript[]
+}
+
+/** 按来源分组（来源的固定顺序）；组内保持探测结果给的顺序：项目根的在前，其后按子目录。 */
+function groupDiscovered(discovered: DiscoveredScript[]): DiscoveredGroup[] {
   const bySource = new Map<DiscoverSource, DiscoveredScript[]>()
   for (const s of discovered) {
     const list = bySource.get(s.source)
@@ -1477,14 +1493,36 @@ function groupDiscovered(
   }))
 }
 
-// 探测脚本收进一个临时弹出菜单（Base UI Popover），菜单项与配置行同款样式。
-// 受控 open：菜单项被选中或运行即刻关闭（选中即晋升，行随之移出候补区）。
+/** 候补菜单里筛选一条探测脚本用的文字：子目录与名字都能搜到（null 即没有选中项，这个下拉恒为如此）。 */
+function discoveredFilterText(script: DiscoveredScript | null): string {
+  if (script === null) return ''
+  return script.dir === '' ? script.name : `${script.dir} ${script.name}`
+}
+
+// 探测脚本收进一个可筛选的下拉（ui/combobox，同其它带筛选框的下拉：打开即聚焦筛选框，↑↓ 挑、回车选，Esc 收起）。
+// 按来源分组，条目与左树的配置行同一写法（状态点 + 名字，子目录在下一行；行间 2px 的缝）。选中一条即晋升进「我的配置」
+// 并收起；条目上的运行钮则晋升并运行。
 function DiscoveredMenu({ discovered }: { discovered: DiscoveredScript[] }): React.JSX.Element {
   const [open, setOpen] = useState(false)
+  const run = useApp((s) => s.run)
+  const selectScript = useApp((s) => s.selectScript)
+  const groups = useMemo(() => groupDiscovered(discovered), [discovered])
   return (
     <div className="mt-0.5">
-      <Popover open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
-        <PopoverTrigger
+      <Combobox<DiscoveredScript | null>
+        items={groups}
+        value={null}
+        onValueChange={(script) => {
+          if (script === null) return
+          const { projectPath, dir, source, name } = script
+          selectScript(projectPath, dir, source, name, scriptKey(projectPath, dir, source, name))
+        }}
+        itemToStringLabel={discoveredFilterText}
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <ComboboxTrigger
+          chevron={false}
           className={cn(ROW, 'w-full text-muted-foreground hover:bg-[var(--bg-row-hover)]')}
         >
           {/* 占位补齐折叠箭头列；文案接着圆点列起始，与配置的状态点对齐 */}
@@ -1498,32 +1536,61 @@ function DiscoveredMenu({ discovered }: { discovered: DiscoveredScript[] }): Rea
           <span className="flex size-7 shrink-0 items-center justify-center">
             <ChevronRight className="size-4 shrink-0" />
           </span>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-60 p-1">
-          {groupDiscovered(discovered).map(({ source, items }) => (
-            <div key={source} className="mb-1 last:mb-0">
-              <div className="px-2 py-1 text-[11px] font-medium text-[var(--fg-disabled)]">
-                {DISCOVER_SOURCE_LABELS[source]}
-              </div>
-              {items.map((s) => (
-                <RunnableRow
-                  key={`${s.source}\0${s.name}`}
-                  label={s.name}
-                  rkey={scriptKey(s.projectPath, s.source, s.name)}
-                  target={{
-                    type: 'script',
-                    projectPath: s.projectPath,
-                    source: s.source,
-                    name: s.name
+        </ComboboxTrigger>
+        {/* 定宽：同触发行（左树的宽度），名字或子目录过长时截断，不把弹层撑宽 */}
+        <ComboboxContent align="end" className="w-[var(--anchor-width)]">
+          <ComboboxInput placeholder="筛选配置…" />
+          <ComboboxEmpty>没有匹配的配置</ComboboxEmpty>
+          <ComboboxList>
+            {(group: DiscoveredGroup) => (
+              <ComboboxGroup
+                key={group.source}
+                items={group.items}
+                className="flex flex-col gap-0.5"
+              >
+                <ComboboxGroupLabel>{DISCOVER_SOURCE_LABELS[group.source]}</ComboboxGroupLabel>
+                <ComboboxCollection>
+                  {(script: DiscoveredScript) => {
+                    const { projectPath, dir, source, name } = script
+                    const rkey = scriptKey(projectPath, dir, source, name)
+                    return (
+                      <ComboboxItem
+                        key={rkey}
+                        value={script}
+                        indicator={false}
+                        className={cn(RUNNABLE_ROW, dir !== '' && RUNNABLE_ROW_TWO_LINES)}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <RunnableLead status="idle" name={name} dir={dir} />
+                          <button
+                            type="button"
+                            title="运行"
+                            className={cn(
+                              RUN_BTN,
+                              'hidden hover:bg-[var(--bg-button-hover)] group-data-[highlighted]:flex'
+                            )}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setOpen(false)
+                              run(
+                                { type: 'script', projectPath, dir, source, name },
+                                rkey,
+                                projectPath
+                              )
+                            }}
+                          >
+                            <Play className="size-4" />
+                          </button>
+                        </span>
+                      </ComboboxItem>
+                    )
                   }}
-                  entryKey={s.projectPath}
-                  onAction={() => setOpen(false)}
-                />
-              ))}
-            </div>
-          ))}
-        </PopoverContent>
-      </Popover>
+                </ComboboxCollection>
+              </ComboboxGroup>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
     </div>
   )
 }
@@ -1548,52 +1615,66 @@ function SortableConfigRow({ config }: { config: RunConfig }): React.JSX.Element
       {...attributes}
       {...listeners}
     >
-      <RunnableRow
-        label={config.kind === 'referenced' ? config.scriptName : config.name}
-        rkey={configKey(config)}
-        target={{ type: 'config', id: config.id }}
-        entryKey={configOwnerKey(config)}
-        config={config}
-        indent
-        isDragging={isDragging}
-      />
+      <ConfigRow config={config} isDragging={isDragging} />
     </div>
   )
 }
 
-function RunnableRow({
-  label,
-  rkey,
-  target,
-  entryKey,
-  config,
-  indent,
-  isDragging,
-  onAction
+/** 空闲时的运行钮（配置行与候补菜单的条目共用；显示时机与 hover 底色各处另给）。 */
+const RUN_BTN = cn(BTN, 'text-[var(--run-glyph)]')
+/** 候补菜单条目的行：高、字号同左树的配置行（覆盖 ComboboxItem 自带的内边距与字号）。 */
+const RUNNABLE_ROW = 'h-10 py-0 text-[14px] transition-colors'
+/** 带子目录的行分两行（见 RunnableName 的 stacked），行高放到 46px；配置行与候补菜单的条目共用。 */
+const RUNNABLE_ROW_TWO_LINES = 'h-[46px]'
+
+/** 配置行与候补菜单条目共用的开头：状态点 + 名字（清单在子目录里的，子目录在下一行）。 */
+function RunnableLead({
+  status,
+  name,
+  dir
 }: {
-  label: string
-  rkey: string
-  target: RunTarget
-  /** 所属左树条目（Project 路径、`server:<id>` 或 `datasource:<id>`） */
-  entryKey: string
-  config?: RunConfig
-  indent?: boolean
-  isDragging?: boolean
-  /** 选中或运行后回调（探测脚本弹出菜单用它及时关闭） */
-  onAction?: () => void
+  status: SessionStatus | 'idle'
+  name: string
+  /** 清单所在的子目录；项目根（及命令型配置）为空串 */
+  dir: string
 }): React.JSX.Element {
-  // 仅配置行右键；探测脚本无更多菜单，不加右键。
+  return (
+    <>
+      <span className="flex size-4 shrink-0 items-center justify-center">
+        <StatusDot status={status} />
+      </span>
+      <RunnableName
+        name={name}
+        dir={dir}
+        stacked
+        title={dir === '' ? undefined : plainRunnableName(name, dir)}
+        className="flex-1"
+      />
+    </>
+  )
+}
+
+/** 左树的一条配置：状态点 + 名字 + 运行 / 重新运行、停止或「更多」；右键同「更多」。 */
+function ConfigRow({
+  config,
+  isDragging
+}: {
+  config: RunConfig
+  isDragging: boolean
+}): React.JSX.Element {
+  const rkey = configKey(config)
+  const entryKey = configOwnerKey(config)
+  const { name, dir } = configLabel(config)
   const status = useApp((s) => s.sessions[rkey]?.status ?? 'idle')
   const selected = useApp((s) => s.selectedKey === rkey)
   const run = useApp((s) => s.run)
   const stop = useApp((s) => s.stop)
   const select = useApp((s) => s.select)
-  const selectScript = useApp((s) => s.selectScript)
   const running = status === 'running'
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   // 菜单开着时指针已离行，`:hover` 会丢；保持与 hover 相同的行底 / 按钮可见性。
-  const rowHoverLike = !!isDragging || contextMenuOpen || moreMenuOpen
+  const rowHoverLike = isDragging || contextMenuOpen || moreMenuOpen
   // 选中蓝底行上的按钮 hover 用蓝色高亮，而非灰色。
   const btnHover = selected
     ? 'hover:bg-[var(--selection-row-hover)]'
@@ -1601,90 +1682,68 @@ function RunnableRow({
   // 空闲时按钮仅 hover / 选中 / 拖拽中 / 菜单打开才显示；运行中的重跑与停止恒显。
   const idleVis = selected || rowHoverLike ? 'flex' : 'hidden group-hover:flex'
 
-  const row = (
-    <>
-      {/* 缩进对齐：占位补齐折叠箭头列，点居中于文件夹图标列 */}
-      {indent && <span className="size-4 shrink-0" />}
-      <span className="flex size-4 shrink-0 items-center justify-center">
-        <StatusDot status={status} />
-      </span>
-      <span className="flex-1 truncate">{label}</span>
-
-      {/* 左：运行 / 重新运行（恒在左，激活即原地替换） */}
-      <button
-        type="button"
-        title={running ? '重新运行' : '运行'}
+  return (
+    <ContextMenu onOpenChange={setContextMenuOpen}>
+      <ContextMenuTrigger
         className={cn(
-          BTN,
-          running
-            ? 'bg-[var(--run-active-bg)] text-white hover:bg-[var(--run-active-bg-hover)]'
-            : cn('text-[var(--run-glyph)]', btnHover, idleVis)
+          ROW,
+          dir !== '' && RUNNABLE_ROW_TWO_LINES,
+          selected
+            ? TREE_ROW_SELECTED
+            : rowHoverLike
+              ? 'bg-[var(--bg-row-hover)]'
+              : 'hover:bg-[var(--bg-row-hover)]'
         )}
-        onClick={(e) => {
-          e.stopPropagation()
-          onAction?.()
-          run(target, rkey, entryKey)
-        }}
+        onClick={() => select(rkey, entryKey)}
       >
-        {running ? <RotateCw className="size-4" /> : <Play className="size-4" />}
-      </button>
+        {/* 缩进对齐：占位补齐折叠箭头列，点居中于文件夹图标列 */}
+        <span className="size-4 shrink-0" />
+        <RunnableLead status={status} name={name} dir={dir} />
 
-      {/* 右：空闲=更多菜单（仅配置）/ 运行中=停止 */}
-      {running ? (
+        {/* 左：运行 / 重新运行（恒在左，激活即原地替换） */}
         <button
           type="button"
-          title="停止"
-          className={cn(
-            BTN,
-            'bg-[var(--stop-active-bg)] text-white hover:bg-[var(--stop-active-bg-hover)]'
-          )}
+          title={running ? '重新运行' : '运行'}
+          className={
+            running
+              ? cn(
+                  BTN,
+                  'bg-[var(--run-active-bg)] text-white hover:bg-[var(--run-active-bg-hover)]'
+                )
+              : cn(RUN_BTN, btnHover, idleVis)
+          }
           onClick={(e) => {
             e.stopPropagation()
-            stop(rkey)
+            run({ type: 'config', id: config.id }, rkey, entryKey)
           }}
         >
-          <Square className="size-4" />
+          {running ? <RotateCw className="size-4" /> : <Play className="size-4" />}
         </button>
-      ) : (
-        config && (
+
+        {/* 右：空闲=更多菜单 / 运行中=停止 */}
+        {running ? (
+          <button
+            type="button"
+            title="停止"
+            className={cn(
+              BTN,
+              'bg-[var(--stop-active-bg)] text-white hover:bg-[var(--stop-active-bg-hover)]'
+            )}
+            onClick={(e) => {
+              e.stopPropagation()
+              stop(rkey)
+            }}
+          >
+            <Square className="size-4" />
+          </button>
+        ) : (
           <MoreMenu
             config={config}
             baseClass={cn(BTN, 'text-muted-foreground hover:text-[color:var(--fg-icon)]', btnHover)}
             idleVis={idleVis}
             onOpenChange={setMoreMenuOpen}
           />
-        )
-      )}
-    </>
-  )
-
-  const rowClass = cn(
-    ROW,
-    selected
-      ? TREE_ROW_SELECTED
-      : rowHoverLike
-        ? 'bg-[var(--bg-row-hover)]'
-        : 'hover:bg-[var(--bg-row-hover)]'
-  )
-  const onRowClick = (): void => {
-    onAction?.()
-    // 探测脚本选中即晋升进「我的配置」，不必等运行。
-    if (target.type === 'script') selectScript(target.projectPath, target.source, target.name, rkey)
-    else select(rkey, entryKey)
-  }
-
-  if (!config) {
-    return (
-      <div className={rowClass} onClick={onRowClick}>
-        {row}
-      </div>
-    )
-  }
-
-  return (
-    <ContextMenu onOpenChange={setContextMenuOpen}>
-      <ContextMenuTrigger className={rowClass} onClick={onRowClick}>
-        {row}
+        )}
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ConfigMenuItems config={config} />

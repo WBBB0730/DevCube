@@ -3,7 +3,8 @@
 // （不往外冒泡）；弹层开着时点外面只收起，不穿透到下面（模态，同 Select）。多选（multiple）时每项前为勾选框，点一项即
 // 勾上或取消、弹层不收起（打字筛选过的，筛选框随之清空）。
 // 钮的样式由调用方给（如 ui/toolbar 的 TOOLBAR_SELECT），末尾自带 ChevronDown；弹层与选项样式同 Select（ui/select），
-// 筛选框同 Input。值、列表项（items，交给它筛选）、开合与禁用都经 Root 给。
+// 筛选框同 Input。值、列表项（items，交给它筛选）、开合与禁用都经 Root 给。列表项可以分组：items 给成
+// `{ items: [...] }` 的数组，列表里每组用 ComboboxGroup + ComboboxGroupLabel + ComboboxCollection 画（Base UI 的分组写法）。
 import { createContext, useContext } from 'react'
 import { Combobox as BaseCombobox } from '@base-ui-components/react/combobox'
 import { Check, ChevronDown } from 'lucide-react'
@@ -121,6 +122,41 @@ function ComboboxList<Item>({
   )
 }
 
+/** 一组列表项（分组时用）：items 为这一组的项，里面放小标题与 ComboboxCollection。 */
+function ComboboxGroup({
+  className,
+  items,
+  children
+}: {
+  className?: string
+  items: readonly unknown[]
+  children?: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <BaseCombobox.Group items={items} className={cn('mb-1 last:mb-0', className)}>
+      {children}
+    </BaseCombobox.Group>
+  )
+}
+
+/** 一组的小标题（不可选）：11px、`--fg-disabled`。 */
+function ComboboxGroupLabel({ children }: { children?: React.ReactNode }): React.JSX.Element {
+  return (
+    <BaseCombobox.GroupLabel className="px-2 py-1 text-[11px] font-medium text-[color:var(--fg-disabled)]">
+      {children}
+    </BaseCombobox.GroupLabel>
+  )
+}
+
+/** 一组里的各项：children 按这一组筛选后的每一项渲染。 */
+function ComboboxCollection<Item>({
+  children
+}: {
+  children: (item: Item) => React.ReactNode
+}): React.JSX.Element {
+  return <BaseCombobox.Collection>{children}</BaseCombobox.Collection>
+}
+
 function ComboboxItem({
   className,
   value,
@@ -180,5 +216,8 @@ export {
   ComboboxInput,
   ComboboxEmpty,
   ComboboxList,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxCollection,
   ComboboxItem
 }

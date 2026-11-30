@@ -62,6 +62,7 @@ export async function initStore(): Promise<void> {
       dataSourceRecents: {},
       dataSourceCompletionUsage: {},
       configs: [],
+      discoveryDirs: {},
       runParams: {},
       runsToRerun: [],
       gitSettings: {},
@@ -129,6 +130,7 @@ type KeyedField =
   | 'dataSourceConsoleContexts'
   | 'dataSourceRecents'
   | 'dataSourceCompletionUsage'
+  | 'discoveryDirs'
   | 'runParams'
   | 'gitSettings'
   | 'gitUi'
@@ -308,6 +310,20 @@ export function getConfigs(): RunConfig[] {
 
 export function setConfigs(configs: RunConfig[]): void {
   store.set('configs', configs)
+}
+
+/** 各项目里有清单的子目录（见 PersistedState.discoveryDirs）；还没找过的项目不在其中。 */
+export function getDiscoveryDirs(): Record<string, string[]> {
+  return store.get('discoveryDirs')
+}
+
+export function setDiscoveryDirs(projectPath: string, dirs: string[]): void {
+  store.set('discoveryDirs', { ...store.get('discoveryDirs'), [projectPath]: dirs })
+}
+
+/** 项目移除时清掉它那份。 */
+export function deleteDiscoveryDirs(projectPath: string): void {
+  deleteEntries('discoveryDirs', [projectPath])
 }
 
 /** 命令型配置上次运行时填的参数值；没填过为空对象。 */

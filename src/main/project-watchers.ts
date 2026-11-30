@@ -15,6 +15,7 @@ import { promises as fs } from 'original-fs'
 import { wslDistroOf } from '../shared/wsl-path'
 import { isAppQuitting } from './app-shutdown'
 import { subscribeDir, type DirSubscription, type DirWatchEvent } from './dir-watch'
+import type { DiscoveryChange } from './discovery'
 import { isRepoBusy, onRepoIdle } from './git-actions'
 import { execGit, repoKeyOf } from './git-exec'
 import { LinkedDirWatches, hostLinkedDirs } from './linked-dir-watch'
@@ -23,11 +24,13 @@ import {
   isPathInside,
   pathHasIdeIgnoredSegment,
   resolveWatchRoot,
+  touchesDiscoveryDir,
   type WatchRepo
 } from './project-watch-classify'
 import {
   addWatchChange,
   emptyPending,
+  hasDiscoveryPending,
   hasPending,
   markRescan,
   watchFlushDelay,
@@ -36,8 +39,10 @@ import {
 import { toSlashPath, toSysPath } from './sys-path'
 
 export type ProjectWatchHandlers = {
-  /** 项目根的清单 / lockfile / 约定指纹变了（WSL 项目要先重读它的探测缓存） */
-  onDiscoveryChange: (projectPath: string) => void
+  /** 项目里有清单的子目录（它们或其上级被删、改名时名单要重找；见 discovery-dirs） */
+  discoveryDirs: (projectPath: string) => readonly string[]
+  /** 项目根或子目录的清单 / lockfile / 约定指纹变了，或子目录名单要重找（WSL 项目要先重读它的探测缓存） */
+  onDiscoveryChange: (projectPath: string, change: DiscoveryChange) => void
   onFilesChange: (projectPath: string) => void
   /** 某仓库的内容变了（键为 WatchRepo.path） */
   onGitChange: (repoPath: string) => void
@@ -132,7 +137,9 @@ function flush(entry: ProjectWatcherEntry): void {
   entry.pending = emptyPending()
   if (entry.closed || isAppQuitting()) return
   const { handlers, projectPath } = entry
-  if (discovery) handlers.onDiscoveryChange(projectPath)
+  if (hasDiscoveryPending(discovery)) {
+    handlers.onDiscoveryChange(projectPath, { dirs: [...discovery.dirs], scan: discovery.scan })
+  }
   if (files) handlers.onFilesChange(projectPath)
   if (probe) handlers.onReposProbe(projectPath)
   const notified = new Set<string>()
@@ -185,9 +192,17 @@ function handleEvents(
   if (entry.closed || isAppQuitting()) return
   // 监听报错（如 FSEvents 丢事件需重扫）：这批不完整，各通道强制刷新；事件照常并入
   if (err) markRescan(entry.pending)
+  const discoveryDirs = entry.handlers.discoveryDirs(entry.projectPath)
   for (const event of events) {
     for (const cls of classifyWatchPathAll(entry.projectPath, entry.repos, event.path)) {
       addWatchChange(entry.pending, cls)
+    }
+    // 有清单的子目录或其上级被删、改名：里面的清单不逐个报事件，名单重找
+    if (
+      event.type === 'delete' &&
+      touchesDiscoveryDir(entry.projectPath, discoveryDirs, event.path)
+    ) {
+      addWatchChange(entry.pending, { kind: 'discovery-scan' })
     }
   }
   schedule(entry)

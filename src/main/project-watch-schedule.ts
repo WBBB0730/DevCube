@@ -8,15 +8,24 @@ import type { WatchEventClass } from './project-watch-classify'
 export const WATCH_DEBOUNCE_MS = 750
 /** 最长等待：从本轮首个事件起最多这么久必发一次（持续有事件也不无限推迟）。 */
 export const WATCH_MAX_WAIT_MS = 2000
-/** 一轮内待 check-ignore 的工作区路径上限；超过则本轮直接强制刷新。 */
+/** 一轮内待 check-ignore 的工作区路径（discovery 通道为有变化的目录）上限；超过则本轮直接强制刷新。 */
 export const PENDING_PATHS_MAX = 200
 
 /** 一个仓库的 git 通道：强制刷新（元数据 / 需重扫），或待 check-ignore 的工作区相对路径。 */
 export type GitPending = { mode: 'force' } | { mode: 'paths'; paths: Set<string> }
 
+/**
+ * discovery 通道：清单 / lockfile / 约定指纹有变化的目录（相对项目根，项目根为空串），与子目录名单是否要重找
+ * （目录数超过上限时也直接重找）。
+ */
+export interface DiscoveryPending {
+  dirs: Set<string>
+  scan: boolean
+}
+
 /** 一轮待发的通知：各通道是否有变化。 */
 export interface PendingChanges {
-  discovery: boolean
+  discovery: DiscoveryPending
   files: boolean
   /** 各仓库的 git 通道（键为 WatchRepo.path）；没有的仓库即无变化 */
   git: Map<string, GitPending>
@@ -27,12 +36,26 @@ export interface PendingChanges {
 }
 
 export function emptyPending(): PendingChanges {
-  return { discovery: false, files: false, git: new Map(), probe: false, rescan: false }
+  return {
+    discovery: { dirs: new Set(), scan: false },
+    files: false,
+    git: new Map(),
+    probe: false,
+    rescan: false
+  }
+}
+
+export function hasDiscoveryPending(discovery: DiscoveryPending): boolean {
+  return discovery.scan || discovery.dirs.size > 0
 }
 
 export function hasPending(pending: PendingChanges): boolean {
   return (
-    pending.discovery || pending.files || pending.git.size > 0 || pending.probe || pending.rescan
+    hasDiscoveryPending(pending.discovery) ||
+    pending.files ||
+    pending.git.size > 0 ||
+    pending.probe ||
+    pending.rescan
   )
 }
 
@@ -50,7 +73,11 @@ function addGitPath(pending: PendingChanges, repo: string, relPath: string): voi
 export function addWatchChange(pending: PendingChanges, cls: WatchEventClass): void {
   switch (cls.kind) {
     case 'discovery':
-      pending.discovery = true
+      if (pending.discovery.dirs.size >= PENDING_PATHS_MAX) pending.discovery.scan = true
+      else pending.discovery.dirs.add(cls.dir)
+      return
+    case 'discovery-scan':
+      pending.discovery.scan = true
       return
     case 'files':
       pending.files = true
@@ -69,7 +96,7 @@ export function addWatchChange(pending: PendingChanges, cls: WatchEventClass): v
 
 /** 监听报「事件已丢、需重扫」：这批不可信，各通道都强制刷新，仓库清单也重新发现。 */
 export function markRescan(pending: PendingChanges): void {
-  pending.discovery = true
+  pending.discovery.scan = true
   pending.files = true
   pending.probe = true
   pending.rescan = true

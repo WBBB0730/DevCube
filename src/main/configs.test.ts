@@ -5,7 +5,7 @@ import { promote, reconcile } from './configs'
 
 describe('promote', () => {
   it('首次运行的 script 被晋升为引用型配置（带来源）', () => {
-    const result = promote([], '/p', SCRIPT_SOURCE, 'dev', 'id1')
+    const result = promote([], '/p', '', SCRIPT_SOURCE, 'dev', 'id1')
     expect(result).toEqual([
       {
         id: 'id1',
@@ -27,7 +27,7 @@ describe('promote', () => {
         scriptName: 'dev'
       }
     ]
-    expect(promote(existing, '/p', SCRIPT_SOURCE, 'dev', 'id2')).toBe(existing)
+    expect(promote(existing, '/p', '', SCRIPT_SOURCE, 'dev', 'id2')).toBe(existing)
   })
 
   it('不同来源的同名各自晋升', () => {
@@ -40,8 +40,24 @@ describe('promote', () => {
         scriptName: 'test'
       }
     ]
-    const result = promote(existing, '/p', 'go', 'test', 'id2')
+    const result = promote(existing, '/p', '', 'go', 'test', 'id2')
     expect(result).toHaveLength(2)
+  })
+
+  it('子目录里的 script 晋升时带上目录；与项目根、别的子目录的同名项各自晋升', () => {
+    const root = promote([], '/p', '', SCRIPT_SOURCE, 'dev', 'id1')
+    const web = promote(root, '/p', 'apps/web', SCRIPT_SOURCE, 'dev', 'id2')
+    expect(web[1]).toEqual({
+      id: 'id2',
+      kind: 'referenced',
+      projectPath: '/p',
+      dir: 'apps/web',
+      source: SCRIPT_SOURCE,
+      scriptName: 'dev'
+    })
+    const api = promote(web, '/p', 'apps/api', SCRIPT_SOURCE, 'dev', 'id3')
+    expect(api).toHaveLength(3)
+    expect(promote(api, '/p', 'apps/web', SCRIPT_SOURCE, 'dev', 'id4')).toBe(api)
   })
 
   it('不同项目的同名 script 各自晋升', () => {
@@ -54,93 +70,27 @@ describe('promote', () => {
         scriptName: 'dev'
       }
     ]
-    const result = promote(existing, '/other', SCRIPT_SOURCE, 'dev', 'id2')
+    const result = promote(existing, '/other', '', SCRIPT_SOURCE, 'dev', 'id2')
     expect(result).toHaveLength(2)
   })
 })
 
 describe('reconcile', () => {
-  const aliveByProject = new Map<string, Set<string> | null>([
-    ['/p', new Set([`${SCRIPT_SOURCE}\0dev`, `${SCRIPT_SOURCE}\0build`, 'go\0test'])]
-  ])
-
-  it('存活集合中已消失的引用型配置被删除', () => {
+  it('所引用的清单脚本 / 约定命令已不在的引用型配置被删除', () => {
     const configs: RunConfig[] = [
-      {
-        id: '1',
-        kind: 'referenced',
-        projectPath: '/p',
-        source: SCRIPT_SOURCE,
-        scriptName: 'dev'
-      },
-      {
-        id: '2',
-        kind: 'referenced',
-        projectPath: '/p',
-        source: SCRIPT_SOURCE,
-        scriptName: 'gone'
-      },
+      { id: '1', kind: 'referenced', projectPath: '/p', source: SCRIPT_SOURCE, scriptName: 'dev' },
+      { id: '2', kind: 'referenced', projectPath: '/p', source: SCRIPT_SOURCE, scriptName: 'gone' },
       { id: '3', kind: 'referenced', projectPath: '/p', source: 'go', scriptName: 'test' }
     ]
-    expect(reconcile(configs, aliveByProject).map((c) => c.id)).toEqual(['1', '3'])
+    expect(reconcile(configs, (c) => c.scriptName !== 'gone').map((c) => c.id)).toEqual(['1', '3'])
   })
 
-  it('指纹消失时该来源约定引用被删，其它来源保留', () => {
+  it('命令型、服务器上与数据源上的配置不参与对账', () => {
     const configs: RunConfig[] = [
-      {
-        id: '1',
-        kind: 'referenced',
-        projectPath: '/p',
-        source: SCRIPT_SOURCE,
-        scriptName: 'dev'
-      },
-      { id: '2', kind: 'referenced', projectPath: '/p', source: 'go', scriptName: 'test' }
+      { id: '1', kind: 'command', projectPath: '/p', name: 'x', command: 'anything' },
+      { id: '2', kind: 'remote', serverId: 's1', name: 'logs', command: 'ls' },
+      { id: '3', kind: 'dataSource', dataSourceId: 'd1', name: 'clean', script: 'select 1' }
     ]
-    const onlyScripts = new Map<string, Set<string> | null>([
-      ['/p', new Set([`${SCRIPT_SOURCE}\0dev`])]
-    ])
-    expect(reconcile(configs, onlyScripts).map((c) => c.id)).toEqual(['1'])
-  })
-
-  it('探测快照不可用（null）时保留引用型', () => {
-    const configs: RunConfig[] = [
-      {
-        id: '1',
-        kind: 'referenced',
-        projectPath: '/p',
-        source: SCRIPT_SOURCE,
-        scriptName: 'dev'
-      }
-    ]
-    const unread = new Map<string, Set<string> | null>([['/p', null]])
-    expect(reconcile(configs, unread)).toEqual(configs)
-  })
-
-  it('命令型配置永不被对账删除', () => {
-    const configs: RunConfig[] = [
-      { id: '1', kind: 'command', projectPath: '/p', name: 'x', command: 'anything' }
-    ]
-    expect(reconcile(configs, aliveByProject)).toEqual(configs)
-  })
-
-  it('服务器上与数据源上的配置不参与对账', () => {
-    const configs: RunConfig[] = [
-      { id: '1', kind: 'remote', serverId: 's1', name: 'logs', command: 'ls' },
-      { id: '2', kind: 'dataSource', dataSourceId: 'd1', name: 'clean', script: 'select 1' }
-    ]
-    expect(reconcile(configs, aliveByProject)).toEqual(configs)
-  })
-
-  it('项目未登记（无存活集合）时保留其配置', () => {
-    const configs: RunConfig[] = [
-      {
-        id: '1',
-        kind: 'referenced',
-        projectPath: '/unknown',
-        source: SCRIPT_SOURCE,
-        scriptName: 'dev'
-      }
-    ]
-    expect(reconcile(configs, aliveByProject)).toEqual(configs)
+    expect(reconcile(configs, () => false)).toEqual(configs)
   })
 })

@@ -4,10 +4,11 @@ import {
   classifyGitDirRel,
   classifyRepoGitDirPath,
   classifyWatchPathAll,
-  isDiscoveryRootName,
+  isDiscoveryName,
   isPathInside,
   relativeInside,
   resolveWatchRoot,
+  touchesDiscoveryDir,
   type WatchRepo
 } from './project-watch-classify'
 
@@ -59,13 +60,67 @@ describe('classifyGitDirRel', () => {
   })
 })
 
-describe('isDiscoveryRootName', () => {
-  it('识别清单与约定指纹', () => {
-    expect(isDiscoveryRootName('package.json')).toBe(true)
-    expect(isDiscoveryRootName('pnpm-lock.yaml')).toBe(true)
-    expect(isDiscoveryRootName('go.mod')).toBe(true)
-    expect(isDiscoveryRootName('Foo.csproj')).toBe(true)
-    expect(isDiscoveryRootName('src')).toBe(false)
+describe('isDiscoveryName', () => {
+  it('识别清单、lockfile 与约定指纹', () => {
+    expect(isDiscoveryName('package.json')).toBe(true)
+    expect(isDiscoveryName('pnpm-lock.yaml')).toBe(true)
+    expect(isDiscoveryName('go.mod')).toBe(true)
+    expect(isDiscoveryName('Foo.csproj')).toBe(true)
+    expect(isDiscoveryName('src')).toBe(false)
+  })
+})
+
+describe('classifyWatchPathAll：discovery 通道', () => {
+  const discoveryOf = (rel: string[]): unknown =>
+    classifyWatchPathAll(project, [], join(project, ...rel)).filter((c) =>
+      c.kind.startsWith('discovery')
+    )
+
+  it('清单 / lockfile / 约定指纹归它所在的目录（项目根为空串，子目录用 / 分隔）', () => {
+    expect(discoveryOf(['package.json'])).toEqual([{ kind: 'discovery', dir: '' }])
+    expect(discoveryOf(['apps', 'web', 'package.json'])).toEqual([
+      { kind: 'discovery', dir: 'apps/web' }
+    ])
+    expect(discoveryOf(['apps', 'web', 'pnpm-lock.yaml'])).toEqual([
+      { kind: 'discovery', dir: 'apps/web' }
+    ])
+    // 还不在名单里的目录出现了清单：照样报它的目录，要不要重找由 discovery-dirs 定
+    expect(discoveryOf(['services', 'api', 'go.mod'])).toEqual([
+      { kind: 'discovery', dir: 'services/api' }
+    ])
+  })
+
+  it('隐藏目录与 node_modules 里的清单不管', () => {
+    expect(discoveryOf(['node_modules', 'x', 'package.json'])).toEqual([])
+    expect(discoveryOf(['apps', 'web', 'node_modules', 'x', 'package.json'])).toEqual([])
+    expect(discoveryOf(['.next', 'package.json'])).toEqual([])
+  })
+
+  it('.gitignore 变了：名单重找；普通文件与目录不触发', () => {
+    expect(discoveryOf(['.gitignore'])).toEqual([{ kind: 'discovery-scan' }])
+    expect(discoveryOf(['apps', '.gitignore'])).toEqual([{ kind: 'discovery-scan' }])
+    expect(discoveryOf(['apps', 'web', 'src', 'main.ts'])).toEqual([])
+    expect(discoveryOf(['apps', 'web'])).toEqual([])
+  })
+})
+
+describe('touchesDiscoveryDir', () => {
+  const dirs = ['apps/web', 'tools/gen']
+  const touches = (...rel: string[]): boolean =>
+    touchesDiscoveryDir(project, dirs, join(project, ...rel))
+
+  it('名单里的目录自己或它的上级目录', () => {
+    expect(touches('apps', 'web')).toBe(true)
+    expect(touches('apps')).toBe(true)
+    expect(touches('tools', 'gen')).toBe(true)
+  })
+
+  it('目录里面的文件、名字只是前缀相同的目录、项目根自己与项目外的路径都不算', () => {
+    expect(touches('apps', 'web', 'src', 'main.ts')).toBe(false)
+    expect(touches('apps', 'website')).toBe(false)
+    expect(touches('app')).toBe(false)
+    expect(touchesDiscoveryDir(project, dirs, project)).toBe(false)
+    expect(touchesDiscoveryDir(project, dirs, join('/other', 'apps'))).toBe(false)
   })
 })
 
@@ -75,7 +130,7 @@ describe('classifyWatchPathAll', () => {
       { kind: 'git-probe' }
     ])
     expect(classifyWatchPathAll(project, [], join(project, 'package.json'))).toEqual([
-      { kind: 'discovery' },
+      { kind: 'discovery', dir: '' },
       { kind: 'files' }
     ])
   })

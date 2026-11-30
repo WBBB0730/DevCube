@@ -322,6 +322,15 @@ import {
   watchWslMainWindow
 } from './wsl'
 import { forgetWslDiscovery, refreshWslDiscovery } from './wsl-discovery'
+import type { DiscoveryChange } from './discovery'
+import {
+  ensureDiscoveryDirsScanned,
+  forgetDiscoveryDirs,
+  listedDiscoveryDirs,
+  noteDiscoveryChange,
+  onDiscoveryDirsChange,
+  scanDiscoveryDirs
+} from './discovery-dirs'
 import {
   openPreviewWindowForRoot,
   resetPreviewWindowsGeometry,
@@ -473,7 +482,12 @@ async function refreshProjectWatchers(): Promise<void> {
       return { projectPath: p.path, ownRoot: own?.root ?? null, repos, own }
     })
   )
+  // 有清单的子目录：这次启动以来没找过的项目在后台找一遍（WSL 项目在它的发行版连上时找，见 onWslState）
+  for (const p of reachable) {
+    if (wslDistroOf(p.path) === null) ensureDiscoveryDirsScanned(p.path)
+  }
   syncProjectWatchers(projects, {
+    discoveryDirs: listedDiscoveryDirs,
     onDiscoveryChange,
     onFilesChange: emitFilesChanged,
     onGitChange: (repoPath) => void emitGitChanged(repoPath),
@@ -494,11 +508,18 @@ const onDiscoveryWatchEvent = debounce(() => {
   emitTree()
 }, 120)
 
-// WSL 项目的探测结果是缓存（建树不访问发行版）：先重读它，再对账推树
-function onDiscoveryChange(projectPath: string): void {
+// 某项目的探测结果可能变了。WSL 项目的探测结果是缓存（建树不访问发行版）：先重读它，再对账推树
+function refreshDiscovery(projectPath: string): void {
   if (wslDistroOf(projectPath) === null) onDiscoveryWatchEvent()
   else void refreshWslDiscovery(projectPath).then(onDiscoveryWatchEvent)
 }
+
+// 监听报来的变化：内容现读，直接对账推树；子目录名单要不要重找交给 discovery-dirs（找完名单变了再来一次）
+function onDiscoveryChange(projectPath: string, change: DiscoveryChange): void {
+  noteDiscoveryChange(projectPath, change)
+  refreshDiscovery(projectPath)
+}
+onDiscoveryDirsChange(refreshDiscovery)
 
 // WSL 发行版的连接状态变化：推给各窗口（Git / Files 面板的连接占位页）；连接中之外的变化都重新对齐监听，
 // 连上时再读一遍它那些项目的探测结果、对账推树
@@ -511,6 +532,8 @@ onWslState((distro, state) => {
     (p) => wslDistroOf(p.path)?.toLowerCase() === distro.toLowerCase()
   )
   void Promise.all(inDistro.map((p) => refreshWslDiscovery(p.path))).then(onDiscoveryWatchEvent)
+  // 断开期间的变化监听看不到：连上时把有清单的子目录重找一遍
+  for (const p of inDistro) scanDiscoveryDirs(p.path)
 })
 
 function refreshWatchers(): void {
@@ -635,6 +658,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
     clearRepoRootCache(path)
     clearProjectWorktreeOf(path)
     forgetWslDiscovery(path)
+    forgetDiscoveryDirs(path)
     // 移除的是当前项目时放下它所在的发行版；该发行版已没有 WSL 项目则立即断开
     setWslCurrentEntry(getWorkspaceUi().currentEntryKey)
     const distro = wslDistroOf(path)
@@ -1055,7 +1079,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   ipcMain.handle(IPC.run, (_e, target: RunTarget) => {
     // 运行探测脚本即晋升为引用型配置：它随即从候补区移到「我的配置」。
     if (target.type === 'script') {
-      promoteScript(target.projectPath, target.source, target.name)
+      promoteScript(target.projectPath, target.dir, target.source, target.name)
       emitTree()
     }
     return run(target)
@@ -1107,8 +1131,8 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   // 选中探测脚本即晋升为引用型配置（不必等运行；运行路径的晋升见 IPC.run）。
   ipcMain.handle(
     IPC.scriptPromote,
-    (_e, projectPath: string, source: DiscoverSource, scriptName: string) => {
-      promoteScript(projectPath, source, scriptName)
+    (_e, projectPath: string, dir: string, source: DiscoverSource, scriptName: string) => {
+      promoteScript(projectPath, dir, source, scriptName)
       return buildTree()
     }
   )

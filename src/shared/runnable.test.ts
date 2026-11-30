@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { SCRIPT_SOURCE } from './discover-source'
 import {
   configKey,
+  configLabel,
   filesTabKey,
   isFilesTabKey,
   isResidentDataSourceTabKey,
   isResidentTabKey,
   newDataSourceTabKey,
+  plainRunnableName,
   residentDataSourceTabKey,
   scriptKey
 } from './runnable'
@@ -15,7 +17,7 @@ import type { RunConfig } from './types'
 const SEP = String.fromCharCode(0)
 
 describe('runnable keys', () => {
-  it('引用型配置与同源同名探测脚本共享 key（保证晋升后单实例连续）', () => {
+  it('引用型配置与同目录同源同名探测脚本共享 key（保证晋升后单实例连续）', () => {
     const cfg: RunConfig = {
       id: '1',
       kind: 'referenced',
@@ -23,11 +25,41 @@ describe('runnable keys', () => {
       source: SCRIPT_SOURCE,
       scriptName: 'dev'
     }
-    expect(configKey(cfg)).toBe(scriptKey('/p', SCRIPT_SOURCE, 'dev'))
+    expect(configKey(cfg)).toBe(scriptKey('/p', '', SCRIPT_SOURCE, 'dev'))
+    expect(configKey({ ...cfg, dir: 'apps/web' })).toBe(
+      scriptKey('/p', 'apps/web', SCRIPT_SOURCE, 'dev')
+    )
   })
 
   it('不同来源同名 key 不同', () => {
-    expect(scriptKey('/p', SCRIPT_SOURCE, 'test')).not.toBe(scriptKey('/p', 'go', 'test'))
+    expect(scriptKey('/p', '', SCRIPT_SOURCE, 'test')).not.toBe(scriptKey('/p', '', 'go', 'test'))
+  })
+
+  it('不同目录同名 key 不同；子目录的 key 不与「把那个子目录登记成项目」的 key 相撞', () => {
+    expect(scriptKey('/p', 'apps/web', SCRIPT_SOURCE, 'dev')).not.toBe(
+      scriptKey('/p', 'apps/api', SCRIPT_SOURCE, 'dev')
+    )
+    expect(scriptKey('/p', 'web', SCRIPT_SOURCE, 'dev')).not.toBe(
+      scriptKey('/p/web', '', SCRIPT_SOURCE, 'dev')
+    )
+  })
+
+  it('显示名：引用型为脚本名加所在的子目录，命令型只有名字；写成一段文字时子目录放括号里', () => {
+    const referenced: RunConfig = {
+      id: '1',
+      kind: 'referenced',
+      projectPath: '/p',
+      dir: 'apps/web',
+      source: SCRIPT_SOURCE,
+      scriptName: 'dev'
+    }
+    expect(configLabel(referenced)).toEqual({ name: 'dev', dir: 'apps/web' })
+    expect(configLabel({ ...referenced, dir: undefined })).toEqual({ name: 'dev', dir: '' })
+    expect(
+      configLabel({ id: '2', kind: 'command', projectPath: '/p', name: 'api', command: 'x' })
+    ).toEqual({ name: 'api', dir: '' })
+    expect(plainRunnableName('dev', 'apps/web')).toBe('dev (apps/web)')
+    expect(plainRunnableName('dev', '')).toBe('dev')
   })
 
   it('命令型配置按 id 生成独立 key', () => {

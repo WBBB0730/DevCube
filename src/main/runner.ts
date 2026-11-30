@@ -6,8 +6,9 @@ import { spawn, type IPty } from 'node-pty'
 import type { ClientChannel, PseudoTtyOptions } from 'ssh2'
 import { Terminal as HeadlessTerminal } from '@xterm/headless'
 import { SerializeAddon } from '@xterm/addon-serialize'
+import type { DiscoverSource } from '../shared/discover-source'
 import { IPC } from '../shared/ipc'
-import { configKey, scriptKey } from '../shared/runnable'
+import { configKey, referencedDir, scriptKey } from '../shared/runnable'
 import { resolveWithinProject } from '../shared/files-path'
 import { wslDistroOf } from '../shared/wsl-path'
 import type { QuitGuardSession } from '../shared/quit-guard'
@@ -44,7 +45,7 @@ import {
   setDataSourceRunSink,
   stopDataSourceRun
 } from './data-source-runs'
-import { NO_FINGERPRINTS } from './discovery'
+import { NO_FINGERPRINTS, packageManagerFor, type ProjectDiscovery } from './discovery'
 import { findServer } from './servers'
 import { connectSsh, onSshClosed } from './ssh-connect'
 import { getAppPrefs, getConfigs } from './store'
@@ -217,44 +218,51 @@ function discoveredTargetProject(target: RunTarget): string | null {
   return config?.kind === 'referenced' ? config.projectPath : null
 }
 
+/**
+ * 探测脚本 / 引用型配置的命令：按来源解析，在清单所在的目录里跑；清单脚本的包管理器取从该目录往上最近的 lockfile。
+ * 没有探测结果（WSL 项目没连上过）或解析不出命令为 null。
+ */
+function resolveDiscovered(
+  discovery: ProjectDiscovery | null,
+  projectPath: string,
+  dir: string,
+  source: DiscoverSource,
+  name: string
+): Resolved | null {
+  if (discovery === null) return null
+  const command = resolveDiscoveredCommand(
+    source,
+    name,
+    packageManagerFor(discovery, dir),
+    discovery.get(dir)?.fingerprints ?? NO_FINGERPRINTS
+  )
+  if (!command) return null
+  return {
+    type: 'local',
+    key: scriptKey(projectPath, dir, source, name),
+    projectPath,
+    command,
+    cwd: runCwd(projectPath, dir)
+  }
+}
+
 function resolveTarget(target: RunTarget): Resolved | ResolvedRemote | ResolvedDataSource | null {
   if (target.type === 'script') {
-    const snapshot = projectDiscovery(target.projectPath)
-    if (snapshot === null) return null
-    const command = resolveDiscoveredCommand(
-      target.source,
-      target.name,
-      snapshot.packageManager,
-      snapshot.fingerprints ?? NO_FINGERPRINTS
-    )
-    if (!command) return null
-    return {
-      type: 'local',
-      key: scriptKey(target.projectPath, target.source, target.name),
-      projectPath: target.projectPath,
-      command,
-      cwd: runCwd(target.projectPath)
-    }
+    const { projectPath, dir, source, name } = target
+    const discovery = projectDiscovery(projectPath, getConfigs())
+    return resolveDiscovered(discovery, projectPath, dir, source, name)
   }
-  const config = getConfigs().find((c) => c.id === target.id)
+  const configs = getConfigs()
+  const config = configs.find((c) => c.id === target.id)
   if (!config) return null
   if (config.kind === 'referenced') {
-    const snapshot = projectDiscovery(config.projectPath)
-    if (snapshot === null) return null
-    const command = resolveDiscoveredCommand(
+    return resolveDiscovered(
+      projectDiscovery(config.projectPath, configs),
+      config.projectPath,
+      referencedDir(config),
       config.source,
-      config.scriptName,
-      snapshot.packageManager,
-      snapshot.fingerprints ?? NO_FINGERPRINTS
+      config.scriptName
     )
-    if (!command) return null
-    return {
-      type: 'local',
-      key: configKey(config),
-      projectPath: config.projectPath,
-      command,
-      cwd: runCwd(config.projectPath)
-    }
   }
   if (config.kind === 'dataSource') return { type: 'dataSource', key: configKey(config), config }
   // 本机、服务器上的配置：先把渲染端问来的参数值换进去（ADR-0048）

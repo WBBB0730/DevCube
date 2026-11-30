@@ -226,6 +226,8 @@ export interface WindowsShellOption {
 /** 从清单脚本或约定命令实时派生的只读候补，不持久化。 */
 export interface DiscoveredScript {
   projectPath: string
+  /** 清单所在的子目录（相对项目根，`/` 分隔）；项目根为空串 */
+  dir: string
   /** 来源：清单脚本或某类约定指纹 */
   source: DiscoverSource
   /** 在该来源下的名 */
@@ -234,11 +236,13 @@ export interface DiscoveredScript {
   command: string
 }
 
-/** 引用型：晋升自 Discovered Script，纯引用 (projectPath, source, scriptName)，不可自定义。 */
+/** 引用型：晋升自 Discovered Script，纯引用 (projectPath, dir, source, scriptName)，不可自定义。 */
 export interface ReferencedRunConfig {
   id: string
   kind: 'referenced'
   projectPath: string
+  /** 清单所在的子目录（相对项目根，`/` 分隔）；缺省即项目根 */
+  dir?: string
   source: DiscoverSource
   scriptName: string
 }
@@ -325,6 +329,11 @@ export interface PersistedState {
   /** 各数据源补全的使用次数（键 = 数据源 id；移除数据源时删掉） */
   dataSourceCompletionUsage: Record<string, CompletionUsage>
   configs: RunConfig[]
+  /**
+   * 各项目里有清单的子目录（键 = 项目绝对路径，值为相对项目根、`/` 分隔的目录）：只记目录、不记内容，启动时按它直接
+   * 读，后台再找一遍校正；移除项目时删掉
+   */
+  discoveryDirs: Record<string, string[]>
   /** 命令型配置上次运行时填的参数值（键 = 配置 id；删除配置、移除所在条目时删掉） */
   runParams: Record<string, RunParams>
   /** 点「立即更新」退出时运行中的配置 id（新版本启动后问一次要不要重新运行，取走即清空） */
@@ -403,7 +412,7 @@ export type SessionStatus = 'running' | 'exited' | 'failed'
  * DataSourceRunInput），所以这类配置只能由渲染端发起运行。
  */
 export type RunTarget =
-  | { type: 'script'; projectPath: string; source: DiscoverSource; name: string }
+  | { type: 'script'; projectPath: string; dir: string; source: DiscoverSource; name: string }
   | { type: 'config'; id: string; params?: RunParams; dataSource?: DataSourceRunInput }
 
 /** 渲染端看到的会话快照。key 为配置唯一键，同一 script/config 单实例。 */
@@ -833,6 +842,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
   /** 把一条探测脚本晋升为引用型配置（选中即入列，不必等运行）；返回更新后的树 */
   promoteScript(
     projectPath: string,
+    dir: string,
     source: DiscoverSource,
     scriptName: string
   ): Promise<ProjectNode[]>

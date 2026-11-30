@@ -27,10 +27,12 @@ describe('addWatchChange', () => {
   it('各通道各自置位；空轮次无待发', () => {
     const pending = emptyPending()
     expect(hasPending(pending)).toBe(false)
-    addWatchChange(pending, { kind: 'discovery' })
+    addWatchChange(pending, { kind: 'discovery', dir: '' })
+    addWatchChange(pending, { kind: 'discovery', dir: 'apps/web' })
+    addWatchChange(pending, { kind: 'discovery', dir: 'apps/web' })
     addWatchChange(pending, { kind: 'files' })
     expect(pending).toEqual({
-      discovery: true,
+      discovery: { dirs: new Set(['', 'apps/web']), scan: false },
       files: true,
       git: new Map(),
       probe: false,
@@ -82,10 +84,35 @@ describe('addWatchChange', () => {
   })
 })
 
+describe('discovery 通道', () => {
+  it('名单要重找：单独也算有待发', () => {
+    const pending = emptyPending()
+    addWatchChange(pending, { kind: 'discovery-scan' })
+    expect(pending.discovery).toEqual({ dirs: new Set(), scan: true })
+    expect(hasPending(pending)).toBe(true)
+  })
+
+  it('有变化的目录超过上限：不再攒，直接重找', () => {
+    const pending = emptyPending()
+    for (let i = 0; i < PENDING_PATHS_MAX; i++) {
+      addWatchChange(pending, { kind: 'discovery', dir: `packages/p${i}` })
+    }
+    expect(pending.discovery.scan).toBe(false)
+    addWatchChange(pending, { kind: 'discovery', dir: 'packages/overflow' })
+    expect(pending.discovery.scan).toBe(true)
+    expect(pending.discovery.dirs.size).toBe(PENDING_PATHS_MAX)
+  })
+})
+
 describe('markRescan', () => {
   it('需重扫：各通道强制、全部仓库强制、重新发现', () => {
     const pending = emptyPending()
     markRescan(pending)
-    expect(pending).toMatchObject({ discovery: true, files: true, probe: true, rescan: true })
+    expect(pending).toMatchObject({
+      discovery: { scan: true },
+      files: true,
+      probe: true,
+      rescan: true
+    })
   })
 })

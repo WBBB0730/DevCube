@@ -30,6 +30,7 @@ import type { ThemeMode } from '@shared/theme'
 import type { AppShortcutGroupId } from '@shared/app-shortcut-list'
 import {
   configKey,
+  configLabel,
   filesTabKey,
   gitTabKey,
   isResidentTabKey,
@@ -169,6 +170,8 @@ export interface TerminalTab {
 export interface RunTabInfo {
   key: string
   label: string
+  /** 清单所在的子目录（只有子目录里的引用型配置才有，其余为空串）：显示在名字后面 */
+  dir: string
   status: SessionStatus
 }
 
@@ -313,11 +316,8 @@ export function resolveTabs(s: TabState, entryKey: string): ResolvedTabs {
     const key = configKey(c)
     const session = s.sessions[key]
     if (session) {
-      runTabs.push({
-        key,
-        label: c.kind === 'referenced' ? c.scriptName : c.name,
-        status: session.status
-      })
+      const { name, dir } = configLabel(c)
+      runTabs.push({ key, label: name, dir, status: session.status })
     }
   }
   const termTabs = s.terminals.filter((t) => t.ownerKey === entryKey)
@@ -407,6 +407,7 @@ interface AppState {
   /** 选中一条探测脚本：立即晋升为引用型配置进入「我的配置」（不必等运行），并按普通配置选中 */
   selectScript: (
     projectPath: string,
+    dir: string,
     source: DiscoverSource,
     name: string,
     key: string
@@ -829,9 +830,9 @@ export const useApp = create<AppState>((set, get) => ({
     }
   },
   // 选中探测脚本：先按普通配置选中（同步高亮），再晋升入列（引用型与脚本共用同一键，选中态无缝延续）。
-  selectScript: async (projectPath, source, name, key) => {
+  selectScript: async (projectPath, dir, source, name, key) => {
     get().select(key, projectPath)
-    set({ tree: await window.api.promoteScript(projectPath, source, name) })
+    set({ tree: await window.api.promoteScript(projectPath, dir, source, name) })
   },
   // 选中条目本身：只切当前条目，保持该条目原激活 Tab；并记录打开时间。
   selectEntry: (entryKey) => {

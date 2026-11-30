@@ -36,12 +36,31 @@ const servers: ServerNode[] = [
 ]
 
 describe('runsToRerun', () => {
+  it('子目录里的引用型配置，名字带上所在的子目录（几个子目录各有一条 dev 时分得清）', () => {
+    const nested: ProjectNode[] = [
+      {
+        ...tree[0]!,
+        configs: [
+          {
+            id: 'w1',
+            kind: 'referenced',
+            projectPath: '/a',
+            dir: 'apps/web',
+            source: SCRIPT_SOURCE,
+            scriptName: 'dev'
+          }
+        ]
+      }
+    ]
+    expect(runsToRerun(['w1'], nested, [])[0]?.runs[0]?.name).toBe('dev (apps/web)')
+  })
+
   it('按条目分组：Project 在前、Server 在后，组内按配置的顺序', () => {
     expect(runsToRerun(['m1', 'c1', 'r1'], tree, servers)).toEqual([
       {
         entryName: 'web',
         runs: [
-          { id: 'r1', key: scriptKey('/a', SCRIPT_SOURCE, 'dev'), name: 'dev' },
+          { id: 'r1', key: scriptKey('/a', '', SCRIPT_SOURCE, 'dev'), name: 'dev' },
           { id: 'c1', key: 'cmd\0c1', name: 'api' }
         ]
       },

@@ -43,6 +43,10 @@
 - 首批候选：JSON 格式化、Base64、URL 编解码、时间戳转换、JWT 解析、正则测试、二维码生成。
 - 不在顶栏放「工具」按钮。
 
+### 子目录的探测脚本
+
+- 待实测：Windows 与 WSL 项目；应用里的整条链路，见 `docs/prd/discovered-script-subdirs.md`「Further Notes」。
+
 ### 压缩
 
 - 替代 Finder 自带的压缩。

@@ -211,8 +211,8 @@ const api: RunAPI = {
     ipcRenderer.invoke(IPC.configReorder, ownerKey, orderedIds),
   pickConfigCwd: (projectPath, currentCwd) =>
     ipcRenderer.invoke(IPC.configPickCwd, projectPath, currentCwd),
-  promoteScript: (projectPath, source, scriptName) =>
-    ipcRenderer.invoke(IPC.scriptPromote, projectPath, source, scriptName),
+  promoteScript: (projectPath, dir, source, scriptName) =>
+    ipcRenderer.invoke(IPC.scriptPromote, projectPath, dir, source, scriptName),
 
   openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
   openPath: (path) => ipcRenderer.invoke(IPC.openPath, path),

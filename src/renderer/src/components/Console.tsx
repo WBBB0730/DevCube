@@ -61,6 +61,7 @@ import {
   isGitTabKey,
   isResidentDataSourceTabKey,
   isStatusTabKey,
+  plainRunnableName,
   residentDataSourceTabKey,
   statusTabKey
 } from '@shared/runnable'
@@ -102,6 +103,7 @@ import { findSeed } from '@renderer/lib/find-seed'
 import { isPrimaryModifierEvent, shortcutLabel, shortcutTitle } from '@renderer/lib/shortcut-label'
 import { terminalClipboardAction } from '@renderer/lib/terminal-clipboard'
 import { cn } from '@renderer/lib/utils'
+import { RunnableName } from '@renderer/components/RunnableName'
 import { xtermThemes } from '@renderer/lib/xterm-theme'
 import { GitPane } from '@renderer/components/git/GitPane'
 import { FilesPane } from '@renderer/components/files/FilesPane'
@@ -653,20 +655,21 @@ function RunTabItem({
 }): React.JSX.Element {
   const activateTab = useApp((s) => s.activateTab)
   const closeTab = useApp((s) => s.closeTab)
+  const plainName = plainRunnableName(tab.label, tab.dir)
 
   return (
     <div
       data-tab-key={tab.key}
       className={cn(TAB, 'group pr-2')}
       style={active ? TAB_ACTIVE : undefined}
-      title={tabIndex <= 9 ? shortcutTitle(tab.label, tabAtShortcut(tabIndex)) : tab.label}
+      title={tabIndex <= 9 ? shortcutTitle(plainName, tabAtShortcut(tabIndex)) : plainName}
       onClick={() => activateTab(entryKey, tab.key)}
     >
       <span
         className="size-2 shrink-0 rounded-full transition-colors"
         style={{ background: STATUS_DOT[tab.status] }}
       />
-      <span className="min-w-0 truncate text-foreground">{tab.label}</span>
+      <RunnableName name={tab.label} dir={tab.dir} className="text-foreground" />
       <button
         type="button"
         title={

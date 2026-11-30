@@ -1,14 +1,17 @@
-import { basename, isAbsolute, join, relative, sep } from 'path'
+import { basename, dirname, isAbsolute, join, relative, sep } from 'path'
 import type { GitDirs } from './git-exec'
 import { isIdeIgnoredEntryName } from '../shared/files-tree-filter'
-import { CONVENTION_WATCH_FILES, isDotnetProjectFile, LOCKFILE_NAMES } from './discovery'
+import { isManifestName, LOCKFILE_NAMES } from './discovery'
+import { toSlashPath } from './sys-path'
 
-/** 项目根清单 / lockfile / 约定指纹（与原 discovery watcher 白名单一致）。 */
-const ROOT_WATCH_NAMES = new Set<string>([
-  'package.json',
-  ...LOCKFILE_NAMES,
-  ...CONVENTION_WATCH_FILES
-])
+/** 发现（嵌套仓库、有清单的子目录）时不进的目录名：隐藏目录与 node_modules。 */
+export function isSkippedScanDir(name: string): boolean {
+  return name.startsWith('.') || name === 'node_modules'
+}
+
+export function hasSkippedSegment(rel: string): boolean {
+  return rel.split(/[/\\]/).some((seg) => seg !== '' && isSkippedScanDir(seg))
+}
 
 /** 监听要知道的一个仓库（ProjectRepo 的子集，路径均为本平台写法）。 */
 export interface WatchRepo {
@@ -23,7 +26,10 @@ export interface WatchRepo {
 }
 
 export type WatchEventClass =
-  | { kind: 'discovery' }
+  /** 目录 dir（相对项目根、`/` 分隔，项目根为空串）里的清单 / lockfile / 约定指纹变了 */
+  | { kind: 'discovery'; dir: string }
+  /** 有清单的子目录的名单可能变了（忽略规则变了；名单里的目录或其上级被删、改名见 touchesDiscoveryDir）：重新找 */
+  | { kind: 'discovery-scan' }
   | { kind: 'files' }
   | { kind: 'git-meta'; repo: string }
   | { kind: 'git-worktree'; repo: string; relPath: string }
@@ -49,13 +55,39 @@ export function isPathInside(parent: string, target: string): boolean {
   return relativeInside(parent, target) !== null
 }
 
-function isProjectRootEntry(projectPath: string, absPath: string): boolean {
-  const rel = relativeInside(projectPath, absPath)
-  return rel !== null && rel !== '' && !rel.includes(sep)
+/** 文件名是否影响探测结果：清单、约定指纹，或决定包管理器的 lockfile。 */
+export function isDiscoveryName(name: string): boolean {
+  return isManifestName(name) || LOCKFILE_NAMES.includes(name)
 }
 
-export function isDiscoveryRootName(name: string): boolean {
-  return ROOT_WATCH_NAMES.has(name) || isDotnetProjectFile(name)
+/**
+ * 项目内的一条路径（rel 相对项目根，非空）对 discovery 通道意味着什么：隐藏目录与 node_modules 里的不管（发现时
+ * 本就不进，装依赖时成千上万的 package.json 事件在这里丢掉）；清单 / lockfile / 约定指纹归它所在的目录；
+ * `.gitignore` 变了则有清单的子目录的名单要重找。
+ */
+function classifyDiscoveryRel(rel: string): WatchEventClass | null {
+  const parent = dirname(rel)
+  const dir = parent === '.' ? '' : toSlashPath(parent)
+  if (hasSkippedSegment(dir)) return null
+  const name = basename(rel)
+  if (isDiscoveryName(name)) return { kind: 'discovery', dir }
+  return name === '.gitignore' ? { kind: 'discovery-scan' } : null
+}
+
+/**
+ * 路径是某个有清单的子目录或其上级目录（discoveryDirs 相对项目根、`/` 分隔，见 discovery-dirs）：它被删除、改名时
+ * 里面的清单不会逐个报事件，名单要重找。只对删除事件用（改名的旧路径也报为删除）——目录本身的「修改」事件在有的平台上
+ * 随里面文件的增删就会报，不能据此重找。
+ */
+export function touchesDiscoveryDir(
+  projectPath: string,
+  discoveryDirs: readonly string[],
+  absPath: string
+): boolean {
+  const rel = relativeInside(projectPath, absPath)
+  if (rel === null || rel === '') return false
+  const self = toSlashPath(rel)
+  return discoveryDirs.some((dir) => dir === self || dir.startsWith(`${self}/`))
 }
 
 /**
@@ -128,7 +160,8 @@ export function pathHasIdeIgnoredSegment(absPath: string): boolean {
 }
 
 /**
- * 将一条绝对路径事件归到 discovery / files / git 通道（可多通道）。git 通道按仓库：gitdir 里的白名单元数据
+ * 将一条绝对路径事件归到 discovery / files / git 通道（可多通道）。discovery 通道不限于项目根，子目录里的清单
+ * 归它所在的目录。git 通道按仓库：gitdir 里的白名单元数据
  * 归那个仓库（一条路径可同时在几个仓库的 gitdir 里，如主仓库与它的链接工作树），工作区路径归离它最近的仓库
  * （嵌套仓库里的文件不归外层）。不硬编码语言生态目录；`.git` 白名单是仓库元数据边界，工作区噪声靠事后 check-ignore。
  */
@@ -157,10 +190,10 @@ export function classifyWatchPathAll(
       out.push({ kind: 'git-worktree', repo: owner.path, relPath })
     }
   }
-  if (!isPathInside(projectPath, absPath)) return out
-  if (isProjectRootEntry(projectPath, absPath) && isDiscoveryRootName(basename(absPath))) {
-    out.push({ kind: 'discovery' })
-  }
+  const rel = relativeInside(projectPath, absPath)
+  if (rel === null) return out
+  const discovery = rel === '' ? null : classifyDiscoveryRel(rel)
+  if (discovery !== null) out.push(discovery)
   if (!pathHasIdeIgnoredSegment(absPath)) {
     out.push({ kind: 'files' })
   }

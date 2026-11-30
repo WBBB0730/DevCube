@@ -3,7 +3,7 @@
  * 重新运行。只含 Project 与 Server 上的配置：数据源上的是一段 SQL，再执行一遍可能重复写数据。
  */
 
-import { configKey } from './runnable'
+import { configKey, configLabel, plainRunnableName } from './runnable'
 import type { ServerNode } from './server'
 import type { ProjectNode, RunConfig } from './types'
 
@@ -23,11 +23,10 @@ export function runsToRerun(
   const group = (entryName: string, configs: readonly RunConfig[]): RerunGroup[] => {
     const runs = configs
       .filter((c) => wanted.has(c.id))
-      .map((c) => ({
-        id: c.id,
-        key: configKey(c),
-        name: c.kind === 'referenced' ? c.scriptName : c.name
-      }))
+      .map((c) => {
+        const { name, dir } = configLabel(c)
+        return { id: c.id, key: configKey(c), name: plainRunnableName(name, dir) }
+      })
     return runs.length === 0 ? [] : [{ entryName, runs }]
   }
   return [
