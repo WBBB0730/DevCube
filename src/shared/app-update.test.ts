@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canAutoDownload,
   githubReleaseUrl,
+  installsOnQuit,
   isReleaseOnlyPackaging,
   isUpdateAllowedForEdition,
   resolveUpdatePackaging,
@@ -33,8 +34,27 @@ describe('resolveUpdatePackaging', () => {
     ).toBe('portable')
   })
 
-  it('Linux 本轮不更新', () => {
+  it('Linux 带 deb 标记为 deb', () => {
+    expect(
+      resolveUpdatePackaging({ isPackaged: true, platform: 'linux', linuxPackageType: 'deb' })
+    ).toBe('deb')
+  })
+
+  it('Linux 有 APPIMAGE 为 appImage', () => {
+    expect(
+      resolveUpdatePackaging({
+        isPackaged: true,
+        platform: 'linux',
+        appImagePath: '/home/me/devcube-1.0.0.AppImage'
+      })
+    ).toBe('appImage')
+  })
+
+  it('Linux 其余包装形态没有更新渠道', () => {
     expect(resolveUpdatePackaging({ isPackaged: true, platform: 'linux' })).toBe('dev')
+    expect(
+      resolveUpdatePackaging({ isPackaged: true, platform: 'linux', linuxPackageType: 'rpm' })
+    ).toBe('dev')
   })
 })
 
@@ -69,12 +89,14 @@ describe('isUpdateAllowedForEdition', () => {
 
 describe('shouldShowUpdateButton / updateButtonAction', () => {
   it('可自动更新形态仅 ready 显示，动作为安装', () => {
-    expect(shouldShowUpdateButton('nsis', 'ready')).toBe(true)
-    expect(shouldShowUpdateButton('macApp', 'ready')).toBe(true)
-    expect(shouldShowUpdateButton('nsis', 'available')).toBe(false)
-    expect(shouldShowUpdateButton('nsis', 'downloading')).toBe(false)
-    expect(updateButtonAction('nsis')).toBe('quitAndInstall')
-    expect(canAutoDownload('nsis')).toBe(true)
+    for (const p of ['macApp', 'nsis', 'appImage', 'deb'] as const) {
+      expect(shouldShowUpdateButton(p, 'ready')).toBe(true)
+      expect(shouldShowUpdateButton(p, 'available')).toBe(false)
+      expect(shouldShowUpdateButton(p, 'downloading')).toBe(false)
+      expect(updateButtonAction(p)).toBe('quitAndInstall')
+      expect(canAutoDownload(p)).toBe(true)
+      expect(isReleaseOnlyPackaging(p)).toBe(false)
+    }
   })
 
   it('便携与开发在 available 显示，动作为打开 Release', () => {
@@ -85,6 +107,20 @@ describe('shouldShowUpdateButton / updateButtonAction', () => {
       expect(canAutoDownload(p)).toBe(false)
       expect(isReleaseOnlyPackaging(p)).toBe(true)
     }
+  })
+})
+
+describe('installsOnQuit', () => {
+  it('可自动更新形态普通退出时顺带安装，deb 除外', () => {
+    expect(installsOnQuit('macApp')).toBe(true)
+    expect(installsOnQuit('nsis')).toBe(true)
+    expect(installsOnQuit('appImage')).toBe(true)
+    expect(installsOnQuit('deb')).toBe(false)
+  })
+
+  it('仅打开 Release 的形态不安装', () => {
+    expect(installsOnQuit('portable')).toBe(false)
+    expect(installsOnQuit('dev')).toBe(false)
   })
 })
 

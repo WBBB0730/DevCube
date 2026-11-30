@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import type { Configuration } from 'electron-builder'
 import { existsSync } from 'node:fs'
 import { resolveReleaseEdition } from './src/shared/release-edition'
-import { FILES_OPEN_WITH_EXTS, FILES_OPEN_WITH_MIME } from './src/shared/files-kind'
+import { FILES_OPEN_WITH_EXTS } from './src/shared/files-kind'
 
 const { version: pkgVersion } = createRequire(import.meta.url)('./package.json') as {
   version: string
@@ -121,7 +121,8 @@ const config: Configuration = {
     // 安装即出现在 Finder「打开方式」列表，但角色 Viewer + LSHandlerRank Alternate，
     // 不因安装而改掉用户选过的默认（系统不认识的扩展名例外，见 ADR-0031）；设为默认走设置里的按钮。
     // 只给 macOS：electron-builder 的 Windows 安装包会把各扩展名的默认程序直接改成本应用，
-    // Windows 改由应用启动时自己登记候选（default-opener）。扩展名表与 Files 类型判定同源。
+    // Windows 改由应用启动时自己登记候选（default-opener）；Linux 不声明（见 linux.mimeTypes）。
+    // 扩展名表与 Files 类型判定同源。
     fileAssociations: [
       { ext: [...FILES_OPEN_WITH_EXTS.image], name: 'Image', role: 'Viewer', rank: 'Alternate' },
       { ext: [...FILES_OPEN_WITH_EXTS.pdf], name: 'PDF', role: 'Viewer', rank: 'Alternate' },
@@ -157,11 +158,18 @@ const config: Configuration = {
     artifactName: '${name}-${version}.${ext}'
   },
   linux: {
-    target: ['AppImage', 'snap', 'deb'],
+    target: [
+      { target: 'AppImage', arch: ['x64'] },
+      { target: 'deb', arch: ['x64'] }
+    ],
+    // 各尺寸的图标集（scripts/gen-icon.ts 产物，相对 buildResources）：只给一张大图的话装进系统的也只有那一个尺寸，
+    // 图标主题里没有它，应用列表与任务栏显示成默认图标
+    icon: 'icons',
     maintainer: 'WBBB',
     category: 'Utility',
-    // 文件管理器「用其他应用打开」对目录可见（External Open 的 Linux 投影）；图片 / PDF / PPT / Excel / 音视频 / 文本同列
-    mimeTypes: ['inode/directory', ...Object.values(FILES_OPEN_WITH_MIME).flat()]
+    // 文件管理器「用其他应用打开」对目录可见（External Open 的 Linux 投影）。文件类型一个都不声明：desktop entry
+    // 没有「只当候选」的档位，声明了的类型只要系统没指定默认程序就归本应用打开；设为默认只走设置里的按钮（ADR-0031）
+    mimeTypes: ['inode/directory']
   },
   appImage: {
     artifactName: '${name}-${version}.${ext}'

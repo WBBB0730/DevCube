@@ -3,6 +3,7 @@
  * 策略纯函数见 shared/app-update；产品范围见 docs/prd/in-app-update.md。
  */
 
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, shell } from 'electron'
@@ -11,6 +12,7 @@ import {
   canAutoDownload,
   GITHUB_REPO_URL,
   githubReleaseUrl,
+  installsOnQuit,
   isReleaseOnlyPackaging,
   isUpdateAllowedForEdition,
   resolveUpdatePackaging,
@@ -54,6 +56,10 @@ let lastError: string | null = null
 let started = false
 /** 是否接线并跑检查（未包装开发与可更新包装形态为 true）。 */
 let checksEnabled = false
+/** 这次退出由「立即更新」发起（quitForUpdate）。 */
+let quittingForUpdate = false
+/** 已交给 electron-updater 安装（退出清理之后）。 */
+let installing = false
 let startupTimer: ReturnType<typeof setTimeout> | null = null
 let intervalTimer: ReturnType<typeof setInterval> | null = null
 let retryTimer: ReturnType<typeof setTimeout> | null = null
@@ -284,6 +290,11 @@ function wireUpdater(): void {
   })
 
   autoUpdater.on('error', (err) => {
+    // 安装没成（如 deb 更新时取消了管理员授权）：退出清理已经做完，照常退出，下好的更新留到下次。
+    if (installing) {
+      app.exit(0)
+      return
+    }
     // 下载失败仍标 error（关于页可提示）；检查失败静默当无更新。
     if (phase === 'downloading') {
       lastError = err instanceof Error ? err.message : String(err)
@@ -298,16 +309,24 @@ function wireUpdater(): void {
   })
 }
 
+/** deb 打包时写进资源目录的安装形态标记（electron-updater 据此选更新器）；别的形态没有这个文件。 */
+function readLinuxPackageType(): string | undefined {
+  const file = join(process.resourcesPath, 'package-type')
+  return existsSync(file) ? readFileSync(file, 'utf8').trim() : undefined
+}
+
 /**
  * 应用就绪后启动。
  * 未包装开发：官方 forceDevUpdateConfig，策略同便携（只检查 / 开 Release）。
- * Linux 等仍解析为 `dev` 但已包装：本轮不启用检查。
+ * 包装后仍解析为 `dev`（没有更新渠道的形态，如 Linux 的解包目录）：不启用检查。
  */
 export function startAppUpdater(): void {
   packaging = resolveUpdatePackaging({
     isPackaged: app.isPackaged,
     platform: process.platform,
-    portableExecutableDir: process.env.PORTABLE_EXECUTABLE_DIR
+    portableExecutableDir: process.env.PORTABLE_EXECUTABLE_DIR,
+    linuxPackageType: process.platform === 'linux' ? readLinuxPackageType() : undefined,
+    appImagePath: process.env.APPIMAGE
   })
 
   if (started) {
@@ -316,7 +335,7 @@ export function startAppUpdater(): void {
   }
   started = true
 
-  // 包装后的 `dev`（如 Linux）本轮不更新；未包装开发与便携/可自动更新形态启用检查。
+  // 包装后的 `dev` 没有更新渠道：此时 electron-updater 的检查直接返回、不发任何事件，接上只会一直停在检查中。
   if (packaging === 'dev' && app.isPackaged) {
     checksEnabled = false
     phase = 'upToDate'
@@ -386,6 +405,7 @@ export function performUpdateButtonAction(): { startedInstall: boolean } {
  * 更新时清理后安装，开发版绿色预览钮没有更新可装，就只是退出。调用方须已先过退出确认（取消时什么都不记）。
  */
 export function quitForUpdate(): void {
+  quittingForUpdate = true
   setRunsToRerun(runningConfigIds())
   app.quit()
 }
@@ -407,9 +427,13 @@ export async function getDevChangelogPreview(): Promise<DevUpdatePreview> {
   }
 }
 
-/** 正常退出时是否应安装已下载更新（由 before-quit 在清理完成后调用 install）。 */
+/**
+ * 这次退出是否应安装已下载更新（由 before-quit 在清理完成后调用 install）：「立即更新」发起的一律安装，
+ * 普通退出按形态（deb 不装，见 installsOnQuit）。
+ */
 export function canInstallUpdateOnQuit(): boolean {
-  return phase === 'ready' && canAutoDownload(packaging)
+  if (phase !== 'ready') return false
+  return quittingForUpdate ? canAutoDownload(packaging) : installsOnQuit(packaging)
 }
 
 /**
@@ -420,6 +444,7 @@ export function canInstallUpdateOnQuit(): boolean {
  *（electron-builder#8997 主流做法）。勿在带 preventDefault 的 before-quit 同步栈里调用。
  */
 export function installDownloadedUpdate(): void {
+  installing = true
   autoUpdater.autoRunAppAfterInstall = true
 
   if (process.platform === 'darwin') {

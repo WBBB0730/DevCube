@@ -49,7 +49,7 @@ DevCube 目前只能从自己的面板里添加 / 打开 **Project**（选择器
 - **Windows 右键菜单**：HKCU 下文件夹与目录空白处各一个 shell 键（command 指当前 exe；便携版指便携 exe 本身，而不是运行时解压到临时目录、退出即删的那份），由设置开关经 `reg.exe` 增删——单一机制同时覆盖 NSIS 与 portable，安装器不重复写；NSIS 真卸载（非更新）时兜底清理。
 - **Codex Open In**：外科手术式编辑 `~/.codex/config.toml`——只按表头增删 `[desktop.custom_file_handlers.<name>]` 自己的块，其余字节不动；写盘前用 TOML 解析器校验结果，原文件已损坏或编辑后不合法则拒绝写入。macOS 的 command 用 `/usr/bin/open -b <bundleId>`（无需 CLI 前置），Windows 用当前 exe 绝对路径。
 - **macOS CLI**：在应用数据目录下生成一行式脚本（经 `open -b <bundleId>` 唤起，与应用安装位置解耦），软链到 `/usr/local/bin/<name>`；目录不可写时经 @vscode/sudo-prompt 提权执行（VS Code 同款做法）。
-- **Linux**：electron-builder `linux.mimeTypes` 声明 `inode/directory`；deb 自带 `/usr/bin` 符号链接即 CLI，无需额外实现。
+- **Linux**：electron-builder `linux.mimeTypes` 声明 `inode/directory`；deb 自带 `/usr/bin` 符号链接即 CLI，无需额外实现。GNOME 给文件夹指定了默认的文件管理器，DevCube 只是候选（Ubuntu 24.04 实测）；其他桌面未验证。
 - **设置「系统集成」**：设置弹层新增栏目；各行 = 名称 + 说明 + 安装/移除按钮；状态全部实时探测（文件 / 注册表 / TOML），不落盘持久化。Codex 行仅在检测到桌面端、或已写入 handler 时列出。
 - **Dev 身份**：未打包时各入口以「DevCube Dev」（name `devcube-dev`）独立分线注册，与正式 / Beta 并行不抢注——macOS 经 `open -a <electron App 路径>` 唤起（正在运行的 dev 实例收 open-file；未运行则仅拉起空 Electron），Windows 以 electron.exe + 项目入口启动。deep link 协议仍仅打包注册。
 - 所有涉及元数据集中于 Release Edition（appId / productName / name），打开类入口的文案统一「在 <ProductName> 中打开」。

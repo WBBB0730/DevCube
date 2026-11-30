@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canAutoDownload } from '@shared/app-update'
 import type { AppUpdateState } from '@shared/app-update-state'
 import { appShortcutGroupsFor, type AppShortcutGroupId } from '@shared/app-shortcut-list'
 import {
@@ -399,16 +400,13 @@ export function SettingsDialog({
     )
   }
 
-  const canAutoInstall =
-    update != null && (update.packaging === 'macApp' || update.packaging === 'nsis')
   const downloadInProgress =
-    canAutoInstall && (update.phase === 'available' || update.phase === 'downloading')
+    update != null &&
+    canAutoDownload(update.packaging) &&
+    (update.phase === 'available' || update.phase === 'downloading')
   const checkBusy = update?.phase === 'checking' || downloadInProgress
-  /** 可自动更新已下完，或仅打开 Release 形态（便携 / 未包装开发）有新版本 →「立即更新」。 */
-  const showInstallAction =
-    (canAutoInstall && update.phase === 'ready') ||
-    ((update?.packaging === 'portable' || update?.packaging === 'dev') &&
-      update.phase === 'available')
+  /** 与顶栏更新按钮同一条件：可自动更新已下完，或仅打开 Release 形态（便携 / 未包装开发）有新版本 →「立即更新」。 */
+  const showInstallAction = update?.showButton === true
 
   return (
     <SettingsModal

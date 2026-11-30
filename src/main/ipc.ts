@@ -288,7 +288,13 @@ import {
 } from './github'
 import { getRemoteWebUrl } from './git-remote-web'
 import { syncProjectWatchers } from './project-watchers'
-import { clearRepoRootCache, execGit, mainWorktreePathOf } from './git-exec'
+import {
+  clearRepoRootCache,
+  execGit,
+  findGit,
+  forgetMissingGit,
+  mainWorktreePathOf
+} from './git-exec'
 import {
   forgetProjectRepos,
   getProjectRepos,
@@ -1366,6 +1372,10 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   ipcMain.handle(IPC.gitRevalidate, (_e, projectPath: string, scope: GitRevalidateScope) =>
     revalidateRepos(projectPath, scope)
   )
+  ipcMain.handle(IPC.gitFound, async (_e, projectPath: string, recheck?: boolean) => {
+    if (recheck === true) forgetMissingGit()
+    return (await findGit(projectPath)) !== null
+  })
   ipcMain.handle(IPC.gitUiGet, (_e, projectPath: string) => getGitUi(projectPath))
   ipcMain.handle(IPC.gitUiSet, (_e, projectPath: string, patch: Partial<GitUiState>) =>
     setGitUi(projectPath, patch)

@@ -41,8 +41,9 @@ export function cwdFromPickedDir(projectPath: string, pickedAbs: string): string
   return rel
 }
 
-/** shell 构建选项：posix 用 $SHELL；win32 用偏好 + 可选探测注入（测试）。 */
+/** shell 构建选项：posix 用系统默认 shell；win32 用偏好 + 可选探测注入（测试）。 */
 export interface ShellBuildOptions {
+  /** 用户的默认 shell，由调用方解析后传入（shell-env 的 getSystemShellUnixLike）；缺省 sh */
   posixShell?: string
   windowsShell?: WindowsShell
   /** 注入 Git Bash 探测；缺省扫本机常见安装路径 */
@@ -257,7 +258,7 @@ export function buildShellInvocation(
     if (shell === 'cmd') return { file, args: ['/d', '/s', '/c', command] }
     return { file, args: ['-NoLogo', '-Command', command] }
   }
-  const shell = options.posixShell || '/bin/zsh'
+  const shell = options.posixShell ?? 'sh'
   return { file: shell, args: ['-l', '-i', '-c', withoutJobControl(shell, command)] }
 }
 
@@ -287,7 +288,7 @@ export function buildShellSession(
     if (shell === 'cmd') return { file, args: [] }
     return { file, args: ['-NoLogo'] }
   }
-  return { file: options.posixShell || '/bin/zsh', args: ['-l', '-i'] }
+  return { file: options.posixShell ?? 'sh', args: ['-l', '-i'] }
 }
 
 /**

@@ -9,6 +9,7 @@ import { promises as fs } from 'fs'
 import { tmpdir } from 'os'
 import { isAbsolute, join, normalize, posix, resolve } from 'path'
 import { StringDecoder } from 'string_decoder'
+import { GIT_NOT_FOUND_MESSAGE } from '../shared/git'
 import type { GitProgressSource } from '../shared/git-task'
 import { linuxToWslPath, wslToLinuxPath } from '../shared/wsl-path'
 import { tailFile } from './file-tail'
@@ -171,6 +172,15 @@ export async function findGit(cwd?: string): Promise<GitExecutable | null> {
 }
 
 /**
+ * 作废「找不到 git」的结论，下次 findGit 重新发现（装好 git 后在 Git Tab 的非仓库页点刷新）。只在用户动手时重查：
+ * macOS 没装 Command Line Tools 时，探测 PATH 里的 git 会弹系统的安装提示，自动重查会反复弹。
+ * WSL 发行版里的本来就不记「没找到」（见 findWslGit）。
+ */
+export function forgetMissingGit(): void {
+  if (cachedGit === null) cachedGit = undefined
+}
+
+/**
  * 执行一条 git 命令；永不 throw。ENOENT（git 被卸载/移动）时重新发现一次并重试。
  * input 写进标准输入（`--stdin` 类命令用）。
  */
@@ -183,7 +193,7 @@ export async function execGit(cwd: string, args: string[], input?: Buffer): Prom
       code: -1,
       stdout: Buffer.alloc(0),
       stderr: '',
-      error: new Error('未找到 git，请安装或将其加入 PATH')
+      error: new Error(GIT_NOT_FOUND_MESSAGE)
     }
   }
   const result = await run(git.path, args, cwd, input)
@@ -301,7 +311,7 @@ async function execLocalGitStreaming(
         code: -1,
         stdout: Buffer.alloc(0),
         stderr: '',
-        error: new Error('未找到 git，请安装或将其加入 PATH')
+        error: new Error(GIT_NOT_FOUND_MESSAGE)
       })
     }
   }

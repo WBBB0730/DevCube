@@ -93,7 +93,7 @@
 - 已实测（headless Chromium，真实的选目录对话框接假的服务器目录）：打开即连接、定位到填的目录、点选与开合、读不出来的目录提示、只列目录、前往路径的各种输入、填回的写法、叠着提问时 Esc 只关最上面一层；读得慢（600ms）时出「正在读取…」，读得快（30ms）时不闪，同一个目录只读一次。待实测：经 DevCube 界面连真实服务器。
 - 待实测：连接与认证各项见 `docs/prd/ssh-connection.md` 的实测清单。
 - 待实测：Windows 上系统 OpenSSH 是否默认可用；与 Git Bash 自带 `ssh` 的取舍。
-- 待实测：Linux 上 `safeStorage` 后端的判定。
+- Linux 上 `safeStorage` 的后端：GNOME 为 `gnome_libsecret`；钥匙串没解锁时首次访问由系统弹框，取消后 `isEncryptionAvailable()` 为假、「记住密码」不可用（Ubuntu 24.04 实测，见 `linux.md`）。钥匙串已解锁时的存取尚未实测。
 - 已实测（macOS 15.7、Clash Verge Rev + mihomo 的 TUN 模式、fake-IP）：照常连接时 TCP 连得上，但在收到服务器问候前就被断开，域名经系统解析得到 `198.18.x.x` 假地址；绑定 en0 的地址后能收到问候；同一个 DNS（`scutil --dns` 里限定到 en0 的那组，路由器 DNS 同样可行）不绑定时答假地址，绑定后答真实地址；TUN 开着时 `PrimaryInterface` 仍是 en0。经系统 `ssh` 加上 `BindAddress` / `HostName` / `HostKeyAlias` 连 `git@github.com` 能进入认证，主机指纹按原主机名记入 known_hosts；查网卡与真实地址约 50ms。
 - 待实测：Windows 上绑定实体网卡地址能否绕开 TUN，以及 PowerShell 查询实体网卡与 DNS 的结果。
 

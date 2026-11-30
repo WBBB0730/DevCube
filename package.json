@@ -5,6 +5,7 @@
   "description": "A project-oriented desktop runner for commands, terminals, files, and Git",
   "main": "./out/main/index.js",
   "author": "WBBB",
+  "homepage": "https://github.com/WBBB0730/DevCube",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",

@@ -1,6 +1,7 @@
 /**
  * Rebuild DevCube app icons: WebStorm base + DEV block (+ diagonal BETA ribbon for beta).
- * Also writes Windows crops (transparent safe-margin removed) as `icon-win.png`.
+ * Also writes Windows crops (transparent safe-margin removed) as `icon-win.png`,
+ * and the Linux icon sets (`icons/<size>x<size>.png`).
  *
  * Geometry matches the original Claude/Pillow recipe (1024 canvas, 2× supersample).
  *
@@ -27,6 +28,10 @@ const STABLE_TARGETS = [join(ROOT, 'build/icon.png'), join(ROOT, 'resources/icon
 const STABLE_WIN_TARGETS = [join(ROOT, 'build/icon-win.png'), join(ROOT, 'resources/icon-win.png')]
 const BETA_TARGETS = [join(ROOT, 'build/beta/icon.png')]
 const BETA_WIN_TARGETS = [join(ROOT, 'build/beta/icon-win.png')]
+/** Linux 图标集（electron-builder 认 `<边长>x<边长>.png`）：freedesktop 图标主题的常用尺寸 */
+const LINUX_SIZES = [16, 24, 32, 48, 64, 128, 256, 512]
+const STABLE_LINUX_DIR = join(ROOT, 'build/icons')
+const BETA_LINUX_DIR = join(ROOT, 'build/beta/icons')
 
 const BLACK = [248, 248, 775, 775] as const
 const CAP_TOP = 331
@@ -152,6 +157,18 @@ function cropTransparentMargin(source: Canvas): Buffer {
   return out.toBuffer('image/png')
 }
 
+/** Linux：整张图（保留安全边距，同 macOS）缩成图标集的各个尺寸。 */
+function writeLinuxIconSet(source: Canvas, dir: string, label: string): void {
+  for (const size of LINUX_SIZES) {
+    const out = createCanvas(size, size)
+    const octx = out.getContext('2d')
+    octx.imageSmoothingEnabled = true
+    octx.imageSmoothingQuality = 'high'
+    octx.drawImage(source, 0, 0, size, size)
+    writePng([join(dir, `${size}x${size}.png`)], out.toBuffer('image/png'), label)
+  }
+}
+
 async function main(): Promise<void> {
   if (!GlobalFonts.registerFromPath(FONT, 'ArialBold')) {
     throw new Error(`Failed to register font: ${FONT}`)
@@ -167,6 +184,7 @@ async function main(): Promise<void> {
   sctx.drawImage(overlay, 0, 0)
   writePng(STABLE_TARGETS, stable.toBuffer('image/png'), 'stable')
   writePng(STABLE_WIN_TARGETS, cropTransparentMargin(stable), 'stable-win')
+  writeLinuxIconSet(stable, STABLE_LINUX_DIR, 'stable-linux')
 
   const bounds = opaqueBounds(sctx, SIZE, SIZE)
   const beta = createCanvas(SIZE, SIZE)
@@ -183,6 +201,7 @@ async function main(): Promise<void> {
 
   writePng(BETA_TARGETS, beta.toBuffer('image/png'), 'beta')
   writePng(BETA_WIN_TARGETS, cropTransparentMargin(beta), 'beta-win')
+  writeLinuxIconSet(beta, BETA_LINUX_DIR, 'beta-linux')
 }
 
 main().catch((err) => {

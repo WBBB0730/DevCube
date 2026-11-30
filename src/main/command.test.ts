@@ -242,8 +242,8 @@ describe('buildShellInvocation', () => {
       'a & b'
     ])
   })
-  it('无 $SHELL 时回退 /bin/zsh', () => {
-    expect(buildShellInvocation('ls', 'linux', {}).file).toBe('/bin/zsh')
+  it('没给 shell 时用 sh', () => {
+    expect(buildShellInvocation('ls', 'linux', {}).file).toBe('sh')
   })
   it('win32 默认 git-bash', () => {
     expect(
@@ -280,8 +280,8 @@ describe('buildShellSession', () => {
       args: ['-l', '-i']
     })
   })
-  it('无 $SHELL 时回退 /bin/zsh', () => {
-    expect(buildShellSession('linux', {}).file).toBe('/bin/zsh')
+  it('没给 shell 时用 sh', () => {
+    expect(buildShellSession('linux', {}).file).toBe('sh')
   })
   it('win32 默认 git-bash', () => {
     expect(buildShellSession('win32', { findGitBash: () => 'C:\\Git\\bin\\bash.exe' })).toEqual({

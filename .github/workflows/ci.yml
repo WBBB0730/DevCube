@@ -25,7 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # Linux 固定 Ubuntu 版本：原生组件依赖的 glibc 跟着构建机走，与发版的打包机一致
+        os: [macos-latest, windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -61,6 +62,7 @@ jobs:
           path: |
             ~/Library/Caches/electron
             ~/AppData/Local/electron/Cache
+            ~/.cache/electron
           key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
@@ -81,10 +83,10 @@ jobs:
           go-version-file: build/wsl/go.mod
           cache-dependency-path: build/wsl/go.sum
 
-      # WSL 小助手（ADR-0055）：用到 Unix 进程组，单测在 macOS 上跑；Windows 上照发版那样交叉编译并取 Linux 版 rg，
+      # WSL 小助手（ADR-0055）：用到 Unix 进程组，单测在 macOS 与 Linux 上跑；Windows 上照发版那样交叉编译并取 Linux 版 rg，
       # 构建问题在 main 上就暴露
       - name: Test WSL helper
-        if: runner.os == 'macOS'
+        if: runner.os != 'Windows'
         working-directory: build/wsl
         run: go vet ./... && go test ./...
 

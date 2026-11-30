@@ -8,7 +8,7 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 
 ## Solution
 
-建立「本地 bumpp 打版本 → 推符合约定的 git tag → GitHub Actions 双端打包并上传 GitHub Releases」的发布流程；正式版与 beta 使用不同安装身份（见 ADR-0012）。`main` 上持续校验代码，并为之后的发版产出 pnpm / Electron 缓存（每周定时保活）。Mac 强制签名并公证；Windows 出未签名包。应用内更新见 `docs/prd/in-app-update.md`（本流水线需挂 updater 元数据 yml）。
+建立「本地 bumpp 打版本 → 推符合约定的 git tag → GitHub Actions 三端打包并上传 GitHub Releases」的发布流程；正式版与 beta 使用不同安装身份（见 ADR-0012）。`main` 上持续校验代码，并为之后的发版产出 pnpm / Electron 缓存（每周定时保活）。Mac 强制签名并公证；Windows 与 Linux 出未签名包。应用内更新见 `docs/prd/in-app-update.md`（本流水线需挂 updater 元数据 yml）。
 
 ## User Stories
 
@@ -25,17 +25,17 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 11. 作为用户，我想在 Windows x64 上下载到安装包与便携包，以便本机可直接使用。
 12. 作为用户，我想 Mac 有 dmg（安装）与 zip（便携），以便按习惯选择安装或解压即用。
 13. 作为用户，我想 Windows 有 nsis 安装包与 portable 便携版，以便按习惯选择。
-14. 作为用户，我想在 GitHub Releases 找到对应 tag 的全部双端制品，以便一处下载。
+14. 作为用户，我想在 GitHub Releases 找到对应 tag 的全部三端制品，以便一处下载。
 15. 作为用户，我想正式版 Release 为普通 latest 发布、正文是这一版的更新日志（没写则为空），以便页面干净、不拿版本号当 changelog。
 16. 作为用户，我想 beta Release 标记为 Pre-release、正文与同号正式版相同，以便不覆盖 latest，且与正式版区分。
-17. 作为维护者，我想 Win / Mac 矩阵构建先上传 artifact，全部成功后再挂到同一 Release，以便避免半成品 Release 或并发抢建。
+17. 作为维护者，我想 Win / Mac / Linux 矩阵构建先上传 artifact，全部成功后再挂到同一 Release，以便避免半成品 Release 或并发抢建。
 18. 作为维护者，我想某一端构建失败时不发布不完整的 Release，以便用户不会下到残缺版本。
 19. 作为 Mac 用户，我想下载的包已经 Developer ID 签名并完成 Apple 公证，以便少被 Gatekeeper 阻拦。
 20. 作为维护者，我想用 App Store Connect API Key（而非 Apple ID 密码）做公证，以便 CI 更稳、权限可控。
 21. 作为维护者，我想把证书与 API Key 放进 GitHub Secrets，以便仓库里不出现私钥。
 22. 作为维护者，我想 Windows 包可以未签名发布，以便不被 Windows 证书采购卡住。
 23. 作为维护者，我想 push 到 `main`（以及每周定时）时产出并保活 pnpm / Electron 缓存，以便之后的发版 job 少冷启动。
-24. 作为维护者，我想 `main` 在 Win 与 Mac runner 上各跑一遍完整质量门禁，但不打安装包、不签名、不上传 Release，以便尽早发现跨平台问题。
+24. 作为维护者，我想 `main` 在 Win、Mac 与 Linux runner 上各跑一遍完整质量门禁，但不打安装包、不签名、不上传 Release，以便尽早发现跨平台问题。
 25. 作为维护者，我想发布 workflow 只读恢复 `main` 产出的 pnpm / Electron 缓存而不写入，以便缓存语义真实、不占配额。
 26. 作为维护者，我想由一份构建配置按 `package.json` version 切换安装身份与图标，以便正式/beta 差异集中、不靠 workflow 里零散覆盖。
 27. 作为维护者，我想 `pnpm gen-icon` 无参数一次生成正式与 beta 两套图标并写入约定路径，以便不会互相覆盖。
@@ -43,7 +43,7 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 29. 作为用户，我想正式与 beta 共用同一套 DEV 底图视觉，beta 额外叠一层斜向 beta 标，以便仍是 DevCube 家族又一眼可辨。
 30. 作为维护者，我想本地仍可用现有 `build:win` / `build:mac` 等脚本打本机包，并随动态配置吃到正确身份，以便发版前可本地冒烟。
 31. 作为维护者，我想 publish 目标面向 GitHub、Release 上挂好更新清单（electron-updater 据此检查更新），但实际上传以 Actions 挂 Release 为准，以便构建与发布解耦。
-32. 作为维护者，我想 Linux 不打包不发布，以便范围聚焦 Win + Mac。
+32. 作为用户，我想在 Linux x64 上下载到 deb 与 AppImage，以便按习惯选择安装或下载即用（见 `docs/prd/linux.md`）。
 33. 作为维护者，我想 Actions 依赖固定到完整 commit SHA，workflow 默认只读、仅发布 job 获取写权限，以便降低供应链与令牌风险。
 
 ## Implementation Decisions
@@ -52,12 +52,13 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 - **Release Edition 判定**：从 version 解析——无 prerelease → 正式身份；prerelease 仅接受 `-beta` / `-beta.N` → beta 身份。其它 prerelease 直接报错并阻止构建或发版。
 - **安装与数据身份（ADR-0012）**：正式：`appId` `com.wbbb.devcube`，`productName` DevCube，Windows 可执行名 `devcube`，数据目录 `DevCube`。beta：`appId` `com.wbbb.devcube.beta`，`productName` DevCube Beta，可执行名 `devcube-beta`，数据目录 `DevCube Beta`。数据目录沿用既有默认名、与显示名解耦，不跨身份共享。
 - **构建配置模块**：electron-builder 自动发现的 TypeScript 配置，由 version 派生身份字段与图标；不维护两份易漂移的静态 YAML，也不靠命令行另传配置路径。
-- **制品矩阵**：`macos` runner → arm64 的 `dmg` + `zip`；`windows` runner → x64 的 `nsis` + `portable`。不打 Linux；不打 Mac universal / Win arm64。文件名用 `${name}`（无空格），见 ADR-0015。
+- **制品矩阵**：`macos` runner → arm64 的 `dmg` + `zip`；`windows` runner → x64 的 `nsis` + `portable`；`ubuntu` runner → x64 的 `AppImage` + `deb`。不打 Mac universal / Win arm64 / Linux arm64。文件名用 `${name}`（无空格），见 ADR-0015；deb 沿用 Debian 惯例的 `${name}_${version}_${arch}`。
+- **Linux 构建机固定 Ubuntu 版本**：安装包里现编译的原生组件依赖的 glibc 版本跟着构建机走，跟着 `ubuntu-latest` 升级会悄悄抬高用户系统的最低要求，所以打包与门禁都写明版本（现为 24.04），要升时显式改。
 - **发布编排**：矩阵 job 只构建并 `upload-artifact`；全部成功后，收尾 job 用官方 GitHub CLI 创建 Release、上传全部 artifact，再发布——正式非 prerelease、beta 为 Pre-release，**正文取手写更新日志里这一版那段**（beta 取同号正式版；没写为空，见 `docs/prd/changelog.md`）。不在各矩阵 job 里竞态 `electron-builder --publish`，也不暴露半成品 Release。
 - **Mac 签名与公证**：发布 Mac job 强制 Developer ID 签名与公证；凭证为证书（及密码）+ App Store Connect API Key（Key ID / Issuer ID / `.p8` 的 Base64 内容），全部来自 GitHub Secrets。缺少任一凭证或私钥不是有效的 PKCS#8 时在打包前失败；打包后显式校验应用签名与公证票据。非 tag 的本地构建不强制签名或公证。
 - **Windows 签名**：不配置；确保未提供证书时构建仍成功（勿传入空证书路径导致误解析）。
-- **自动更新**：本流水线须把 `latest.yml` / `latest-mac.yml` 与安装包一并挂到 GitHub Release（`publish.provider = github`，构建仍 `--publish never`，由收尾 `gh release` 上传）；应用内更新见 `docs/prd/in-app-update.md`。
-- **质量门禁**：`push` 到 `main` 与每周定时，Win + Mac 矩阵跑 lint、test、typecheck 与应用构建（Windows 另编译压缩右键扩展，ADR-0049），不运行 electron-builder、不上传 Release。tag 上只在 ubuntu 跑一遍同样的检查，与打包 job 并行，由发布 job 要求两者都通过才发布；代价是门禁失败或 tag 不在 main 上时，打包与公证照跑一遍但不发布。
+- **自动更新**：本流水线须把 `latest.yml` / `latest-mac.yml` / `latest-linux.yml` 与安装包一并挂到 GitHub Release（`publish.provider = github`，构建仍 `--publish never`，由收尾 `gh release` 上传）；应用内更新见 `docs/prd/in-app-update.md`。
+- **质量门禁**：`push` 到 `main` 与每周定时，Win + Mac + Linux 矩阵跑 lint、test、typecheck 与应用构建（Windows 另编译压缩右键扩展，ADR-0049），不运行 electron-builder、不上传 Release。tag 上只在 ubuntu 跑一遍同样的检查，与打包 job 并行，由发布 job 要求两者都通过才发布；代价是门禁失败或 tag 不在 main 上时，打包与公证照跑一遍但不发布。
 - **缓存**：缓存 pnpm store 与 Electron 下载目录，只由 `main` 的 CI 写入——GitHub 缓存按 ref 隔离，tag 上的运行只能读到默认分支的；tag 上的打包只读恢复、不写入。键含 lockfile 哈希并带前缀回退，lockfile 变了也能复用未变部分（setup-node 自带的 pnpm 缓存只认精确键，故不用）。每周定时是为了顶住「7 天未被访问即清除」，发版间隔常超过一周。electron-builder 自身的工具缓存不做（只有打包会产出，跨 tag 无法复用）。
 - **安装包依赖**：`dependencies` 只放主进程与预加载在运行时引用的包，界面层专用的依赖放 `devDependencies`；electron-builder 只打前者及其依赖闭包，界面层的库已由 electron-vite 编进产物（ADR-0036）。
 - **图标**：gen-icon 无参数，一次写出正式 / beta 两套，另写一份裁掉透明安全边距的 Windows 图标。共用 WebStorm 底 + 黑块 + `DEV` + 横线；仅 beta 再叠斜向 beta 标。生成物提交入库；动态配置按身份指向对应图标，Windows 用裁切版。
@@ -75,7 +76,7 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 
 不写 workflow 的 e2e；图标像素与 Apple 公证靠维护者在 CI/真机冒烟。
 
-跨平台断言：门禁在 Win + Mac 上跑同一套 vitest，而 `node:path` / `node:url` 默认跟**宿主**走（Windows 上 `join` 产出反斜杠，`pathToFileURL` 补上盘符）。按路径语义归属分两种处理，不可混用：
+跨平台断言：门禁在 Win、Mac 与 Linux 上跑同一套 vitest，而 `node:path` / `node:url` 默认跟**宿主**走（Windows 上 `join` 产出反斜杠，`pathToFileURL` 补上盘符）。按路径语义归属分两种处理，不可混用：
 
 - **语义天然是 POSIX**（macOS / Linux 专属功能）：在**实现**里锁死 posix 语义（`posix.join`、`pathToFileURL(p, { windows: false })`），测试照常写死 POSIX 字面量。见 `cli-shim`、`open-in-app`、`clipboard-file`、`dev-opener-app`。
 - **语义跟用户所在平台走**（argv、cwd 等真实输入）：保留平台原生 API，**期望值**用同一个 API 算出。见 `external-open`。
@@ -88,8 +89,7 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 
 - 应用内自动更新（见 `docs/prd/in-app-update.md` 与 ADR-0014；本 PRD 不含 updater UI 实现）
 - Windows 代码签名
-- Linux 打包与发布
-- Mac universal / Intel-only、Windows arm64
+- Mac universal / Intel-only、Windows arm64、Linux arm64
 - `alpha` / `rc` 等非 beta 预发布通道
 - 正式版与 beta 共享用户数据或导入/导出配置
 - CI 内运行 gen-icon
@@ -101,7 +101,7 @@ DevCube 目前只能在本机手动打包，没有可重复的 Win / Mac 发布�
 ## Further Notes
 
 - 双安装身份决策见 ADR-0012。
-- 应用内更新与 Release 上挂的 `latest.yml` / `latest-mac.yml` 见 `docs/prd/in-app-update.md`、ADR-0014。
+- 应用内更新与 Release 上挂的 `latest.yml` / `latest-mac.yml` / `latest-linux.yml` 见 `docs/prd/in-app-update.md`、ADR-0014。
 - Apple 签名与公证 Secrets 只影响 tag 发布，缺失时发布会在 Mac 打包前明确失败，不阻断 `main` CI。
 - bumpp 提交信息只是版本号，不作 Release 说明来源；正文来自手写的 `CHANGELOG.md`（`docs/prd/changelog.md`、ADR-0035）。
 - pnpm 官方当前的 GitHub Actions 示例用 `pnpm/setup`（自带缓存，要求 pnpm 11+）；本仓库仍是 pnpm 10，故沿用 `actions/cache` + `pnpm store path`。GitHub 会在仓库 60 天无活动后自动停用定时 workflow，届时需手动重新启用。

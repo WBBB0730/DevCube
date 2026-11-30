@@ -293,6 +293,7 @@ const api: RunAPI = {
   gitInvalidateWorkingTree: (repoPath) =>
     ipcRenderer.invoke(IPC.gitInvalidateWorkingTree, repoPath),
   gitRevalidate: (projectPath, scope) => ipcRenderer.invoke(IPC.gitRevalidate, projectPath, scope),
+  gitFound: (projectPath, recheck) => ipcRenderer.invoke(IPC.gitFound, projectPath, recheck),
   gitRepos: (projectPath) => ipcRenderer.invoke(IPC.gitRepos, projectPath),
   onGitReposChanged: (cb) => subscribe(IPC.gitReposChanged, cb),
   gitGetUi: (projectPath) => ipcRenderer.invoke(IPC.gitUiGet, projectPath),

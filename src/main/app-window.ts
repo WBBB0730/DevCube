@@ -119,6 +119,8 @@ export function resetWindowGeometry(win: BrowserWindow, offset = 0): void {
  * 再套的话，窗口变大后会先露出一帧按原尺寸画的旧画面。Electron 套这两种状态时会把隐藏的窗口直接显示出来
  * （官方文档：maximize 会顺带显示窗口），所以这类窗口建好即显示，页面加载期间由 backgroundColor 垫底；其余窗口
  * 等页面画好（ready-to-show）再显示，不露出空窗口。
+ * Linux 上一律建好即显示：Wayland 下窗口隐藏期间，页面的模块脚本一加载就请求动画帧（如 pdf.js 的查看器），
+ * ready-to-show 就不再触发，窗口永远不出现（Ubuntu 24.04 / GNOME 46 / Electron 39 实测）。
  * fixedSize：不可调整大小、不可最大化 / 全屏（压缩窗口这类按内容定高的小窗）。
  * showNow：建好即显示、不等页面画好（压缩窗口要立即接管键盘，见 compress.ts）。
  */
@@ -167,7 +169,12 @@ export function createAppWindow(opts: {
   trackWindow(win, placement.isFullScreen, defaults)
   if (placement.isMaximized) win.maximize()
   // maximize 只显示不聚焦，show 把它带到前台；全屏对着已显示的窗口切（同 VS Code：先显示，再切全屏），排在别的窗口的切换之后
-  if (opts.showNow === true || placement.isMaximized || placement.isFullScreen) win.show()
+  const showOnCreate =
+    opts.showNow === true ||
+    process.platform === 'linux' ||
+    placement.isMaximized ||
+    placement.isFullScreen
+  if (showOnCreate) win.show()
   else win.once('ready-to-show', () => win.show())
   if (placement.isFullScreen) void switchFullScreen(win, true)
 

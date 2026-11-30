@@ -100,7 +100,7 @@ function wirePreviewShortcuts(win: BrowserWindow): void {
 
 /**
  * 系统 / External Open 带来的文件：落在某个窗口的树里就聚焦它并在里面打开；页面还没就绪先排着，也不提前聚焦——
- * 新开的窗口画好后自己显示并聚焦（见 createAppWindow），提前 show 会露出空窗口。
+ * 新开的窗口由 createAppWindow 自己显示并聚焦（Linux 以外等页面画好），提前 show 会露出空窗口。
  * 否则新开一窗，根按「最深登记项目根，否则所在文件夹」解析。多选打开时系统逐个交来，同一文件夹的自然落进同一窗。
  */
 export function openPreviewWindow(fileSysPath: string): void {

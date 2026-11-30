@@ -249,6 +249,7 @@ export const IPC = {
   gitChanged: 'git:changed',
   gitInvalidateWorkingTree: 'git:invalidate-working-tree',
   gitRevalidate: 'git:revalidate',
+  gitFound: 'git:found',
   gitDefaultBranch: 'git:default-branch',
   /** 远程的仓库网页地址（工具栏「在浏览器中打开」；docs/prd/git-remote-github.md） */
   gitRemoteWebUrl: 'git:remote-web-url',

@@ -4,8 +4,8 @@
 // 四态渲染（非仓库 / 空仓库 / 加载中 / 出错）+ 就绪表格；
 // 全局键盘只在可见时挂 capture 监听：Esc 分层关闭、Cmd/Ctrl+F 打开查找、Cmd/Ctrl+R 刷新
 // （fetch + 软刷新；导航类快捷键改由主进程 before-input-event；F/R 须排除 Alt）。
-import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { UNCOMMITTED } from '@shared/git'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { GIT_NOT_FOUND_MESSAGE, UNCOMMITTED } from '@shared/git'
 import { gitState, openInitDialog, useGit } from '@renderer/git-store'
 import { useApp } from '@renderer/store'
 import { useRememberedPanel } from '@renderer/lib/remembered-panel'
@@ -92,25 +92,40 @@ export function GitPane({
   )
 }
 
-/** 非仓库页：在项目根初始化的入口 + 手动刷新（自动跟进失灵时的兜底）；样式对齐错误态的「重试」。 */
+/**
+ * 非仓库页：在项目根初始化的入口 + 手动刷新（自动跟进失灵时的兜底）；样式对齐错误态的「重试」。
+ * 找不到 git 时改提示安装、不给初始化入口；装好后点刷新重新找（主进程只在这时重查，见 forgetMissingGit）。
+ */
 function GitNoRepo({ projectPath }: { projectPath: string }): React.JSX.Element {
+  const [gitFound, setGitFound] = useState<boolean | null>(null)
+  useEffect(() => {
+    void window.api.gitFound(projectPath).then(setGitFound)
+  }, [projectPath])
+  // 还不知道找不找得到：先不出文案，免得先显示一句再换成另一句
+  if (gitFound === null) return <LoadingHint />
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6">
-      <div className="text-sm text-muted-foreground">该项目不是 Git 仓库</div>
+      <div className="text-sm text-muted-foreground">
+        {gitFound ? '该项目不是 Git 仓库' : GIT_NOT_FOUND_MESSAGE}
+      </div>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => openInitDialog(projectPath)}
-          className="h-7 rounded-lg border border-[color:var(--border-input)] bg-elevated px-4 text-[13px] text-foreground transition-colors hover:bg-[var(--bg-row-hover)]"
-        >
-          初始化 Git 仓库
-        </button>
+        {gitFound && (
+          <button
+            type="button"
+            onClick={() => openInitDialog(projectPath)}
+            className="h-7 rounded-lg border border-[color:var(--border-input)] bg-elevated px-4 text-[13px] text-foreground transition-colors hover:bg-[var(--bg-row-hover)]"
+          >
+            初始化 Git 仓库
+          </button>
+        )}
         <button
           type="button"
           onClick={() => {
-            // 重新发现后重取清单；有变化时主进程也推 git:repos-changed，两次取清单由代际号去重
+            // 重新找 git、重新发现后重取清单；有变化时主进程也推 git:repos-changed，两次取清单由代际号去重
             void window.api
-              .gitRevalidate(projectPath, 'all')
+              .gitFound(projectPath, true)
+              .then(setGitFound)
+              .then(() => window.api.gitRevalidate(projectPath, 'all'))
               .then(() => useGit.getState().loadRepos(projectPath))
           }}
           className="h-7 rounded-lg border border-[color:var(--border-input)] bg-elevated px-4 text-[13px] text-foreground transition-colors hover:bg-[var(--bg-row-hover)]"

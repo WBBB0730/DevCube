@@ -1,4 +1,4 @@
-# tag 触发：Win + Mac 打包 → 挂到 GitHub Release
+# tag 触发：Win + Mac + Linux 打包 → 挂到 GitHub Release
 name: Release
 
 on:
@@ -67,7 +67,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # Linux 固定 Ubuntu 版本：原生组件依赖的 glibc 跟着构建机走，跟着 latest 升级会悄悄抬高用户系统的最低要求
+        os: [macos-latest, windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -101,6 +102,7 @@ jobs:
           path: |
             ~/Library/Caches/electron
             ~/AppData/Local/electron/Cache
+            ~/.cache/electron
           key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
@@ -172,6 +174,10 @@ jobs:
           # 本轮不签名；显式关闭自动发现，避免空证书路径误伤
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: pnpm exec electron-builder --linux --publish never
+
       - name: Upload artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -180,6 +186,8 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
             dist/*.blockmap
             dist/latest*.yml
           if-no-files-found: error

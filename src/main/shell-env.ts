@@ -188,7 +188,7 @@ async function doResolveUnixShellEnv(signal: AbortSignal): Promise<typeof proces
 // —— 系统 shell 探测（移植自 base/node/shell.ts，只保留本机 unix 分支） ——
 
 let _TERMINAL_DEFAULT_SHELL_UNIX_LIKE: string | null = null
-function getSystemShellUnixLike(env: NodeJS.ProcessEnv): string {
+export function getSystemShellUnixLike(env: NodeJS.ProcessEnv): string {
   if (!_TERMINAL_DEFAULT_SHELL_UNIX_LIKE) {
     let unixLikeTerminal: string | undefined | null
     unixLikeTerminal = env['SHELL']

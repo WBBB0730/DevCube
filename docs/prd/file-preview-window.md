@@ -8,7 +8,7 @@
 
 ## Solution
 
-1. **设置里一键设为默认打开方式**：设置「系统集成」新增「文件打开方式」一行（与既有入口行同级），其下挂「图片 / PDF / PPT / Excel / 音频 / 视频 / 文本」七个类型子项各自设为默认。安装后（Windows 为装完首次启动后）DevCube 就出现在系统「打开方式」列表里；macOS 上按钮一键设为默认（应用自带一个小助手完成），Windows 上按钮注册为候选并打开系统「默认应用」页由用户点选（系统不允许程序自己改默认），Linux 用 `xdg-mime` 设默认。
+1. **设置里一键设为默认打开方式**：设置「系统集成」新增「文件打开方式」一行（与既有入口行同级），其下挂「图片 / PDF / PPT / Excel / 音频 / 视频 / 文本」七个类型子项各自设为默认。安装后（Windows 为装完首次启动后）DevCube 就出现在系统「打开方式」列表里（Linux 除外：安装不登记任何文件类型，见 ADR-0031）；macOS 上按钮一键设为默认（应用自带一个小助手完成），Windows 上按钮注册为候选并打开系统「默认应用」页由用户点选（系统不允许程序自己改默认），Linux 用 `xdg-mime` 设默认。
 2. **双击文件 = 一个 Preview Window（预览窗口）**：DevCube 被系统带着一个**文件**路径拉起时，文件落在某个已开预览窗口的树里就在那个窗口打开，否则为它开一个 Preview Window——窗口按根认、可多开、不进项目列表、关掉不留痕。窗口内容就是 Files Tab 本身（左正文 + 右文件树 + 工具栏，文本可编辑、图片 / SVG / PDF / PPT / 音视频内嵌预览、SVG 与 Markdown 的编辑 ↔ 预览切换），只做一张明确的差异清单：没有 Git Tab、Terminal、运行会话、内容搜索，根可上翻，多一颗「添加为项目」。
 3. **树的根 = 文件所在文件夹**，树空白区右键「上一级文件夹」可逐级上翻、目录右键「进入此文件夹」可再收回；文件恰好落在某个已登记 Project 内时，根直接取该项目根。
 4. **树顶栏专属控件**：预览窗口的树顶栏（筛选框那一行）并入按类型（图片 / PDF / PPT / Excel / 音视频 / 文本 / 其他）多选筛选，不另起一行。主窗口 Files Tab 没有。
@@ -24,7 +24,7 @@
 2. As a 用户, I want 在设置「系统集成」里看到「图片 / PDF / PPT / Excel / 音频 / 视频 / 文本」七个子项并各自设为默认, so that 可以只把 PDF 或代码、Markdown 交给 DevCube、图片仍用系统看图
 3. As a macOS 用户, I want 点「设为默认」一下就生效、不用再去「显示简介」里改, so that 设置真的是一键
 4. As a Windows 用户, I want 点按钮后 DevCube 出现在系统「默认应用」页里且页面直接打开到 DevCube 那一行, so that 系统不让程序改默认时我也只需点一下
-5. As a Linux 用户, I want 文件管理器「用其他应用打开」里有 DevCube 且设置里可设为默认, so that 主流发行版也有同样入口
+5. As a Linux 用户, I want 设置里可把这些类型设为由 DevCube 打开、而安装本身不改我现有的默认程序, so that 主流发行版也有同样入口
 6. As a 用户, I want 每一行实时显示状态（未设为默认时是「设置」按钮，已是默认时是带勾的「默认」）, so that 一眼看出当前状态而不是靠记忆
 7. As a 用户, I want 安装 DevCube 本身不会改掉我选过的默认程序, so that 只有我在设置里点了才会变
 8. As a 用户, I want 正式版与 Beta 都能作为打开方式、互不抢注, so that 双装时各自独立（对齐 Release Edition 隔离）
@@ -90,10 +90,10 @@
 
 ### 打开方式注册与设默认
 
-- **声明**：按 Release Edition 为七组扩展名登记打开方式，扩展名表与 Files Tab 类型判定同源（`svg` 归图片组，虽然它的打开分流仍是文本；PPT 组含放映版 / 模板 / 带宏版本，Excel 组含模板 / 带宏版本与老 .xls（宏都不执行），以及 CSV / TSV——打开即表格预览，原默认多是表格软件，不该随代码一起交出去；文本组是 Files 文本扩展名里真正的扩展名，不含 html / htm——双击网页应交给浏览器，也不含 `.gitignore`、`.env` 这类点文件名——系统眼里它们没有扩展名，无扩展名的 Dockerfile 等同理覆盖不到）。安装只让 DevCube 出现在「打开方式」列表、不改用户选过的默认（ADR-0031；macOS 上用户没选过、系统也不认识的扩展名，系统可能自己挑中 DevCube）：macOS 写进 Info.plist，文档类型角色 Viewer、LSHandlerRank Alternate；Windows 安装包不写（electron-builder 的文件关联会顺手把各扩展名的默认程序改成本应用），由应用经 `reg import` 在 HKCU 一次登记候选（各类 ProgId 按 Edition 区分 + 各扩展名 OpenWithProgids + Capabilities），安装版每次启动对齐、便携版与 Dev 在点「设置」时登记，真卸载时安装包清掉，v1.10–v1.15 安装包留下的默认值残留在安装 / 更新时清掉；Linux 声明 freedesktop shared-mime-info 登记的 MIME 原名（如 PPT 带宏版本的 `macroEnabled` 大小写；文本类中规范名在新旧版本间改过的 javascript / yaml / shellscript 新旧都写）。
+- **声明**（macOS / Windows；Linux 不声明，见 ADR-0031）：按 Release Edition 为七组扩展名登记打开方式，扩展名表与 Files Tab 类型判定同源（`svg` 归图片组，虽然它的打开分流仍是文本；PPT 组含放映版 / 模板 / 带宏版本，Excel 组含模板 / 带宏版本与老 .xls（宏都不执行），以及 CSV / TSV——打开即表格预览，原默认多是表格软件，不该随代码一起交出去；文本组是 Files 文本扩展名里真正的扩展名，不含 html / htm——双击网页应交给浏览器，也不含 `.gitignore`、`.env` 这类点文件名——系统眼里它们没有扩展名，无扩展名的 Dockerfile 等同理覆盖不到）。安装只让 DevCube 出现在「打开方式」列表、不改用户选过的默认（ADR-0031；macOS 上用户没选过、系统也不认识的扩展名，系统可能自己挑中 DevCube）：macOS 写进 Info.plist，文档类型角色 Viewer、LSHandlerRank Alternate；Windows 安装包不写（electron-builder 的文件关联会顺手把各扩展名的默认程序改成本应用），由应用经 `reg import` 在 HKCU 一次登记候选（各类 ProgId 按 Edition 区分 + 各扩展名 OpenWithProgids + Capabilities），安装版每次启动对齐、便携版与 Dev 在点「设置」时登记，真卸载时安装包清掉，v1.10–v1.15 安装包留下的默认值残留在安装 / 更新时清掉；Linux 声明 freedesktop shared-mime-info 登记的 MIME 原名（如 PPT 带宏版本的 `macroEnabled` 大小写；文本类中规范名在新旧版本间改过的 javascript / yaml / shellscript 新旧都写）。
 - **macOS 设默认**：Electron 只有协议的默认程序接口，文件类型由随包的 `swiftc` 单文件命令行小助手调 NSWorkspace 官方接口（不弹确认框），助手随应用签名公证；设置行状态由它实时探测，按钮对该类全部扩展名逐个设置；「已是默认」按 bundle id 判定（用户搬动 / 多份拷贝仍算）。LaunchServices 只接受声明了该类型的应用（未声明的设默认静默无效、也不进「打开方式」），Dev 跑的 Electron.app 什么都没声明，所以 Dev 身份由数据目录里生成的「DevCube Dev.app」小壳承接（收到文件转给运行中的 dev 实例，未运行则只拉起空 Electron，与快速操作同一口径），dev **启动时**就同步并注册它（Electron 路径与声明都不变则跳过）。Dev 下助手需先 `pnpm build:mac-helper` 编译，否则该行显示不可用。不引入 Xcode 工程、扩展或额外权限（与 ADR-0025 拒绝 FinderSync 的理由不冲突）。
 - **Windows 设默认**：Win8 起系统用用户级签名锁住默认程序选择，程序不可改；不做伪造签名类 hack。按钮 = 登记候选（同上，打开命令与右键菜单同源），再打开 `ms-settings:defaultapps`（Win11 深链到 DevCube 条目）；状态一次读出全部 `FileExts\<ext>\UserChoice` 的 ProgId，逐个扩展名比对是否为本应用。
-- **Linux 设默认**：`xdg-mime default <desktop 文件> <mime…>`，状态用 `xdg-mime query default`（一次只查一个 MIME，逐个并发）。系统集成栏目在 Linux 上因此可见，仅含此项；Dev 没有 desktop 文件，不可用。
+- **Linux 设默认**：`xdg-mime default <desktop 文件> <mime…>`，状态用 `xdg-mime query default`（一次只查一个 MIME，逐个并发）。desktop entry 不声明这些类型，所以装上不改默认，设过之后状态才为真。系统集成栏目在 Linux 上因此可见，仅含此项；Dev 没有 desktop 文件，不可用。
 - **设置 UI**：「系统集成」一列平铺、无分区小标题。「文件打开方式」与既有入口行同级占一行（自身无按钮），其下七个类型子项各占一行，只有类型名（完整扩展名对用户没有决策价值，收进名字旁 `Info` 图标的 hover）与一颗两字按钮「设置」（完整动作与 Windows 的落差挂 hover）；已是默认的子项不摆按钮，改带勾灰字「默认」。**子项不做成分段条 / 开关组**：设为默认是单向且不可撤销的系统级动作，按钮必须写着动作名，选择控件「可来回切」的视觉承诺与之相悖。状态全部实时探测、不落盘。视觉细节见 DESIGN.md。
 
 ### External Open 收文件
@@ -149,5 +149,5 @@
 
 - 术语 **Preview Window（预览窗口）** 见 CONTEXT.md；决策见 ADR-0031（文件类型默认程序的平台路径与「安装不抢默认」）、ADR-0032（Files 面板从「项目根」泛化为「根授权表」，同一组件两种宿主）、ADR-0061（Editor Tab 与分栏，三处宿主同构）。
 - macOS 助手随包签名：@electron/osx-sign 会遍历 `Contents/` 下全部二进制逐个签名（已核实源码），放在 `Contents/Resources` 的助手无需额外配置；release 工作流的 `codesign --verify --deep --strict` 是兜底校验。首个正式包出来后仍应在真机上点一次「设为默认」实证。
-- Linux desktop 文件名按 electron-builder 的 `<executableName>.desktop` 假定，首个 Linux 包需实证 `xdg-mime query default` 的返回值。
+- Linux desktop 文件名为 `<executableName>.desktop`，`xdg-mime query default` 返回的就是它（Ubuntu 24.04 的 deb 实测）。
 - 视觉（树顶栏专属控件、类型筛选菜单样式）按 DESIGN.md 与树顶栏既有按钮对齐。

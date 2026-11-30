@@ -8,6 +8,9 @@ import { childPathPrefix, lastPathSegment, normalizePath } from './files-path'
 
 export const UNCOMMITTED = '*'
 
+/** 本机找不到 git 时的提示（执行失败的错误与 Git Tab 的非仓库页共用）。 */
+export const GIT_NOT_FOUND_MESSAGE = '未找到 git，请安装或将其加入 PATH'
+
 /**
  * 「暂存区（index）」diff 端点哨兵。diff 端点共三类：提交 hash / UNCOMMITTED（'*'，工作区）/
  * GIT_INDEX（'::index'，暂存区）。两段口径：已暂存 = HEAD→'::index'，未暂存 = '::index'→'*'。
@@ -774,6 +777,11 @@ export interface GitAPI {
    * 变了才整个重新发现（Git Tab 到前台时的兜底，便宜）
    */
   gitRevalidate(projectPath: string, scope: GitRevalidateScope): Promise<boolean>
+  /**
+   * 找不找得到 git（项目在 WSL 发行版里时找那个发行版里的）。recheck：先作废「找不到」的结论再找一遍
+   * （装好 git 后在非仓库页点刷新）
+   */
+  gitFound(projectPath: string, recheck?: boolean): Promise<boolean>
   /** 读 / 写每项目 Git Tab 的界面状态（选中的仓库；写返回更新后的权威快照） */
   gitGetUi(projectPath: string): Promise<GitUiState>
   gitSetUi(projectPath: string, patch: Partial<GitUiState>): Promise<GitUiState>

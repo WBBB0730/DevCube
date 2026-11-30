@@ -4,7 +4,6 @@ import type { AppUpdateState, DevUpdatePreview } from '@shared/app-update-state'
 import { UpdateDialog } from '@renderer/components/UpdateDialog'
 import { TaskButton } from '@renderer/components/tasks/TaskButton'
 import { useHiddenTasks } from '@renderer/task-store'
-import { cn } from '@renderer/lib/utils'
 
 /** 顶栏右侧的宿主动作钮（如 Preview Window 的「添加为项目 / 转到项目」），排在更新 / 设置之前 */
 export type TitleBarAction = {
@@ -53,8 +52,12 @@ export function AppTitleBar({
   const hiddenTasks = useHiddenTasks()
   const showTaskButton = showTasks && hiddenTasks.length > 0
 
-  const leftReserve = isMac ? 78 : 12
-  const rightPad = isMac ? 8 : 138 + 8
+  // 两侧让给系统窗口按钮的宽度（CSS 长度）。macOS 的红绿灯固定在左侧；Windows / Linux 是 titleBarOverlay 叠层，
+  // 占多宽、在哪一侧随系统与桌面设置而变，取 Window Controls Overlay 的环境变量（titlebar-area 是按钮之外的那一段）
+  const leftReserve = isMac ? '78px' : 'calc(env(titlebar-area-x, 0px) + 12px)'
+  const rightPad = isMac
+    ? '8px'
+    : 'calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px)'
   const rightCount =
     actions.length +
     (showTaskButton ? 1 : 0) +
@@ -62,8 +65,7 @@ export function AppTitleBar({
     (showUpdate ? 1 : 0) +
     (showSettings ? 1 : 0)
   const rightButtons = rightCount * BTN + Math.max(rightCount - 1, 0) * BTN_GAP
-  const rightReserve = rightButtons + rightPad
-  const titleMaxWidth = `calc(100% - ${2 * (Math.max(leftReserve, rightReserve) + TITLE_GAP)}px)`
+  const titleMaxWidth = `calc(100% - 2 * (max(${leftReserve}, ${rightPad} + ${rightButtons}px) + ${TITLE_GAP}px))`
 
   return (
     <>
@@ -80,17 +82,14 @@ export function AppTitleBar({
           </div>
         </div>
 
-        {/* macOS 红绿灯安全区 */}
-        <div className={cn('shrink-0', isMac ? 'w-[78px]' : 'w-3')} />
+        {/* 左侧让位：macOS 红绿灯安全区，或叠层按钮在左侧时的占用 */}
+        <div className="shrink-0" style={{ width: leftReserve }} />
 
         <div className="min-w-0 flex-1" />
 
         <div
-          className={cn(
-            'flex shrink-0 items-center gap-0.5',
-            isMac ? 'pr-2' : 'pr-[calc(138px+0.5rem)]'
-          )}
-          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          className="flex shrink-0 items-center gap-0.5"
+          style={{ WebkitAppRegion: 'no-drag', paddingRight: rightPad } as React.CSSProperties}
         >
           {actions.map((a) => (
             <button

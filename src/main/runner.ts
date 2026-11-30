@@ -47,6 +47,7 @@ import {
 } from './data-source-runs'
 import { NO_FINGERPRINTS, packageManagerFor, type ProjectDiscovery } from './discovery'
 import { findServer } from './servers'
+import { getSystemShellUnixLike } from './shell-env'
 import { connectSsh, onSshClosed } from './ssh-connect'
 import { getAppPrefs, getConfigs } from './store'
 import { toSysPath } from './sys-path'
@@ -199,7 +200,7 @@ function localLaunch(resolved: Resolved): Launch {
     runHeaderShellFor(process.platform, windowsShell)
   )
   const { file, args } = buildShellInvocation(command, process.platform, {
-    posixShell: process.env.SHELL,
+    posixShell: getSystemShellUnixLike(process.env),
     windowsShell
   })
   return {
@@ -656,7 +657,7 @@ export function openTerminal(projectPath: string, key?: string, cwd?: string): s
     distro !== null
       ? buildWslShellSession(wslExePath(), distro, resolveWslCwd(projectPath, start))
       : buildShellSession(process.platform, {
-          posixShell: process.env.SHELL,
+          posixShell: getSystemShellUnixLike(process.env),
           windowsShell: getAppPrefs().windowsShell
         })
   const pty = spawn(file, args, {
