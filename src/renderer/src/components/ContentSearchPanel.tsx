@@ -32,6 +32,8 @@ import {
 } from '@renderer/components/ui/resizable'
 import { TOOLBAR_BTN_SM } from '@renderer/components/ui/toolbar'
 import {
+  FILES_BASIC_SETUP,
+  filesEditorConfig,
   filesEditorTheme,
   filesHighlighting,
   languageExtensionForPath
@@ -45,6 +47,8 @@ import { useRememberedPanel } from '@renderer/lib/remembered-panel'
 
 const SEARCH_DEBOUNCE_MS = 200
 const ROW_H = 24
+/** 只读预览沿用 FILES_BASIC_SETUP（关掉默认查找、选中词绿底与补全），行号直接由 basicSetup 提供。 */
+const PREVIEW_BASIC_SETUP = { ...FILES_BASIC_SETUP, lineNumbers: true } as const
 
 // 方形开关钮（24×24，lucide 等宽图标 16px；激活态样式同 Git 查找部件）
 const TOGGLE_BTN = 'flex size-6 shrink-0 items-center justify-center rounded transition-colors'
@@ -332,7 +336,12 @@ export function ContentSearchPanel({
   const previewExtensions = useMemo(
     () =>
       preview
-        ? [filesEditorTheme[theme], filesHighlighting[theme], languageExtensionForPath(preview.rel)]
+        ? [
+            filesEditorTheme[theme],
+            filesHighlighting[theme],
+            filesEditorConfig,
+            languageExtensionForPath(preview.rel)
+          ]
         : [],
     [theme, preview]
   )
@@ -572,13 +581,7 @@ export function ContentSearchPanel({
                     height="100%"
                     theme="none"
                     extensions={previewExtensions}
-                    basicSetup={{
-                      lineNumbers: true,
-                      foldGutter: false,
-                      highlightActiveLine: true,
-                      highlightActiveLineGutter: true,
-                      syntaxHighlighting: false
-                    }}
+                    basicSetup={PREVIEW_BASIC_SETUP}
                     // 用 readOnly 而非 editable={false}：内容区仍可聚焦，才能选中复制
                     readOnly
                     onCreateEditor={(view) => {

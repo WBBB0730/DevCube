@@ -1,12 +1,12 @@
 // Files 编辑器选区层：用官方 layer() 扩展点逐行画选区矩形，替代 drawSelection 的选区层
-// （其层经主题置透明，光标层仍用官方）。相对官方画法的差异：矩形按**整行块高度**画
-// （行距平摊进矩形、多行连续无缝）、跨行时行末**并入一格空格宽**代表换行符、圆角按
+// （自带 drawSelection 以隐藏原生选区并保留官方光标层，同时将其自带选区矩形置透明）。相对官方画法的差异：
+// 矩形按**整行块高度**画（行距平摊进矩形、多行连续无缝）、跨行时行末**并入一格空格宽**代表换行符、圆角按
 // 外轮廓合成（VS Code selections.ts 同款）——相邻行边缘先做亚像素吸附，每个角三态：
 // 对齐接缝平直（flat）、轮廓外露角圆（round）、凹角以「反圆角补丁」出内圆弧（intern：
 // 选区色小片垫底 + 编辑器底色带单角圆角的小片覆盖，露出的弧即内圆）。层画在文字之下，
 // 补丁不遮字；活动行的等效半透明叠色（cm6-setup）盖在整层之上，观感均匀。
 import type { Extension, SelectionRange } from '@codemirror/state'
-import { Direction, EditorView, RectangleMarker, layer } from '@codemirror/view'
+import { Direction, EditorView, RectangleMarker, drawSelection, layer } from '@codemirror/view'
 
 const RECT_CLASS = 'cm-filesSelectionRect'
 const NOTCH_CLASS = 'cm-filesSelectionNotch'
@@ -166,7 +166,12 @@ const selectionLayer = layer({
       .flatMap((range) => rectanglesForRange(view, range))
 })
 
-const selectionTheme = EditorView.baseTheme({
+// 用 EditorView.theme 独立作用域：仅作用于挂载本层的编辑器，不误伤未挂载本层的编辑器
+const selectionTheme = EditorView.theme({
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionLayer .cm-selectionBackground':
+    {
+      backgroundColor: 'transparent !important'
+    },
   '.cm-filesSelectionRect': {
     backgroundColor: 'var(--editor-selection)'
   },
@@ -179,4 +184,4 @@ const selectionTheme = EditorView.baseTheme({
   '.cm-filesSelBR': { borderBottomRightRadius: `${RADIUS}px` }
 })
 
-export const filesSelectionLayer: Extension = [selectionLayer, selectionTheme]
+export const filesSelectionLayer: Extension = [drawSelection(), selectionLayer, selectionTheme]

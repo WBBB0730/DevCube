@@ -13,6 +13,7 @@ import {
   type GitGutterHunkClickPayload
 } from '@renderer/lib/cm6-git-gutter'
 import {
+  filesEditorConfig,
   filesEditorTheme,
   filesHighlighting,
   languageExtensionForPath
@@ -101,7 +102,12 @@ export function FilesGutterHunkPopover({
   }
 
   const previewExtensions = useMemo(
-    () => [filesEditorTheme[theme], filesHighlighting[theme], languageExtensionForPath(filePath)],
+    () => [
+      filesEditorTheme[theme],
+      filesHighlighting[theme],
+      filesEditorConfig,
+      languageExtensionForPath(filePath)
+    ],
     [theme, filePath]
   )
 

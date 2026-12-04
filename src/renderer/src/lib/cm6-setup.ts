@@ -228,11 +228,10 @@ function buildEditorTheme(ICLS: EditorScheme, dark: boolean): Extension {
         borderLeftColor: ICLS.caret,
         borderLeftWidth: '2px'
       },
-      // 官方 drawSelection 的选区层置透明：选区由 cm6-selection-layer 自绘（整行高 / 换行格 / 圆角），
-      // 光标层仍用官方
+      // 默认选区色（挂 filesSelectionLayer 时由其将此层置透明并接管自绘）
       '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionLayer .cm-selectionBackground':
         {
-          backgroundColor: 'transparent !important'
+          backgroundColor: ICLS.selection
         },
       // 活动行用等效半透明叠色（见 activeLine 的注释）：正文层不遮挡画在其下的选区层
       '.cm-activeLine': {
@@ -1045,7 +1044,7 @@ export const FILES_BASIC_SETUP = {
   highlightSpecialChars: true,
   history: true,
   foldGutter: false, // 由 filesGutters 提供（保证列序：行号左、折叠右）
-  drawSelection: true,
+  drawSelection: false, // 由 filesSelectionLayer 提供（见 filesEditorConfig）
   dropCursor: true,
   allowMultipleSelections: true,
   indentOnInput: true,
