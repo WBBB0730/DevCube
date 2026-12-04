@@ -1,4 +1,4 @@
-// 测试连接的执行（服务器、数据源的对话框共用；docs/prd/ssh-server.md、docs/prd/database.md）：同一时刻只测一个——新测试
+// 测试连接的执行（服务器、数据源的对话框共用；docs/prd/server.md、docs/prd/database.md）：同一时刻只测一个——新测试
 // 取消旧的，旧的以 canceled 收口；整次最多 TEST_CONNECTION_TIMEOUT_MS（含用户回答提问的时间），到点报「连接超时」。
 
 import { TEST_CONNECTION_TIMEOUT_MS, type ConnectionTestResult } from '../shared/connection'

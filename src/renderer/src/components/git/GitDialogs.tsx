@@ -966,7 +966,7 @@ function buildSpecRest(req: GitDialogRequest, env: DialogEnv): DialogSpec | null
       }
     case 'branch-in-worktree': {
       // 分支已在其他工作树检出：git 拒绝同一分支重复检出（checkout 会 fatal），不发命令，
-      // 引导前往那个工作树对应的项目（未登记则由 addProjectByPath 先登记，ADR-0028）
+      // 引导前往那个工作树对应的项目（未登记则由 addProjectByPath 先登记，ADR-0017）
       const name = worktreeDisplayName(req.worktree)
       return {
         title: `转到工作树 “${name}” 对应的项目？`,
@@ -2392,7 +2392,7 @@ function TagDetailRow({
  * D31 新建工作树（表单式）：检出方式三选一（新建分支 / 检出空闲的已有分支 / 分离 HEAD）、
  * 名称（目录名，默认由分支名派生，手动改过即不再跟随）、位置（只读：仓库设置的存放目录 +
  * 名称，默认 `../<主项目名>.worktrees`）。各入口只差预设（req.start / checkout / branch）。
- * 建好后登记为项目并前往（ADR-0028）。
+ * 建好后登记为项目并前往（ADR-0017）。
  */
 function WorktreeAddDialog({
   req,

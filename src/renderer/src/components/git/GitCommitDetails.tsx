@@ -2,8 +2,8 @@
 // 与参考实现的差异（v1 取舍，已录 PRD）：采用 docked-bottom 吊底而非 inline 嵌入表格行 ——
 // React 表格行内嵌套 + 图谱 expandY 联动实现复杂，吊底与表格零耦合。
 // 高度与左右分栏可拖（普通详情默认 250px、提交面板默认 292px，钳 [100, 600]；分栏五五开，钳 [20%, 80%]），
-// 全局各记一份（ADR-0053）；文件夹开合为组件内 state（换展开目标即重置）。
-// 未提交普通模式即提交面板（ADR-0006）：左栏 CommitForm、右栏 UncommittedFileSections。
+// 全局各记一份（ADR-0037）；文件夹开合为组件内 state（换展开目标即重置）。
+// 未提交普通模式即提交面板（ADR-0005）：左栏 CommitForm、右栏 UncommittedFileSections。
 // Esc 关闭由 GitPane 统一处理。
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { ChevronRight, File as FileIcon, Folder, X } from 'lucide-react'
@@ -83,7 +83,7 @@ export function GitCommitDetails({
     scope.querySelector(`[data-hash="${CSS.escape(hash)}"]`)?.scrollIntoView({ block: 'nearest' })
   }
 
-  /** 未提交普通模式 = 提交面板（ADR-0006）：左提交表单、右两段文件树。 */
+  /** 未提交普通模式 = 提交面板（ADR-0005）：左提交表单、右两段文件树。 */
   const isCommitPanel = exp.hash === UNCOMMITTED && exp.compareWith === null
 
   const title =
@@ -292,7 +292,7 @@ function SummaryPane({
 }
 
 /**
- * 字段区的「检查」一栏（docs/prd/github-checks.md）：这个提交在 GitHub 上的各项检查，名字点开在浏览器里看；
+ * 字段区的「检查」一栏（docs/prd/git.md）：这个提交在 GitHub 上的各项检查，名字点开在浏览器里看；
  * 结束的显示耗时，运行中的显示已运行时长（每秒走一格）。没有检查、没查过或未登录时整栏不出现。
  */
 function CommitChecks({ repoPath, hash }: { repoPath: string; hash: string }): ReactNode {

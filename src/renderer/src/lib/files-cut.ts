@@ -1,5 +1,5 @@
 /**
- * 文件树里被剪切、等着粘贴即移动的那一批（docs/prd/files-tree-move-copy.md「剪贴板」）：主进程统一记，
+ * 文件树里被剪切、等着粘贴即移动的那一批（docs/prd/files.md「剪贴板」）：主进程统一记，
  * 这里订阅推送，被剪切的行淡显。别处复制了东西没人通知，窗口回到前台时向主进程核对一次（只在有剪切时）。
  */
 import { useSyncExternalStore } from 'react'

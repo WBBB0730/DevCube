@@ -9,7 +9,7 @@ import { toSysPath } from './sys-path'
 
 /**
  * 文件本身进出系统剪贴板：「复制」「复制文件」粘到访达 / 资源管理器即为拷贝，访达里复制的也能粘进文件树
- * （docs/prd/files-tree-move-copy.md「剪贴板」）。各平台走官方通道：
+ * （docs/prd/files.md「剪贴板」）。各平台走官方通道：
  * - macOS：多个文件是多个粘贴板项，Electron 的 clipboard 只写得了一项，交给系统自带 osascript 的
  *   JavaScript 桥调 NSPasteboard 的 writeObjects / readObjectsForClasses（官方的多文件读写接口）；
  * - Windows：CF_HDROP 是预定义格式、writeBuffer 注册不了，交给系统自带的 PowerShell 5.1
@@ -132,7 +132,7 @@ async function readClipboardFiles(): Promise<string[]> {
 }
 
 /**
- * 剪切的那一批（逻辑路径，docs/prd/files-tree-move-copy.md「剪贴板」）：主进程统一记，主窗口剪切、预览窗口粘贴也认；
+ * 剪切的那一批（逻辑路径，docs/prd/files.md「剪贴板」）：主进程统一记，主窗口剪切、预览窗口粘贴也认；
  * 变了推给所有窗口（被剪切的行淡显）
  */
 let cutPaths: string[] = []

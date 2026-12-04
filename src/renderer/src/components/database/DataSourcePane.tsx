@@ -1,4 +1,4 @@
-// Data Source Tab 的正文（术语见 CONTEXT.md，产品范围见 docs/prd/database.md）：常驻的与另开的共用，切走仅隐藏。
+// Data Source Tab 的正文（术语见 GLOSSARY.md，产品范围见 docs/prd/database.md）：常驻的与另开的共用，切走仅隐藏。
 // 连接状态由主进程推送（每个 Tab 一条连接）：另开的新开即连接，常驻的与跨重启恢复的点「连接」才连。
 // 没连上时（未连接 / 连接中 / 失败，要密码时页面里出密码框）见 DataSourceConnectForm。
 // PostgreSQL、MySQL / MariaDB 连上后按显示的库列目录（数据源登记里记着，从没设置过时为连上后的默认库，见

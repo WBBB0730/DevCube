@@ -1,4 +1,4 @@
-// Files Tab · 位图 / SVG 预览：浏览器原生 `<img>` 流水线（ADR-0029）。
+// Files Tab · 位图 / SVG 预览：浏览器原生 `<img>` 流水线（ADR-0018）。
 // 手势期间只改 transform（合成器，不重排、不重解码）；缩放停手后把倍率烙进 width/height，
 // Chromium 按新尺寸重新栅格化，任何倍率都清晰（PhotoSwipe / macOS 预览同法）。
 // 超大位图（tiled）先显示主进程出的预览图，金字塔就绪后在其上叠 OpenSeadragon 瓦片层（预览图留在底下垫着），同一相机驱动。
@@ -7,8 +7,8 @@
 // SVG 走 data URL（CSP 已放行 data:），不当 inline XML，脚本不执行。
 // Cmd/Ctrl+滚轮按光标缩放（触控板捏合是 Chromium 合成的 ctrl+wheel）；滚轮或按住拖拽平移；
 // ← / → 按树里可见顺序切上一个 / 下一个媒体（跨目录）；工具栏四档（1:1 / 适应高度 / 适应宽度 / 适应窗口）、双击在两条轴间切、
-// Cmd/Ctrl+0 回适应窗口、Cmd/Ctrl +/- 逐档缩放（这三个键已从应用菜单的视图块摘掉，见 ADR-0019）；
-// 打开没看过的图时装得下的落 1:1、装不下的落适应窗口；看过的（像素尺寸没变）回到上次的档、倍率与平移（docs/prd/files-tab.md「阅读位置」）。
+// Cmd/Ctrl+0 回适应窗口、Cmd/Ctrl +/- 逐档缩放（这三个键已从应用菜单的视图块摘掉，见 ADR-0011）；
+// 打开没看过的图时装得下的落 1:1、装不下的落适应窗口；看过的（像素尺寸没变）回到上次的档、倍率与平移（docs/prd/files.md「阅读位置」）。
 import {
   useCallback,
   useContext,

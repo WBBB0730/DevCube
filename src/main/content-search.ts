@@ -1,6 +1,6 @@
 // 内容搜索（Content Search）：主进程 spawn rg --json，流式解析后按批推给渲染端。
 // 单例语义——同一时刻至多一个搜索在跑，新搜索自动终止旧的；封顶即杀进程。
-// gitignore / 隐藏文件 / IDE 忽略名口径与文件名索引一致（ADR-0027）。
+// gitignore / 隐藏文件 / IDE 忽略名口径与文件名索引一致（ADR-0016）。
 // 本模块不直接用 electron（项目登记校验在 IPC 层做），可被集成测试直接驱动。
 
 import { StringDecoder } from 'node:string_decoder'

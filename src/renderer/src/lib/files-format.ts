@@ -1,4 +1,4 @@
-// Files 编辑器的格式化（docs/prd/files-tab.md「格式化」）：JSON（含注释）与 SQL，格式化选中的部分（没选中为全文）。
+// Files 编辑器的格式化（docs/prd/files.md「格式化」）：JSON（含注释）与 SQL，格式化选中的部分（没选中为全文）。
 // 哪些文件算 JSON / SQL 跟高亮同一份映射；缩进跟着全文现有的写法；改动经 cm6-format 只落在真正变了的地方。
 import type { EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'

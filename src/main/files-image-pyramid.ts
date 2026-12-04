@@ -1,12 +1,12 @@
 /**
  * 超大位图的瓦片金字塔（Tile Pyramid）与预览图：主进程用 sharp（libvips）生成，
- * 落在 userData/media-tiles/<key>/，key = sha1(路径 + mtime + 大小)；渲染层经 dc-media 协议读取（ADR-0029）。
+ * 落在 userData/media-tiles/<key>/，key = sha1(路径 + mtime + 大小)；渲染层经 dc-media 协议读取（ADR-0018）。
  * 服务器文件的副本例外：瓦片放在副本目录里，随副本一起删（server-files-cache）。
  * 预览图是首屏（JPEG 缩小解码，亚秒）；金字塔在后台一次性生成（秒级），之后任何倍率只取可见瓦片。
  */
 import { app } from 'electron'
 import { createHash } from 'node:crypto'
-// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0051）
+// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0035）
 import { promises as fs } from 'original-fs'
 import path from 'node:path'
 import sharp, { type Sharp } from 'sharp'

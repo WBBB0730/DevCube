@@ -1,5 +1,5 @@
-// 服务器文件的本机缓存（docs/prd/server-files.md「打开」）：打开图片、PDF、PPT、Excel、音视频时先下载到这里，
-// 再走本地的预览（dc-media 协议放行这个目录，ADR-0010 / ADR-0032）。每次下载是一份新副本、一个新目录，
+// 服务器文件的本机缓存（docs/prd/server.md「打开」）：打开图片、PDF、PPT、Excel、音视频时先下载到这里，
+// 再走本地的预览（dc-media 协议放行这个目录，ADR-0006 / ADR-0021）。每次下载是一份新副本、一个新目录，
 // 由 server-files-copies 记账复用；超大图片切出的瓦片也放在副本目录里，随副本一起删。退出与启动时整个清空。
 
 import { app } from 'electron'

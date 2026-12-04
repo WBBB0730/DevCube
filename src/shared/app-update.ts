@@ -1,4 +1,4 @@
-/** 应用内更新策略（形态 / 身份过滤 / 顶栏按钮）。实现细节见 docs/prd/in-app-update.md、ADR-0014。 */
+/** 应用内更新策略（形态 / 身份过滤 / 顶栏按钮）。实现细节见 docs/prd/release-and-update.md、ADR-0008。 */
 
 import { resolveReleaseEdition, type ReleaseEdition } from './release-edition'
 

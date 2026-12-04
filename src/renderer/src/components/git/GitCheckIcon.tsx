@@ -1,4 +1,4 @@
-// 提交检查的结果图标（docs/prd/github-checks.md）：图谱行上的检查汇总与提交详情里的各项检查共用。
+// 提交检查的结果图标（docs/prd/git.md）：图谱行上的检查汇总与提交详情里的各项检查共用。
 // 通过为绿勾、失败为红叉、进行中为黄点、不算成败的（跳过 / 取消等）为灰色斜杠圈；没有检查不画。
 import { Check, CircleSlash, X } from 'lucide-react'
 import type { CheckRunState, CommitCheckState } from '@shared/github'

@@ -1,5 +1,5 @@
 // Git 图谱的渲染端 store：每仓库一桶状态（提交/refs + 打开中的详情、diff、菜单、对话框）、每项目的仓库清单与选中
-// （docs/prd/git-nested-repos.md）+ 跨项目视图偏好。桶的键是 GitRepo.path（项目自己的仓库即项目路径）。
+// （docs/prd/git.md）+ 跨项目视图偏好。桶的键是 GitRepo.path（项目自己的仓库即项目路径）。
 // GitRepoState / GitStoreState 契约最初冻结于 foundation.md §D（E/F/G 组件按此消费），
 // 之后随产品演进有序扩展（如 fetching / refresh：工具栏「刷新 = fetch + 软重载」）；
 // 改字段与方法签名仍需同步全部消费方。
@@ -693,7 +693,7 @@ export const useGit = create<GitStoreState>((set, get) => {
       refreshing.add(repoPath)
       try {
         // 1) 先软刷新：本地图谱原地更新，不置全局 loading（数据未变时表格零重渲染）。
-        //    主动刷新不只信监听通知，先作废工作区快照，未提交计数与详情重新取（ADR-0056）
+        //    主动刷新不只信监听通知，先作废工作区快照，未提交计数与详情重新取（ADR-0040）
         await window.api.gitInvalidateWorkingTree(repoPath)
         await get().load(repoPath)
         // 2) 无远程可 fetch：软刷新即全部语义

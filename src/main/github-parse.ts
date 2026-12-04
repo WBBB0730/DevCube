@@ -1,4 +1,4 @@
-// GitHub 的纯函数层（docs/prd/github-checks.md、docs/prd/git-remote-github.md）：远程地址 → 仓库、GraphQL 查询拼装、
+// GitHub 的纯函数层（docs/prd/git.md）：远程地址 → 仓库、GraphQL 查询拼装、
 // 响应 → 检查结果、REST 仓库与报错的解析。不访问网络、不依赖 electron，供 main/github.ts 编排与单测。
 
 import type { CheckRun, CheckRunState, CommitCheckState, GitHubRepo } from '../shared/github'
@@ -253,7 +253,7 @@ export function parseCheckRuns(nodes: readonly CheckContextNode[]): CheckRun[] {
   })
 }
 
-// —— 仓库（REST，docs/prd/git-remote-github.md） ——
+// —— 仓库（REST，docs/prd/git.md） ——
 
 /** REST 接口里的仓库（只取用到的字段）。 */
 export interface RestRepo {

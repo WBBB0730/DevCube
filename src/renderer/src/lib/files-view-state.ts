@@ -1,5 +1,5 @@
 /**
- * Files 按文件记的阅读位置（docs/prd/files-tab.md「阅读位置」）：切走再切回来、在编辑与预览之间切换时据此恢复。
+ * Files 按文件记的阅读位置（docs/prd/files.md「阅读位置」）：切走再切回来、在编辑与预览之间切换时据此恢复。
  * FilesPane 按文件路径各记一份（只在本次运行中，改名跟着走、删除即丢）交给正文视图；视图打开文件时读出自己那一格、
  * 看的过程中随时写回。
  */
@@ -46,7 +46,7 @@ export class FilesViewState {
 }
 
 /**
- * 按「栏 + 文件」记的阅读位置：FilesPane 持有，键见 paneScopeKey（docs/prd/files-editor-tabs.md「按栏各一份的视图状态」）
+ * 按「栏 + 文件」记的阅读位置：FilesPane 持有，键见 paneScopeKey（docs/prd/files.md「按栏各一份的视图状态」）
  */
 export type FilesViewMemory = Map<string, FilesViewState>
 

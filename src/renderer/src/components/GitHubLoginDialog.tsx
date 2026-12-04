@@ -1,4 +1,4 @@
-// GitHub 设备授权登录的等待框（docs/prd/github-checks.md）：打开即发起登录，拿到代码后显示并注明已复制（主进程已复制）；
+// GitHub 设备授权登录的等待框（docs/prd/git.md）：打开即发起登录，拿到代码后显示并注明已复制（主进程已复制）；
 // 验证页由用户点「打开 GitHub」再开，不自动跳走——先让人看清代码（GitHub 不支持带代码预填）。用户在网页上授权完即关闭；
 // 取消或关闭即取消登录；失败换成错误框，确定后一并关闭。
 import { useEffect, useState } from 'react'

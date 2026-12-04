@@ -1,4 +1,4 @@
-// WSL 发行版的连接（ADR-0055、docs/prd/wsl-project.md）：每个发行版一条，启动发行版里的小助手（build/wsl），
+// WSL 发行版的连接（ADR-0039、docs/prd/wsl-project.md）：每个发行版一条，启动发行版里的小助手（build/wsl），
 // 经 JSON-RPC（vscode-jsonrpc，LSP 分帧）让它在发行版的登录环境里执行命令。进程与连接前检查由调用方注入。
 import { randomUUID } from 'node:crypto'
 import type { Readable, Writable } from 'node:stream'

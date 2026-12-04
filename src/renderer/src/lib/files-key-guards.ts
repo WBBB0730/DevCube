@@ -1,6 +1,6 @@
 /**
  * Files 面板的键盘处理（文件面板自己的、各正文的）共用的守卫：按键此刻的处境，与方向键归谁
- * （docs/prd/files-tab.md「按键归属」、ADR-0066；判定本身在 files-key-route）。
+ * （docs/prd/files.md「按键归属」、ADR-0047；判定本身在 files-key-route）。
  */
 import { createContext } from 'react'
 import { isDialogOpen } from '@renderer/components/ui/dialog'

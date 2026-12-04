@@ -1,4 +1,4 @@
-// 「用 DevCube 压缩」资源管理器经典右键扩展（ADR-0049，docs/prd/compress.md）。
+// 「用 DevCube 压缩」资源管理器经典右键扩展（ADR-0014，docs/prd/compress.md）。
 // 实现 IExplorerCommand，以 ExplorerCommandHandler + MultiSelectModel=Player 注册为 `*` 与 `Directory` 的动词：
 // 资源管理器把整个选区一次交给 Invoke，这里只启动一次 DevCube，带上 `--compress` 与全部路径
 // （命令行装不下时改写一个清单文件，以 `--compress-list=<文件>` 传入）。

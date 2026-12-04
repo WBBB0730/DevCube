@@ -1,6 +1,6 @@
 /**
  * 设置 → 快捷键只读列表（展示用；绑定仍由 matchAppShortcut 与各视图自己的键盘处理决定）。
- * 按使用场景分组，多处都有、行为一致的键只在「通用」列一次；收录范围见 docs/prd/settings-keymap.md。
+ * 按使用场景分组，多处都有、行为一致的键只在「通用」列一次；收录范围见 docs/prd/workspace.md。
  */
 
 import {
@@ -23,7 +23,7 @@ export type AppShortcutListRow = {
 
 /** 决定条目出不出现的偏好 */
 export type AppShortcutListPrefs = {
-  /** 启用编辑器标签页（docs/prd/files-editor-tabs.md） */
+  /** 启用编辑器标签页（docs/prd/files.md） */
   filesEditorTabs: boolean
 }
 

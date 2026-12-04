@@ -1,16 +1,16 @@
 // Files Tab · PPT 预览：pptx-renderer（@aiden0z/pptx-renderer）把每页画成 HTML / SVG，页面列表、四档缩放、翻页、
-// 查找与缩略图是 DevCube 的壳（ADR-0033）；键盘、抓手、滚轮缩放、页码与四档、缩略图侧栏与 PDF 预览共用
+// 查找与缩略图是 DevCube 的壳（ADR-0022）；键盘、抓手、滚轮缩放、页码与四档、缩略图侧栏与 PDF 预览共用
 //（lib/files-paged-preview、FilesPagedControls、FilesPageThumbnails），几何与查找换算在 lib/files-pptx。
 // - 不用库自带的整套查看器：它每改一次倍率就清空重画、自管滚动，与四档 / 按光标缩放 / 缩略图对不上。这里用库的
 //   单页渲染自己排列表：每页挂载时画一次、缩放只改 CSS 倍率（库本就先按原尺寸排好再整体缩放，文字始终清晰）；
 //   演示文稿每页同尺寸，只挂视口内（上下各多一页）的页，行位置按等高行直接算。
 // - 查找：库的全文检索给命中（没挂载的页也搜得到）；高亮用浏览器的 CSS Custom Highlight，只标命中的字、不改页面。
-//   命中落到页面文字靠补丁贴的标记（元素编号 / 表格格子 / 项目符号，见 patches/ 与 ADR-0033）。
+//   命中落到页面文字靠补丁贴的标记（元素编号 / 表格格子 / 项目符号，见 patches/ 与 ADR-0022）。
 // - 链接：文字里的网址是库生成的 <a target=_blank>，走 Chromium 开窗请求 → 主进程守卫 → 系统浏览器（同 PDF）；
 //   跳页与图形上的链接经 onNavigate 回来，网址交主进程 openExternal（同一份白名单）。
 // - 文件经 dc-media 一次取回；媒体按需解码，ZIP 按库推荐的限额解压（防压缩炸弹）；宏不执行（库不碰）。
 // - EMF 里内嵌 PDF 的矢量插图不画（库要在后台线程加载 PDF.js，见 PRD Out of Scope）。
-// - 阅读位置记所处的档或倍率、视口顶边在第几页（带页内比例）与横向位置（docs/prd/files-tab.md「阅读位置」）。
+// - 阅读位置记所处的档或倍率、视口顶边在第几页（带页内比例）与横向位置（docs/prd/files.md「阅读位置」）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   buildPresentation,

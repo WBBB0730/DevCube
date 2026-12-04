@@ -1,4 +1,4 @@
-// macOS「设为默认打开方式」小助手（docs/prd/file-preview-window.md）。
+// macOS「设为默认打开方式」小助手（docs/prd/system-integration.md）。
 // Electron 只暴露 URL scheme 的默认程序接口，文件类型要走 LaunchServices；
 // 这里把 NSWorkspace 的官方接口包成一行式 CLI，随应用一起签名公证，由主进程 execFile 调用。
 //

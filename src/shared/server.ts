@@ -1,5 +1,5 @@
-// 服务器（Server）与 SSH 终端（SSH Terminal）的域模型与纯函数；术语见 CONTEXT.md，
-// 连接方式见 ADR-0041（配置由系统 OpenSSH 解析，连接由内置的 ssh2 完成）。
+// 服务器（Server）与 SSH 终端（SSH Terminal）的域模型与纯函数；术语见 GLOSSARY.md，
+// 连接方式见 ADR-0027（配置由系统 OpenSSH 解析，连接由内置的 ssh2 完成）。
 
 import { portError, type PasswordChange } from './connection'
 import type { RemoteRunConfig } from './types'
@@ -30,7 +30,7 @@ export interface Server {
   pinned: boolean
   /** 左树自定义序（与 Project、Data Source 共用一条序列，小的在前） */
   order: number
-  /** 绕开代理直连（ADR-0039）：连接时从实体网卡出去，不经 TUN 代理；只在 macOS / Windows 生效 */
+  /** 绕开代理直连（ADR-0026）：连接时从实体网卡出去，不经 TUN 代理；只在 macOS / Windows 生效 */
   direct: boolean
 }
 

@@ -1,4 +1,4 @@
-// Files Tab · 超大位图的瓦片层：OpenSeadragon 只取可见瓦片（Deep Zoom 金字塔由主进程 sharp 生成，ADR-0029）。
+// Files Tab · 超大位图的瓦片层：OpenSeadragon 只取可见瓦片（Deep Zoom 金字塔由主进程 sharp 生成，ADR-0018）。
 // 关掉它自带的鼠标导航，由看图组件的相机（files-media-zoom）驱动视口，手感与普通图完全一致。
 import OpenSeadragon from 'openseadragon'
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'

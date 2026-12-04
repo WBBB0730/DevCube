@@ -159,7 +159,7 @@
   Git 图谱 12 色，浅深两套本就同值）。
 
   prefers-color-scheme 跟随主进程强制的 nativeTheme.themeSource（见 shared/theme.ts），
-  不跟随系统外观——用媒体查询是为了让样式表在解析时就定音，首帧不闪（ADR-0026）。
+  不跟随系统外观——用媒体查询是为了让样式表在解析时就定音，首帧不闪（ADR-0015）。
 
   取色源（WebStorm 2026.1 · intellij.platform.ide.impl.jar）：
   ① UI 层 themes/expUI/expUI_light.theme.json
@@ -241,7 +241,7 @@
     --scrollbar-thumb: #c6c6c8;
     --scrollbar-thumb-hover: #7b7c7d;
 
-    /* —— Git 图谱 —— 12 色与未提交灰按上游 vscode-git-graph 保持固定，不随主题（ADR-0026）。 */
+    /* —— Git 图谱 —— 12 色与未提交灰按上游 vscode-git-graph 保持固定，不随主题（ADR-0015）。 */
 
     /* —— diff 面板（Default 基方案 DIFF_*；词级取同键 ERROR_STRIPE_COLOR） —— */
     --diff-add-bg: #bee6be;
@@ -496,7 +496,7 @@
   }
 }
 
-/* —— Git diff 面板正文（@pierre/diffs 的 CodeView，ADR-0062）——
+/* —— Git diff 面板正文（@pierre/diffs 的 CodeView，ADR-0046）——
    库渲染在 shadow DOM 里，样式只经宿主上的 CSS 变量传入（自定义属性可穿透 shadow 边界）。
    观感对齐 Files 编辑器：字排同 .files-codemirror（JetBrains Mono 13px / 字重 500 / 行高 13 × 1.7 取整 22px，
    须与 GitDiffView 的 DIFF_LINE_HEIGHT 一致 / 关连字）；改动条同编辑器行号旁的改动条纹（--git-line-*）；

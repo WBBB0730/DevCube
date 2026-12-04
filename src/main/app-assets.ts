@@ -6,8 +6,8 @@ import { FILES_ASSET_PDFJS, FILES_ASSET_XLSX, FILES_XLSX_WASM } from '../shared/
  * 应用自带的运行期静态资源包。生产态渲染层是 `file://`，fetch / XHR 都碰不到本地文件，所以经 dc-media 协议
  * `a=<包名>&f=<相对路径>` 读取；每个包只放行声明过的路径。
  * 开发态直接读 node_modules；打包后由 electron-builder extraResources 复制到 resources/<包名>。
- * - pdfjs：PDF.js 的字体映射表 / 标准字体 / wasm 解码器（ADR-0030）
- * - xlsx：表格预览解析用的 WebAssembly（@dukelib/sheets-wasm，ADR-0034）
+ * - pdfjs：PDF.js 的字体映射表 / 标准字体 / wasm 解码器（ADR-0019）
+ * - xlsx：表格预览解析用的 WebAssembly（@dukelib/sheets-wasm，ADR-0023）
  */
 const APP_ASSET_BUNDLES: Record<string, { devDir: string[]; allow: (rel: string) => boolean }> = {
   [FILES_ASSET_PDFJS]: {

@@ -1,4 +1,4 @@
-// 公钥认证用的密钥（docs/prd/ssh-connection.md「认证」）：agent 里的密钥与 IdentityFile 的私钥合成一个 ssh2 agent，
+// 公钥认证用的密钥（docs/prd/server.md「认证」）：agent 里的密钥与 IdentityFile 的私钥合成一个 ssh2 agent，
 // 由 ssh2 逐个向服务器提出。私钥的公钥部分（`.pub` 或 OpenSSH 私钥文件头）先拿去问服务器，服务器接受了才解密私钥
 // 签名——同 OpenSSH，不会为服务器不认的私钥问口令。
 

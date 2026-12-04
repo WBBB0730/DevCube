@@ -1,5 +1,5 @@
 // Git Tab 的根组件：每项目常驻一个（Console 里切走仅隐藏不卸载，现场保留）。先取项目的仓库清单（项目自己的仓库、
-// 嵌套仓库与子模块，docs/prd/git-nested-repos.md），再显示选中的那个仓库；一个仓库都没有时是初始化页。
+// 嵌套仓库与子模块，docs/prd/git.md），再显示选中的那个仓库；一个仓库都没有时是初始化页。
 // 当前项目由 App 预加载（Tab 栏分支名）；到前台时自动获取（开关开着）或补拉 idle，并重新发现项目的仓库。
 // 四态渲染（非仓库 / 空仓库 / 加载中 / 出错）+ 就绪表格；
 // 全局键盘只在可见时挂 capture 监听：Esc 分层关闭、Cmd/Ctrl+F 打开查找、Cmd/Ctrl+R 刷新
@@ -54,7 +54,7 @@ export function GitPane({
   const windowFocused = useWindowFocused()
   const foreground = visible && windowFocused
   // 清单没取过：可见时取一次（当前项目已由 App 预取）。每个项目的 Git Tab 都常驻挂着，不可见的不取——
-  // 没打开过的项目不完整发现（docs/prd/git-nested-repos.md「什么时候发现」）
+  // 没打开过的项目不完整发现（docs/prd/git.md「什么时候发现」）
   const listed = repos !== undefined
   useEffect(() => {
     if (visible && !listed) void loadRepos(projectPath)
@@ -159,7 +159,7 @@ function GitRepoPane({
   const hasCommits = useGit((s) => gitState(s, repoPath).commits.length > 0)
   const loadError = useGit((s) => gitState(s, repoPath).loadError)
   const hasExpanded = useGit((s) => gitState(s, repoPath).expanded !== null)
-  /** 未提交普通模式 = 提交面板（ADR-0006）：没拖过详情区时，它的默认高比普通详情高一档 */
+  /** 未提交普通模式 = 提交面板（ADR-0005）：没拖过详情区时，它的默认高比普通详情高一档 */
   const commitPanelOpen = useGit((s) => {
     const exp = gitState(s, repoPath).expanded
     return exp !== null && exp.hash === UNCOMMITTED && exp.compareWith === null
@@ -171,7 +171,7 @@ function GitRepoPane({
   const graphLoading = useGit((s) => gitState(s, repoPath).graphLoading)
   const load = useGit((s) => s.load)
   const gitAutoFetch = useApp((s) => s.gitAutoFetch)
-  // GitHub 提交检查（登录后）：图谱每行的检查汇总按可见 / 刷新 / 前台轮询去查（docs/prd/github-checks.md）
+  // GitHub 提交检查（登录后）：图谱每行的检查汇总按可见 / 刷新 / 前台轮询去查（docs/prd/git.md）
   useCommitChecks(repoPath, visible, foreground)
 
   // 到前台（本 Tab 可见且窗口激活：切项目 / 切 Tab / 切仓库 / 应用切回前台）的那一刻：

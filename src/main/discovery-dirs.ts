@@ -1,4 +1,4 @@
-// 项目里「有清单的子目录」（docs/prd/discovered-script-subdirs.md，ADR-0067）：Discovered Script 不只看项目根。
+// 项目里「有清单的子目录」（docs/prd/runner.md，ADR-0012）：Discovered Script 不只看项目根。
 // 整个项目、深度不限，跳过隐藏目录、node_modules 与被 git 忽略的目录（同嵌套仓库的找法，见 git-repos）。
 // 只记目录、不记内容：
 // - 找：rg --files 按清单文件名列一遍（忽略规则交给 rg，与文件名索引同一个工具；WSL 项目在它的发行版里跑）。大项目要

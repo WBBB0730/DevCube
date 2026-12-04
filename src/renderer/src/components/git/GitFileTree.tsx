@@ -2,7 +2,7 @@
 // 以「目录子树」为约束框——滚过整个目录后目录头被自然顶走，逐级吸顶（VSCode 式粘性滚动）。
 // 提交面板两段树（GitCommitPanel）与普通详情树（GitCommitDetails）共用此骨架，sticky 定位
 // 与行内容一律交给 renderFolder / renderFile，本组件只负责嵌套结构。
-// 按可见区间开窗（ADR-0056）：只画窗内的行与它们的上级目录，窗外整段换成等高占位，几万个文件也只画几十行。
+// 按可见区间开窗（ADR-0040）：只画窗内的行与它们的上级目录，窗外整段换成等高占位，几万个文件也只画几十行。
 import { useMemo, type ReactNode } from 'react'
 import {
   linkFileTree,

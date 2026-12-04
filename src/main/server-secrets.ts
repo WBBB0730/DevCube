@@ -1,4 +1,4 @@
-// 记住的服务器密码与私钥口令（ADR-0038 / ADR-0041），加解密与按表单的处理写入见 secrets.ts。
+// 记住的服务器密码与私钥口令（ADR-0027），加解密与按表单的处理写入见 secrets.ts。
 
 import type { PasswordChange } from '../shared/connection'
 import { applyPasswordChange, decryptSecret } from './secrets'

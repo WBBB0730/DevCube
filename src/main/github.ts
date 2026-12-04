@@ -1,4 +1,4 @@
-// GitHub 账号、提交检查与仓库（docs/prd/github-checks.md、docs/prd/git-remote-github.md，ADR-0054）：设备授权登录、
+// GitHub 账号、提交检查与仓库（docs/prd/git.md，ADR-0038）：设备授权登录、
 // 凭证保管、GraphQL 查询，以及列出、新建仓库的 REST 请求。
 // 请求一律走 Electron 的 net.fetch（Chromium 网络栈，跟随系统代理）；凭证只在这里解密使用，不下发渲染端。
 // 地址解析、查询拼装与响应解析是纯函数，在 github-parse.ts。Octokit 是纯 ESM，从 CJS 主进程动态 import。
@@ -55,7 +55,7 @@ const GITHUB_OAUTH_CLIENT_ID = 'Ov23liMtnJRCOo3PpviQ'
 
 /**
  * repo：读私有仓库的检查结果（OAuth 凭证只有这一档可用），列出与新建（含私有）仓库也在这一档里；read:org：新建仓库时
- * 列出所在的组织。申请 read:org 之前登录的凭证照常可用，只是列不出组织，重新登录即可（ADR-0054）。
+ * 列出所在的组织。申请 read:org 之前登录的凭证照常可用，只是列不出组织，重新登录即可（ADR-0038）。
  */
 const GITHUB_SCOPES = ['repo', 'read:org']
 
@@ -289,7 +289,7 @@ export async function getCheckRuns(repoPath: string, hash: string): Promise<Chec
   return parseCheckRuns(nodes.filter((n): n is CheckContextNode => n !== null))
 }
 
-// —— 仓库（docs/prd/git-remote-github.md）：列出与新建走 REST，新建时可选的组织走 GraphQL ——
+// —— 仓库（docs/prd/git.md）：列出与新建走 REST，新建时可选的组织走 GraphQL ——
 
 /** REST 列表每页的条数（GitHub 的上限）。 */
 const REST_PER_PAGE = 100

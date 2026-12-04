@@ -1,4 +1,4 @@
-// 服务器状态（Status Tab）：远端脚本、输出流解析与数值计算的纯函数（见 docs/prd/server-status.md）。
+// 服务器状态（Status Tab）：远端脚本、输出流解析与数值计算的纯函数（见 docs/prd/server.md）。
 // 远端只用服务器自带的 sh 读 Linux 的 /proc 与 df，什么都不装；主进程解析输出、算出速率后推给渲染端。
 
 /** 基本系统信息：连上后读一次。读不到的项为空串 / null。 */

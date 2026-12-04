@@ -121,7 +121,7 @@ const subscribeSessionOutput = createKeyedSubscription(
   (e) => e.key
 )
 
-// 焦点进出终端（任一 xterm，含运行会话）时上报主进程：Win / Linux 上据此把 Ctrl+E 让给 shell（ADR-0013）。
+// 焦点进出终端（任一 xterm，含运行会话）时上报主进程：Win / Linux 上据此把 Ctrl+E 让给 shell（ADR-0009）。
 // 终端 Tab 被切走隐藏时 Chromium 同样派发 focusout（relatedTarget 为 null），状态不会卡在「在终端」。
 function useReportTerminalFocus(): void {
   useEffect(() => {
@@ -472,7 +472,7 @@ function TabBar({
         className={TAB_BAR_SCROLLER}
         title={`切换 Tab (${shortcutLabel(SHORTCUT.prevTab)} / ${shortcutLabel(SHORTCUT.nextTab)}，或 ${shortcutLabel(SHORTCUT.cycleTabNext)})`}
       >
-        {/* 常驻 Tab：Project 为 Git（⌘1，ADR-0005）、Files（⌘2）；Server 为状态（⌘1）、Files（⌘2）；
+        {/* 常驻 Tab：Project 为 Git（⌘1，ADR-0003）、Files（⌘2）；Server 为状态（⌘1）、Files（⌘2）；
             Data Source 为它的 Data Source Tab（⌘1）。不可关闭。 */}
         {residentKeys.map((key, i) =>
           isGitTabKey(key) ? (
@@ -601,7 +601,7 @@ function GitTabItem({
 }
 
 // Git 以外的常驻 Tab：图标 + 名称，不可关闭。文件 Tab 为 Project 与 Server 的第二个（紧接 Git / 状态）；
-// 状态 Tab 为 Server 的第一个（见 docs/prd/server-status.md）；数据源条目的 Data Source Tab 为它的第一个，名称即数据源名
+// 状态 Tab 为 Server 的第一个（见 docs/prd/server.md）；数据源条目的 Data Source Tab 为它的第一个，名称即数据源名
 // （见 docs/prd/database.md）。
 function ResidentTabItem({
   tabKey,

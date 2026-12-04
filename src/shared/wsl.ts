@@ -1,4 +1,4 @@
-/** WSL 项目的连接（docs/prd/wsl-project.md、ADR-0055）：状态与「闲置后断开」偏好，main / renderer 共用。 */
+/** WSL 项目的连接（docs/prd/wsl-project.md、ADR-0039）：状态与「闲置后断开」偏好，main / renderer 共用。 */
 
 /** 一个发行版的连接状态；failed 带上给用户看的原因。 */
 export type WslConnectionState =

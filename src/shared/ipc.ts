@@ -13,7 +13,7 @@ export const IPC = {
   /** 左树条目（Project、Server 与 Data Source 混排）的自定义序与 Pin */
   entryReorder: 'entry:reorder',
   entrySetPinned: 'entry:set-pinned',
-  /** 数据源（Data Source，ADR-0043）；changed 为主进程改了列表（如连接时记住或忘掉密码）后的推送 */
+  /** 数据源（Data Source，ADR-0029）；changed 为主进程改了列表（如连接时记住或忘掉密码）后的推送 */
   dataSourcesGet: 'data-source:list',
   dataSourcesChanged: 'data-source:changed',
   dataSourceAdd: 'data-source:add',
@@ -70,7 +70,7 @@ export const IPC = {
   redisRunCommands: 'data-source-session:redis-run-commands',
   redisDatabases: 'data-source-session:redis-databases',
   redisCommands: 'data-source-session:redis-commands',
-  /** 服务器（Server，ADR-0038） */
+  /** 服务器（Server，ADR-0027） */
   serversGet: 'server:list',
   serversChanged: 'server:changed',
   serverSshConfigHosts: 'server:ssh-config-hosts',
@@ -92,7 +92,7 @@ export const IPC = {
   serverStatusDisconnect: 'server-status:disconnect',
   serverStatusChanged: 'server-status:changed',
   /**
-   * 服务器文件（Server 的 Files Tab，ADR-0041）：连接状态、浏览与读写、上传下载。主进程推送连接状态、
+   * 服务器文件（Server 的 Files Tab，ADR-0027）：连接状态、浏览与读写、上传下载。主进程推送连接状态、
    * 打开时的下载进度、传输列表、需要刷新的服务器（上传完成后），以及同名询问（渲染端回答）
    */
   serverFilesGet: 'server-files:get',
@@ -124,7 +124,7 @@ export const IPC = {
   transferConflictRespond: 'server-files:conflict-respond',
   /** 渲染端 → 主进程：服务器上有未保存修改的文件数（退出确认用） */
   serverFilesUnsavedCount: 'server-files:unsaved-count',
-  /** 内置 SSH 连接的提问（ADR-0041）：主进程 → 渲染端请求回答 / 让过期弹窗消失；渲染端 → 主进程回答 */
+  /** 内置 SSH 连接的提问（ADR-0027）：主进程 → 渲染端请求回答 / 让过期弹窗消失；渲染端 → 主进程回答 */
   sshPromptRequest: 'ssh-prompt:request',
   sshPromptDismiss: 'ssh-prompt:dismiss',
   sshPromptRespond: 'ssh-prompt:respond',
@@ -134,7 +134,7 @@ export const IPC = {
   appPrefsSet: 'app:prefs-set',
   /** 主进程 → 全部窗口：应用偏好已变（任一窗口的设置弹窗改的） */
   appPrefsChanged: 'app:prefs-changed',
-  /** 记下 / 清掉可拖面板的尺寸；主进程 → 全部窗口：尺寸已变（ADR-0053） */
+  /** 记下 / 清掉可拖面板的尺寸；主进程 → 全部窗口：尺寸已变（ADR-0037） */
   panelSizesSet: 'layout:panel-sizes-set',
   panelSizesChanged: 'layout:panel-sizes-changed',
   /** 恢复默认布局：面板尺寸与窗口几何（开着的主窗口、预览窗口当场复原） */
@@ -176,7 +176,7 @@ export const IPC = {
   sessionOutput: 'session:output',
   sessionStatus: 'session:status',
   sessionRemoved: 'session:removed',
-  /** 数据源上的配置的运行结果（ADR-0044）：主进程推送、渲染端取回（重载后回填） */
+  /** 数据源上的配置的运行结果（ADR-0030）：主进程推送、渲染端取回（重载后回填） */
   dataSourceRunOutput: 'data-source-run:output',
   dataSourceRunOutputGet: 'data-source-run:output-get',
   /** 命令型配置上次运行时填的参数值（按配置记住，跨重启保留） */
@@ -214,7 +214,7 @@ export const IPC = {
   filesCreate: 'files:create',
   filesRename: 'files:rename',
   filesTrash: 'files:trash',
-  /** 文件树的移动 / 复制（docs/prd/files-tree-move-copy.md） */
+  /** 文件树的移动 / 复制（docs/prd/files.md） */
   filesMove: 'files:move',
   filesCopy: 'files:copy',
   /** 「复制」「复制文件」：把文件 / 文件夹本身放进系统剪贴板（只放行授权根内路径） */
@@ -251,15 +251,15 @@ export const IPC = {
   gitRevalidate: 'git:revalidate',
   gitFound: 'git:found',
   gitDefaultBranch: 'git:default-branch',
-  /** 远程的仓库网页地址（工具栏「在浏览器中打开」；docs/prd/git-remote-github.md） */
+  /** 远程的仓库网页地址（工具栏「在浏览器中打开」；docs/prd/git.md） */
   gitRemoteWebUrl: 'git:remote-web-url',
-  /** 项目里的仓库（docs/prd/git-nested-repos.md）：清单读取与变化推送、每项目 Git Tab UI 的读写 */
+  /** 项目里的仓库（docs/prd/git.md）：清单读取与变化推送、每项目 Git Tab UI 的读写 */
   gitRepos: 'git:repos',
   gitReposChanged: 'git:repos-changed',
   gitUiGet: 'git:ui-get',
   gitUiSet: 'git:ui-set',
   /**
-   * GitHub 账号与提交检查（docs/prd/github-checks.md）：账号读取与变更推送、设备授权登录（代码经 login-code
+   * GitHub 账号与提交检查（docs/prd/git.md）：账号读取与变更推送、设备授权登录（代码经 login-code
    * 推给发起的窗口）、取消与退出、项目是否在 GitHub 上，以及查一批提交的检查汇总 / 一个提交的各项检查
    */
   githubAccountGet: 'github:account-get',
@@ -274,7 +274,7 @@ export const IPC = {
   githubStarAdd: 'github:star-add',
   githubCommitChecks: 'github:commit-checks',
   githubCheckRuns: 'github:check-runs',
-  /** 仓库选择列表、新建仓库可选的组织与新建仓库（docs/prd/git-remote-github.md） */
+  /** 仓库选择列表、新建仓库可选的组织与新建仓库（docs/prd/git.md） */
   githubRepos: 'github:repos',
   githubOrgs: 'github:orgs',
   githubCreateRepo: 'github:create-repo',

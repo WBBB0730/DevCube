@@ -1,4 +1,4 @@
-// 链接目录监听集成测试：真实 @parcel/watcher 订阅临时目录（ADR-0059；Windows 建链接要权限，跳过）。
+// 链接目录监听集成测试：真实 @parcel/watcher 订阅临时目录（ADR-0043；Windows 建链接要权限，跳过）。
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

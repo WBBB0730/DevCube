@@ -139,7 +139,7 @@ export function findGitBash(
 
 /**
  * 按偏好解析 Windows shell 可执行文件。
- * git-bash 探测失败时回退 powershell（ADR-0022）。
+ * git-bash 探测失败时回退 powershell（docs/prd/runner.md）。
  */
 export function resolveWindowsShell(
   pref: WindowsShell,
@@ -172,7 +172,7 @@ function psSingleQuote(s: string): string {
 }
 
 /**
- * 把运行头变成 shell 真正打印的输出，再执行用户命令（ADR-0023）。
+ * 把运行头变成 shell 真正打印的输出，再执行用户命令（ADR-0013）。
  * 头在 ConPTY/shell 启动清屏之后出现，仍留在输出流里。
  */
 export function wrapWithRunHeader(command: string, cwd: string, shell: RunHeaderShell): string {
@@ -206,7 +206,7 @@ function remoteCdTarget(cwd: string): string {
 
 /**
  * 服务器上的命令型配置交给远端登录 shell 执行的命令串（按 POSIX sh 语法）：
- * 先由远端 shell 打印运行头（同 ADR-0023，头由执行命令的 shell 打印），再进工作目录、
+ * 先由远端 shell 打印运行头（同 ADR-0013，头由执行命令的 shell 打印），再进工作目录、
  * 导出环境变量、执行命令；任一步失败即停。工作目录缺省时头里显示 `~`（登录后的目录）。
  */
 export function buildRemoteRunCommand(
@@ -352,7 +352,7 @@ export function buildWslRunInvocation(o: WslRunInvocation): { file: string; args
   }
 }
 
-/** 缺省语言环境跟界面语言走（界面只有简体中文，见 ADR-0037），同 VS Code 终端的做法。 */
+/** 缺省语言环境跟界面语言走（界面只有简体中文，见 ADR-0011），同 VS Code 终端的做法。 */
 const TERMINAL_DEFAULT_LANG = 'zh_CN.UTF-8'
 
 /**

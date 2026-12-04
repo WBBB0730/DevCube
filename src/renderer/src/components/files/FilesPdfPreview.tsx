@@ -1,20 +1,20 @@
 // Files Tab · PDF 预览：PDF.js（pdfjs-dist）官方 viewer 组件负责连续滚动、只渲染可见页、缩放重绘、
-// 文字层（选中复制）与查找；工具栏、查找栏、快捷键、主题是 DevCube 的壳（ADR-0030）。
+// 文字层（选中复制）与查找；工具栏、查找栏、快捷键、主题是 DevCube 的壳（ADR-0019）。
 // 文件经 dc-media 一次取回交给 PDF.js；字体映射表 / 标准字体 / wasm 也经 dc-media 从应用自带资源读取
 //（PDF.js 只对 http(s) 用 fetch、其余走 XHR，这里自备 fetch 取数工厂，走协议明确支持的 fetch）。
 // Cmd/Ctrl+滚轮与触控板捏合按光标缩放（手感常量复用看图）；普通滚轮原生滚动；Cmd+F 查找。
 // 拖拽：按在文字上是选字，按在空白处（页边 / 图片 / 页间）是抓手，按住空格则处处抓手（Preview / 设计工具惯例）。
 // 工具栏四档：1:1（纸张实际尺寸）/ 适应高度 / 适应宽度 / 适应窗口，打开即适应窗口；
-// Cmd/Ctrl+0 回适应窗口、Cmd/Ctrl +/- 按视口中心逐档缩放（同看图；这三个键已从应用菜单的视图块摘掉，见 ADR-0019）。
+// Cmd/Ctrl+0 回适应窗口、Cmd/Ctrl +/- 按视口中心逐档缩放（同看图；这三个键已从应用菜单的视图块摘掉，见 ADR-0011）。
 // 空白处双击在「适应宽度 / 适应高度」两档间切换（文字上双击仍是选词）；容器尺寸一变，预设档按新尺寸重算。
 // 正文左侧缩略图侧栏（FilesPdfThumbnails）：点格跳页、翻页跟随点亮；面包屑前一颗开关钮（开着点亮），状态归 FilesPane 会话内保持；
 // 小图的排队 / 缓存归 PdfThumbnailRenderer，随文档建、随文档销毁，侧栏开合不丢缓存。
-// ← / → 上一页 / 下一页，平时与进了正文都接；进了正文后 ↑ / ↓ 也翻页、到头再按换文件（docs/prd/files-tab.md「按键归属」）。
+// ← / → 上一页 / 下一页，平时与进了正文都接；进了正文后 ↑ / ↓ 也翻页、到头再按换文件（docs/prd/files.md「按键归属」）。
 // 外链由库标 target=_blank，交主进程开窗守卫转系统浏览器（web-contents-guard）；内链（目录跳转）库自处理。
 // 库样式表在 main.css 顶部以级联层引入（.files-pdf 覆盖也在那里）。
 // 键盘、抓手、滚轮缩放、页码与四档、缩略图侧栏是与 PPT 预览共用的外壳（lib/files-paged-preview、FilesPagedControls、FilesPageThumbnails）。
 // 用 legacy 构建：默认构建依赖比当前 Electron 的 Chromium 更新的 JS 特性（如 Map#getOrInsertComputed），legacy 自带垫片。
-// 阅读位置照 PDF.js 自家阅读器：随 updateviewarea 记下位置参数，页面就绪时交 setHash 恢复（docs/prd/files-tab.md「阅读位置」）。
+// 阅读位置照 PDF.js 自家阅读器：随 updateviewarea 记下位置参数，页面就绪时交 setHash 恢复（docs/prd/files.md「阅读位置」）。
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   AnnotationMode,

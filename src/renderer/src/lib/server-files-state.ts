@@ -1,4 +1,4 @@
-// 服务器的文件连接状态（docs/prd/server-files.md）：主进程持有、按服务器推送。Files Tab 与选目录对话框共用。
+// 服务器的文件连接状态（docs/prd/server.md）：主进程持有、按服务器推送。Files Tab 与选目录对话框共用。
 import { createKeyedSubscription, useKeyedPushed } from '@renderer/lib/keyed-subscription'
 import type { ServerFilesState, ServerFilesStateEvent } from '@shared/server-files'
 

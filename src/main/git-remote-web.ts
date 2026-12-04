@@ -1,4 +1,4 @@
-// 远程的仓库网页地址（Git Tab 工具栏「在浏览器中打开」；docs/prd/git-remote-github.md）。地址取 git 自己展开过
+// 远程的仓库网页地址（Git Tab 工具栏「在浏览器中打开」；docs/prd/git.md）。地址取 git 自己展开过
 // insteadOf 的那个（`git remote get-url`），ssh 地址的主机经 `ssh -G` 解出真实主机名（`~/.ssh/config` 里的别名
 // 换成 HostName），换算本身是 shared/git-remote-web 的纯函数。
 

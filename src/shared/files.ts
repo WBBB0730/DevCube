@@ -1,4 +1,4 @@
-/** Files Tab 相关共享类型（术语见 CONTEXT.md）。 */
+/** Files Tab 相关共享类型（术语见 GLOSSARY.md）。 */
 import { childPathPrefix, normalizePath } from './files-path'
 import {
   EMPTY_EDITOR_LAYOUT,
@@ -8,7 +8,7 @@ import {
 } from './files-editor-tabs'
 
 /**
- * 符号链接的指向（docs/prd/symlinks.md）：target 为目标的真实路径（落在树的根下时换成树上的写法）；
+ * 符号链接的指向（docs/prd/files.md）：target 为目标的真实路径（落在树的根下时换成树上的写法）；
  * 断链（目标不存在或绕成了圈）时为链接里写的原文。
  */
 export interface FilesSymlink {
@@ -28,7 +28,7 @@ export interface FilesDirEntry {
 
 /**
  * 「转到链接目标」的去处（树上的路径）：链接没断、目标在树的根下（不含根自身）时给出，否则为 null。
- * 名称后的箭头可点与右键菜单项同一条规则（docs/prd/symlinks.md）。
+ * 名称后的箭头可点与右键菜单项同一条规则（docs/prd/files.md）。
  */
 export function symlinkJumpTarget(symlink: FilesSymlink | undefined, root: string): string | null {
   if (symlink === undefined || symlink.broken) return null
@@ -59,7 +59,7 @@ export function sameFileVersion(a: FileVersion, b: FileVersion): boolean {
 export type FilesEntryRef = Pick<FilesDirEntry, 'path' | 'isDirectory' | 'symlink'>
 
 /**
- * 移动 / 复制一个条目的结果（docs/prd/files-tree-move-copy.md）：成功给落定的新路径；目标处已有同名条目、
+ * 移动 / 复制一个条目的结果（docs/prd/files.md）：成功给落定的新路径；目标处已有同名条目、
  * 又没说替换时给 conflict——由渲染端问过「替换 / 跳过」再来。
  */
 export type FilesTransferResult = { path: string } | { conflict: true }
@@ -119,9 +119,9 @@ export function buildFilesMediaUrl(
   return u.toString()
 }
 
-/** 应用自带静态资源包名：PDF.js 的字体映射表 / 标准字体 / wasm（ADR-0030）。 */
+/** 应用自带静态资源包名：PDF.js 的字体映射表 / 标准字体 / wasm（ADR-0019）。 */
 export const FILES_ASSET_PDFJS = 'pdfjs'
-/** 应用自带静态资源包名：表格预览解析用的 WebAssembly（ADR-0034）。 */
+/** 应用自带静态资源包名：表格预览解析用的 WebAssembly（ADR-0023）。 */
 export const FILES_ASSET_XLSX = 'xlsx'
 /** 表格资源包里唯一放行的文件（@dukelib/sheets-wasm 的 WebAssembly） */
 export const FILES_XLSX_WASM = 'duke_sheets_wasm_bg.wasm'
@@ -168,7 +168,7 @@ export function compareFilesDirEntries(a: FilesDirEntry, b: FilesDirEntry): numb
 
 /** 每个 Project / Server 的 Files Tab UI 持久化（打开的 Editor Tab + 树展开 + 最近打开）。 */
 export interface FilesUiState {
-  /** 打开的 Editor Tab 与分栏（docs/prd/files-editor-tabs.md「持久化」）；偏好关着时只有一个，即上次打开的文件 */
+  /** 打开的 Editor Tab 与分栏（docs/prd/files.md「持久化」）；偏好关着时只有一个，即上次打开的文件 */
   editors: EditorLayout
   /** 已展开目录的绝对逻辑路径 */
   expandedPaths: string[]

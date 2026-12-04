@@ -1,4 +1,4 @@
-// 同一个文件在两栏各开一个编辑器时保持内容一致（docs/prd/files-editor-tabs.md「同一文件两栏」）：
+// 同一个文件在两栏各开一个编辑器时保持内容一致（docs/prd/files.md「同一文件两栏」）：
 // 按 CodeMirror 官方 Split View 示例的做法，一个视图的改动带标记转发给同一文件的其他视图。转来的改动不进对方的
 // 撤销记录（CodeMirror 撤销记录对这类「别处来的改动」只做映射），所以各栏撤销的是自己的改动。
 import { Annotation, Transaction, type Extension } from '@codemirror/state'

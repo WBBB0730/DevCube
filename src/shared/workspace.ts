@@ -1,6 +1,6 @@
 /**
  * 工作台 Tab 现场（每条目激活 Tab、终端组的 Tab 壳、当前条目与选中）。
- * 条目 = 左树的 Project、Server 或 Data Source（见 tree-entry.ts）。术语见 CONTEXT.md / ADR-0008。
+ * 条目 = 左树的 Project、Server 或 Data Source（见 tree-entry.ts）。术语见 GLOSSARY.md / ADR-0003。
  */
 
 import { dataSourceEntryKey } from './tree-entry'

@@ -1,4 +1,4 @@
-// known_hosts 的核对与写入（docs/prd/ssh-connection.md「主机密钥核对」）：与终端里的 ssh 共用同一份文件。
+// known_hosts 的核对与写入（docs/prd/server.md「主机密钥核对」）：与终端里的 ssh 共用同一份文件。
 // 查找与删除交给系统 OpenSSH 的 ssh-keygen（`-F` / `-R`，Ansible 的 known_hosts 模块同样如此）：明文、逗号列表、
 // 通配、取反、哈希条目、`@revoked` 都由它按 OpenSSH 的规则认；DevCube 只比对密钥、在文件末尾追加新记录。
 

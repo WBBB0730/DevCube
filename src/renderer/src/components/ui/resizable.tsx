@@ -1,4 +1,4 @@
-// react-resizable-panels 封装（vendored shadcn 风格，ADR-0053）：可拖分隔一律用它，不再手写拖拽。
+// react-resizable-panels 封装（vendored shadcn 风格，ADR-0037）：可拖分隔一律用它，不再手写拖拽。
 // 面板与分隔线须是面板组的直接 DOM 子元素。分隔线 1px，默认 --separator（调用方可改色，沿用各处原边线）；
 // 拖拽热区 6px 骑在线上（同 WebStorm OnePixelSplitter），拖拽中的光标由库统一接管。
 // 库的热区只是几何判断：按在线旁的别的元素上（紧贴分隔线的滚动条、编辑器），按下先归它们处理，光标显示可拖却拖不动。

@@ -66,7 +66,7 @@ export function FindBar({
 
   /**
    * 从查找框关掉查找（Esc、关闭钮）：焦点回到打开查找之前的地方——原在正文里的回正文，原在文件树上的回文件树，原本哪儿都
-   * 不在（或那个元素已经不在了）的就不落在任何地方。不因为查了一下就换了按键的归属（docs/prd/files-tab.md「按键归属」）。
+   * 不在（或那个元素已经不在了）的就不落在任何地方。不因为查了一下就换了按键的归属（docs/prd/files.md「按键归属」）。
    */
   const close = (): void => {
     const input = inputRef.current

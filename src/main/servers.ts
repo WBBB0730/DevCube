@@ -1,4 +1,4 @@
-// 服务器（Server）登记、`~/.ssh/config` 读取与测试连接；术语见 CONTEXT.md，取舍见 ADR-0038、ADR-0041。
+// 服务器（Server）登记、`~/.ssh/config` 读取与测试连接；术语见 GLOSSARY.md，取舍见 ADR-0027。
 // DevCube 只在自己的集中配置里记服务器，从不改写 `~/.ssh/config`。
 
 import { randomUUID } from 'node:crypto'
@@ -175,7 +175,7 @@ export async function listSshConfigHosts(): Promise<SshConfigHost[]> {
 const serverTester = createConnectionTester()
 
 /**
- * 测试连接：用表单当前的连接目标经内置连接登录（ADR-0041），认证通过即断开。
+ * 测试连接：用表单当前的连接目标经内置连接登录（ADR-0027），认证通过即断开。
  * 只检验表单里的内容：密码只用表单里填的（或记住的）答一次，不弹给用户、也不记住；
  * 其余提问（主机指纹、私钥口令、验证码）照常弹窗。同一时刻只测一个、有总时限（见 createConnectionTester）。
  */

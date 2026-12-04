@@ -1,18 +1,18 @@
 // Files Tab · 表格预览（Excel / CSV）：react-xlsx（@extend-ai/react-xlsx）只读画表格，工作表标签、查找、缩放、
-// 键盘是 DevCube 的壳（ADR-0034）。Excel 经 dc-media 一次取回；CSV / TSV 按原文转成工作簿再交库（lib/files-sheet）。
+// 键盘是 DevCube 的壳（ADR-0023）。Excel 经 dc-media 一次取回；CSV / TSV 按原文转成工作簿再交库（lib/files-sheet）。
 // - 用库的 DOM 渲染而非默认的画布渲染（画布不画溢出到邻格的长文字）；在页面线程解析而非后台线程（线程里没有
 //   DOMParser，条件格式 / 表格样式等靠 XML 的结构会丢），所以 Excel 设了大小上限。WebAssembly 经 dc-media 读取。
 // - 表格保持库的浅色（同 PDF / PPT 页面白底），不随应用深色主题翻转。
 // - 工作表标签在底部（只有一张表时不出，ui/sheet-tabs）；隐藏的工作表不列。
 // - 查找只查当前工作表（useSheetFind，换工作表即从头找）：格子的显示文字含查询即命中，命中格叠黄、当前命中叠橙
 //   （getCellStyle），并选中当前命中、滚入视口（选中后滚动是补丁给库加的 reveal 选项，同方向键移动选中格，见 patches/
-//   与 ADR-0034）。查找会话按文件记（FilesPane 给）；CSV 与编辑态共用一份（切换不关、不清空），多一个正则开关。
+//   与 ADR-0023）。查找会话按文件记（FilesPane 给）；CSV 与编辑态共用一份（切换不关、不清空），多一个正则开关。
 // - 缩放：Cmd/Ctrl+滚轮与捏合按光标、Cmd/Ctrl +/- 按视口中心逐档、Cmd/Ctrl+0 回工作表自带倍率，快捷键与 PDF / PPT
 //   共用（lib/files-paged-preview）；库在 DOM 渲染下不接滚轮缩放，这里自接，锚点换算见 lib/files-sheet。
-// - 进了表格（Enter、点格子、⇧⌘E）方向键归格子（移动选中格），平时归文件树换文件（docs/prd/files-tab.md「按键归属」）；
+// - 进了表格（Enter、点格子、⇧⌘E）方向键归格子（移动选中格），平时归文件树换文件（docs/prd/files.md「按键归属」）；
 //   选中与复制用库的。
-// - 阅读位置记工作表、倍率与视口左上角的格（docs/prd/files-tab.md「阅读位置」）；CSV 的纵向折成源码行、与编辑态共用，
-//   两态切换按行对上。格子在表格里的位置只有库知道，读与滚经补丁给控制器加的接口（见 patches/ 与 ADR-0034）。
+// - 阅读位置记工作表、倍率与视口左上角的格（docs/prd/files.md「阅读位置」）；CSV 的纵向折成源码行、与编辑态共用，
+//   两态切换按行对上。格子在表格里的位置只有库知道，读与滚经补丁给控制器加的接口（见 patches/ 与 ADR-0023）。
 // - 链接：库以 window.open 开外链，交主进程开窗守卫转系统浏览器（web-contents-guard）；表内跳转库自处理。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {

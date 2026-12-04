@@ -4,10 +4,10 @@
 // 「移除项目」）；文件行的新建、粘贴与终端按「就近」语义作用于所在目录。弹窗类请求交
 // FilesPane 统一执行，直接动作就地派发。Preview Window 宿主另在「打开」组后加一组根导航：
 // 「上一级文件夹」「添加为项目 / 转到项目」（仅空白区 / 根；到文件系统根置灰）与「进入此文件夹」（目录，根自身没有），
-// 见 docs/prd/file-preview-window.md。服务器宿主换成服务器上的那一组（docs/prd/server-files.md）：
+// 见 docs/prd/files-preview.md。服务器宿主换成服务器上的那一组（docs/prd/server.md）：
 // 新建 → 上传 / 下载 → 在 SSH 终端中打开 → 复制路径 → 重命名/删除（删除不可恢复），没有本机专属项与剪贴板。
-// 多选时只剩能一次处理多项的（docs/prd/files-tree-move-copy.md「右键」）。单个符号链接、目标在树里时，
-// 新建组后另有一组「转到链接目标」（本机与服务器同，docs/prd/symlinks.md）。
+// 多选时只剩能一次处理多项的（docs/prd/files.md「右键」）。单个符号链接、目标在树里时，
+// 新建组后另有一组「转到链接目标」（本机与服务器同，docs/prd/files.md）。
 import { useRef } from 'react'
 import {
   ArrowUpRight,

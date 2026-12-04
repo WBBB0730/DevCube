@@ -3,7 +3,7 @@ import type { BrowserWindow, WebContents } from 'electron'
 import { matchAppShortcut } from '../shared/app-shortcut'
 import { IPC } from '../shared/ipc'
 
-/** 各窗口焦点是否在终端（xterm）里；渲染端焦点进出终端时上报（见 ADR-0013）。 */
+/** 各窗口焦点是否在终端（xterm）里；渲染端焦点进出终端时上报（见 ADR-0009）。 */
 const terminalFocused = new WeakMap<WebContents, boolean>()
 
 export function setTerminalFocused(sender: WebContents, focused: boolean): void {

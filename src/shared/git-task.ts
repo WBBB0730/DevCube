@@ -1,5 +1,5 @@
 /**
- * Git 动作作为 **Task**（docs/prd/task-progress.md、ADR-0058）：哪些动作是 Task、它们的标题，
+ * Git 动作作为 **Task**（docs/prd/task-progress.md、ADR-0042）：哪些动作是 Task、它们的标题，
  * 以及 `--progress` 输出与 LFS 进度文件的解析——只有传输阶段（收发对象、LFS 文件）有百分比，按这一步自己的个数
  * 从 0 走到 100，其余阶段为加载态；连同各阶段的个数与已传字节。
  * 纯函数，main / renderer 均可导入。

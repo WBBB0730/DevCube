@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 
 /**
- * Windows 资源管理器「用 DevCube 压缩」（ADR-0049）：原生经典右键扩展，多选时一次交付全部路径。
+ * Windows 资源管理器「用 DevCube 压缩」（ADR-0014）：原生经典右键扩展，多选时一次交付全部路径。
  * DLL 随应用分发，开启时复制到用户目录下的固定位置（文件名带内容指纹：资源管理器加载后一直占着 DLL，
  * 新版本写成新文件再改指注册表，应用升级与便携版的临时目录都不受影响），再经 reg.exe 在 HKCU 注册——
  * CLSID → DLL（InprocServer32），`*\shell` 与 `Directory\shell` 下的动词经 ExplorerCommandHandler 指向它、
@@ -15,7 +15,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 
-/** 各 Edition 的 CLSID（Dev 单独一个），正式版与 Beta 并装互不覆盖（ADR-0012）。 */
+/** 各 Edition 的 CLSID（Dev 单独一个），正式版与 Beta 并装互不覆盖（ADR-0008）。 */
 const CLSID_BY_NAME: Record<string, string> = {
   devcube: '{2F9E3C1A-D961-4B87-A825-B0E95AE437BD}',
   'devcube-beta': '{A2EA501F-C651-46D1-9C8F-B0007A2A4F64}',

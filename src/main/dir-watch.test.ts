@@ -18,7 +18,7 @@ afterAll(() => {
 })
 
 describe.skipIf(process.platform === 'win32')('subscribeDir', () => {
-  it('经符号链接订阅时，事件路径换回订阅时的写法（macOS 的 FSEvents 报回真实路径，ADR-0059）', async () => {
+  it('经符号链接订阅时，事件路径换回订阅时的写法（macOS 的 FSEvents 报回真实路径，ADR-0043）', async () => {
     const alias = join(base, 'alias')
     const paths: string[] = []
     const sub = await subscribeDir(alias, (_err, events) => {

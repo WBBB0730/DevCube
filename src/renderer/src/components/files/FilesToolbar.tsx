@@ -117,7 +117,7 @@ export function FilesToolbar({
   return (
     <div
       className="flex h-10 shrink-0 cursor-default items-center gap-2 border-b border-[var(--separator)] bg-panel px-2 text-[13px] select-none"
-      // 点工具栏上的钮不离开正文：进了正文的仍在正文里（docs/prd/files-tab.md「按键归属」）
+      // 点工具栏上的钮不离开正文：进了正文的仍在正文里（docs/prd/files.md「按键归属」）
       onMouseDown={keepFocusOnPress}
       onClick={(e) => {
         if (isDoubleClick(e)) onToggleTree()

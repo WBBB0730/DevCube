@@ -218,7 +218,7 @@ async function ensureTerminalSpawned(
 /** 某条目「实际显示」的 Tab 解析结果（Console / cycleTab / 关闭快捷键共用同一规则，避免三处不一致）。 */
 export interface ResolvedTabs {
   /**
-   * 常驻非会话 Tab 的键，按 Tab 序（不可关闭）：Project 为 Git（`git:<path>`，ADR-0005）、
+   * 常驻非会话 Tab 的键，按 Tab 序（不可关闭）：Project 为 Git（`git:<path>`，ADR-0003）、
    * Files（`files:<path>`）；Server 为 Status（`status:server:<id>`）、Files（`files:server:<id>`）；
    * Data Source 为它的 Data Source Tab（`db:datasource:<id>`）
    */
@@ -267,7 +267,7 @@ function editableConfigOf(
 }
 
 /**
- * 命令型配置交给主进程的运行目标。本机、服务器上的配置带上填的参数值，由主进程换进配置（ADR-0048）。数据源上的配置
+ * 命令型配置交给主进程的运行目标。本机、服务器上的配置带上填的参数值，由主进程换进配置（ADR-0034）。数据源上的配置
  * 带上换好参数、按数据源当前类型切好的各条语句（Redis 为各行命令），以及运行会话正文的密码框交上来的密码（没出密码框
  * 时为 null）；数据源已不在时不带这些，由主进程说明无法运行。
  */
@@ -306,7 +306,7 @@ function residentTabKeysOf(entryKey: string): string[] {
  * 解析某条目的 Tab 栏与激活 Tab。
  * Tab 顺序 = 常驻 Tab（Project：Git → Files；Server：Status → Files；Data Source：它的 Data Source Tab）
  * → 运行会话（树序）→ 终端；Data Source 条目为常驻 Data Source Tab → 另开的 Data Source Tab → 运行会话（树序）。
- * 默认激活：有运行中的 Run Session → 第一个运行中的；否则 Tab 序首位（ADR-0005）。
+ * 默认激活：有运行中的 Run Session → 第一个运行中的；否则 Tab 序首位（ADR-0003）。
  */
 export function resolveTabs(s: TabState, entryKey: string): ResolvedTabs {
   const residentKeys = residentTabKeysOf(entryKey)
@@ -359,7 +359,7 @@ interface AppState {
   transferConflictQueue: TransferConflictRequest[]
   /**
    * 服务器上有未保存修改的文件：服务器 id → 文件名与保存动作（服务器上的文件手动保存，由其 Files 面板登记，
-   * 见 docs/prd/server-files.md）。断开、编辑（连接信息变了才断开）或移除服务器前据此先问
+   * 见 docs/prd/server.md）。断开、编辑（连接信息变了才断开）或移除服务器前据此先问
    */
   unsavedServerFiles: Record<string, UnsavedServerFiles>
   /** 等用户选「保存 / 不保存 / 取消」的未保存提示（同一时刻一个；多个文件一次问完） */
@@ -378,11 +378,11 @@ interface AppState {
   theme: ThemeMode
   /** 自动获取远程更新（落盘）：Git Tab 到前台与定时刷新是否 fetch */
   gitAutoFetch: boolean
-  /** 启用编辑器标签页（落盘，全局）：Files 面板的 Tab 上限由它定（docs/prd/files-editor-tabs.md） */
+  /** 启用编辑器标签页（落盘，全局）：Files 面板的 Tab 上限由它定（docs/prd/files.md） */
   filesEditorTabs: boolean
   /** 数据源表格每页行数（落盘，所有 Data Source Tab 共用） */
   dataPageSize: number
-  /** 记住窗口和面板布局（落盘）：开着时布局跨重启保留，由主进程负责记（ADR-0053） */
+  /** 记住窗口和面板布局（落盘）：开着时布局跨重启保留，由主进程负责记（ADR-0037） */
   rememberLayout: boolean
   /** 设置 → 快捷键里收起的分组（落盘，全局） */
   collapsedShortcutGroups: AppShortcutGroupId[]

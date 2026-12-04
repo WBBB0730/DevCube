@@ -1,5 +1,5 @@
 // 目录的递归监听：项目监听与 Preview Window 共用。WSL 发行版里的目录交给发行版里的小助手监听
-// （Windows 侧的 ReadDirectoryChangesW 对 `\\wsl.localhost\…` 不生效，见 ADR-0055），其余用 @parcel/watcher（ADR-0021）。
+// （Windows 侧的 ReadDirectoryChangesW 对 `\\wsl.localhost\…` 不生效，见 ADR-0039），其余用 @parcel/watcher（ADR-0007）。
 // 两者的事件同形：绝对路径（WSL 的换回 Windows 路径）与 create / update / delete。
 import { sep } from 'node:path'
 import parcelWatcher, { type BackendType, type Event } from '@parcel/watcher'
@@ -32,7 +32,7 @@ export async function subscribeDir(
 ): Promise<DirSubscription> {
   const wsl = wslToLinuxPath(root)
   if (wsl === null) {
-    // 订阅根的真实路径（ADR-0059）：Linux 的 inotify 不跟随链接，经符号链接的根订阅不上；macOS 的 FSEvents 本就报回真实路径。
+    // 订阅根的真实路径（ADR-0043）：Linux 的 inotify 不跟随链接，经符号链接的根订阅不上；macOS 的 FSEvents 本就报回真实路径。
     // root 经过符号链接（如 /tmp → /private/tmp）或大小写与磁盘上不同时，把事件路径换回 root 的写法，下游才对得上登记的路径
     const real = await fs.realpath(root).catch(() => root)
     const toRoot = (path: string): string =>

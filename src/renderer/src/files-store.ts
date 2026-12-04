@@ -19,8 +19,8 @@ export interface PendingFilesOpen {
 }
 
 /**
- * 交给 Files 面板的键盘命令：Editor Tab 的 ⌘W 关闭、⇧⌘[ / ⇧⌘] 切换、⌘\ 向右分屏（docs/prd/files-editor-tabs.md「键位」），
- * 与 ⇧⌘E 焦点在文件树与各栏正文之间轮转（docs/prd/files-tab.md「按键归属」）
+ * 交给 Files 面板的键盘命令：Editor Tab 的 ⌘W 关闭、⇧⌘[ / ⇧⌘] 切换、⌘\ 向右分屏（docs/prd/files.md「键位」），
+ * 与 ⇧⌘E 焦点在文件树与各栏正文之间轮转（docs/prd/files.md「按键归属」）
  */
 export type FilesEditorCommand = 'close' | 'prev' | 'next' | 'split' | 'focus'
 

@@ -1,4 +1,4 @@
-/** 应用菜单模板决议（平台 × 开发态）；安装见 main `installAppMenu` / ADR-0019。 */
+/** 应用菜单模板决议（平台 × 开发态）；安装见 main `installAppMenu` / ADR-0011。 */
 
 /** 用到的 Electron role 子集：行为、快捷键、平台适配都由 role 给，我们只覆盖 label。 */
 export type AppMenuRole =

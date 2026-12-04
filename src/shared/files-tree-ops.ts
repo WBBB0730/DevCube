@@ -1,5 +1,5 @@
 /**
- * Files 文件树的移动 / 复制（docs/prd/files-tree-move-copy.md）：主进程与渲染层共用的纯逻辑。
+ * Files 文件树的移动 / 复制（docs/prd/files.md）：主进程与渲染层共用的纯逻辑。
  * 路径一律是规范化的逻辑路径（`/` 分隔）。
  */
 import { childPathPrefix, logicalParentPath, normalizePath } from './files-path'

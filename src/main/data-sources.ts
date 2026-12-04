@@ -1,4 +1,4 @@
-// 数据源（Data Source）登记与记住的密码；术语见 CONTEXT.md，取舍见 ADR-0043。
+// 数据源（Data Source）登记与记住的密码；术语见 GLOSSARY.md，取舍见 ADR-0029。
 
 import { randomUUID } from 'node:crypto'
 import {

@@ -1,5 +1,5 @@
 // Git 单文件 diff 面板（details-diff §10）：读 git-store 的 diffView，绝对定位覆盖图谱表格区
-// （集成者挂载于内层 relative 容器内，不盖吊底详情）。diff 正文由 @pierre/diffs 的 CodeView 渲染（ADR-0062）：
+// （集成者挂载于内层 relative 容器内，不盖吊底详情）。diff 正文由 @pierre/diffs 的 CodeView 渲染（ADR-0046）：
 // git 原始 diff 经 parsePatchFiles 解析成文件段交给它，只渲染视口附近的行，大 diff 不卡；统一 / 左右对比经
 // diffStyle 切换，长行自动换行另有开关（两种视图共用），两项偏好都跨会话记忆（viewPrefs）；语法高亮与词级 diff
 // 由库内置。观感对齐 Files 编辑器：代码配色为编辑器同一方案的 TextMate 主题（cm6-setup），字排与 diff 底色
@@ -124,7 +124,7 @@ export function GitDiffView({ repoPath }: { repoPath: string }): React.JSX.Eleme
     ? `${diffView.fromHash}|${diffView.toHash}|${diffView.file.newFilePath}`
     : ''
 
-  // 原文 → 文件段：通常一段；文件与符号链接互换时 git 输出两段（删掉旧类型、新增新类型，ADR-0059），
+  // 原文 → 文件段：通常一段；文件与符号链接互换时 git 输出两段（删掉旧类型、新增新类型，ADR-0043），
   // 各成 CodeView 的一个条目上下排列。全无 hunk（纯重命名 / 模式变更 / 空文件新增）走空态文案。
   const srcData = diffView?.data ?? null
   const raw = srcData !== null && !srcData.binary ? srcData.raw : null
@@ -449,7 +449,7 @@ export function GitDiffView({ repoPath }: { repoPath: string }): React.JSX.Eleme
         // 不是普通的 unified diff，按二进制同款给一句说明，不等数据返回
         <CenteredHint>文件处于冲突状态，请在编辑器中解决后暂存</CenteredHint>
       ) : data !== null && data.symlinkDir === true ? (
-        // 未跟踪的文件夹符号链接：git 对比不了（ADR-0059），给一句说明
+        // 未跟踪的文件夹符号链接：git 对比不了（ADR-0043），给一句说明
         <CenteredHint>这是一个指向目录的未跟踪符号链接，没有差异可查看</CenteredHint>
       ) : data !== null && data.binary ? (
         // key=文件身份：换文件即重建组件（两侧数据自然归零），不在 effect 里手动重置

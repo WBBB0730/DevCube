@@ -1,6 +1,6 @@
 // Git 图谱（Git Graph）—— main / preload / renderer 三端共享的域模型与 IPC 契约。
 // 移植自 vscode-git-graph：数据由主进程直接跑 git CLI 产出，渲染端只消费结构化结果。
-// 术语见 CONTEXT.md（Git Tab / Commit Graph / Ref / Commit Details / Diff 面板）。
+// 术语见 GLOSSARY.md（Git Tab / Commit Graph / Ref / Commit Details / Diff 面板）。
 
 import { childPathPrefix, lastPathSegment, normalizePath } from './files-path'
 
@@ -74,7 +74,7 @@ export interface GitLoadOptions {
 export type GitOpInProgress = 'rebase' | 'merge' | 'cherry-pick' | 'revert'
 
 /**
- * 项目里的一个仓库（Git Tab 仓库下拉的一项；术语见 CONTEXT.md「Repository」）：项目自己所在的仓库，
+ * 项目里的一个仓库（Git Tab 仓库下拉的一项；术语见 GLOSSARY.md「Repository」）：项目自己所在的仓库，
  * 或项目里的嵌套仓库、子模块。
  */
 export interface GitRepo {
@@ -132,7 +132,7 @@ export function innermostRepo<T extends GitRepo>(repos: readonly T[], path: stri
   return best
 }
 
-/** 同一仓库的一份检出（`git worktree list --porcelain` 的一条记录）；术语见 CONTEXT.md（Worktree）。 */
+/** 同一仓库的一份检出（`git worktree list --porcelain` 的一条记录）；术语见 GLOSSARY.md（Worktree）。 */
 export interface GitWorktree {
   /** 工作树目录（git 记录的绝对路径，主进程已转为本平台分隔符） */
   path: string
@@ -372,7 +372,7 @@ export interface DiffFileData {
   raw: string
   /**
    * true：工作区里未跟踪的、指向文件夹的符号链接——`git diff --no-index` 顺着它当文件夹读、对比不了，
-   * 没有差异可看（ADR-0059）；raw 恒为 ''。
+   * 没有差异可看（ADR-0043）；raw 恒为 ''。
    */
   symlinkDir?: boolean
 }
@@ -721,7 +721,7 @@ export type GitAction =
   | { kind: 'stash-pop'; selector: string; reinstateIndex: boolean }
   | { kind: 'stash-drop'; selector: string }
   | { kind: 'stash-branch'; selector: string; branchName: string }
-  // 工作树（git worktree；术语见 CONTEXT.md「Worktree」）
+  // 工作树（git worktree；术语见 GLOSSARY.md「Worktree」）
   | { kind: 'worktree-add'; path: string; checkout: GitWorktreeCheckout }
   | { kind: 'worktree-remove'; path: string; force: boolean }
   | { kind: 'worktree-prune' }
@@ -817,7 +817,7 @@ export interface GitAPI {
   /** 仓库内容变化（.git 变动 / 动作完成）：渲染端应重新 gitLoad 该仓库 */
   onGitChanged(cb: (repoPath: string) => void): () => void
   /**
-   * 作废仓库的工作区快照（ADR-0056）：主动刷新（手动、切回、自己的文件操作之后）先调它，
+   * 作废仓库的工作区快照（ADR-0040）：主动刷新（手动、切回、自己的文件操作之后）先调它，
    * 随后的读取重新取；跟随 git:changed 的刷新不必调（主进程推送前已作废）。
    */
   gitInvalidateWorkingTree(repoPath: string): Promise<void>

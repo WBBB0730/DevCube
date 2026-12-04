@@ -1,4 +1,4 @@
-// GitHub 账号、提交检查与仓库列表的渲染端 store（docs/prd/github-checks.md、docs/prd/git-remote-github.md）：账号
+// GitHub 账号、提交检查与仓库列表的渲染端 store（docs/prd/git.md）：账号
 // （首帧取自 bootstrap，随主进程推送更新）、每仓库的检查汇总，以及仓库选择用的仓库列表。何时去查检查由 Git Tab 的
 // useCommitChecks 决定；这里每仓库同一时刻只跑一个查询，期间新要查的提交并入下一轮，免得先发后到的旧响应盖掉新结果。
 // 仓库列表按仓库选择的需要重读，读到之前照旧显示上次的。换账号或退出即清空检查汇总与仓库列表（权限可能不同）。

@@ -1,4 +1,4 @@
-// WSL 项目（docs/prd/wsl-project.md、ADR-0055）的对外入口：每个发行版一条连接（wsl-connection），
+// WSL 项目（docs/prd/wsl-project.md、ADR-0039）的对外入口：每个发行版一条连接（wsl-connection），
 // 「在用」来源与闲置断开（wsl-idle），以及当前条目带来的在用。其余模块经这里在发行版里执行命令。
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'

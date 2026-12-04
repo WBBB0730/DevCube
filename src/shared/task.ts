@@ -1,6 +1,6 @@
 /**
- * **Task**（用户发起的、会报进度的耗时操作，术语见 CONTEXT.md）的共享层：快照类型、计速、格式化与 Dock 进度汇总。
- * 纯函数，main / renderer 均可导入。范围与界面见 docs/prd/task-progress.md，架构见 ADR-0058。
+ * **Task**（用户发起的、会报进度的耗时操作，术语见 GLOSSARY.md）的共享层：快照类型、计速、格式化与 Dock 进度汇总。
+ * 纯函数，main / renderer 均可导入。范围与界面见 docs/prd/task-progress.md，架构见 ADR-0042。
  */
 
 import type { GitCloneInput } from './git-clone'

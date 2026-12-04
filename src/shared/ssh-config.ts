@@ -1,4 +1,4 @@
-// SSH 连接配置（docs/prd/ssh-connection.md、ADR-0041）：配置由系统 OpenSSH 解析（`ssh -G`），连接由 DevCube
+// SSH 连接配置（docs/prd/server.md、ADR-0027）：配置由系统 OpenSSH 解析（`ssh -G`），连接由 DevCube
 // 内置的 ssh2 完成。这里把 `ssh -G` 的输出换算成连接要用的参数，并提供令牌展开、跳板机列表解析、算法取交集。
 
 import { DEFAULT_SSH_PORT, type SshConfigHost } from './server'

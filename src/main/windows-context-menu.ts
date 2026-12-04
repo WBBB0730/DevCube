@@ -4,7 +4,7 @@ import { promisify } from 'node:util'
 /**
  * Windows 资源管理器右键菜单投影：HKCU 下按 ProductName 增删
  * `Directory\shell` 与 `Directory\Background\shell`，经系统自带 reg.exe 执行。
- * 由设置开关统一管理（NSIS / portable 同一机制）；真卸载时 NSIS 兜底清理（ADR-0025）。
+ * 由设置开关统一管理（NSIS / portable 同一机制）；真卸载时 NSIS 兜底清理（ADR-0014）。
  */
 
 const execFileAsync = promisify(execFile)

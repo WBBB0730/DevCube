@@ -1,5 +1,5 @@
 /**
- * 编译 Windows「用 DevCube 压缩」右键扩展（build/win/CompressMenu.cpp → build/win/compress-menu.dll，ADR-0049）。
+ * 编译 Windows「用 DevCube 压缩」右键扩展（build/win/CompressMenu.cpp → build/win/compress-menu.dll，ADR-0014）。
  * 打包 Windows 前运行（`pnpm build:win` / release 工作流）；产物由 electron-builder extraResources 带进 resources。
  * 非 Windows 平台直接跳过。需要 Visual Studio 的 C++ 工具（MSVC x64 与 Windows SDK）：经 vswhere 找到安装位置，
  * 在 vcvars64 环境里调 cl。只出 x64（与 Windows 发布目标一致）。

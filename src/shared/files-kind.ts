@@ -1,4 +1,4 @@
-/** Files Tab 打开条目时的类型分流（见 docs/prd/files-tab.md）。 */
+/** Files Tab 打开条目时的类型分流（见 docs/prd/files.md）。 */
 export type FilesOpenKind =
   'text' | 'image' | 'audio' | 'video' | 'pdf' | 'pptx' | 'xlsx' | 'sqlite' | 'other'
 
@@ -37,7 +37,7 @@ const XLSX_MIME = new Set([
 /**
  * 「文件打开方式 · 文本」的扩展名（无点、小写），也是 Files 文本判定的主体。
  * 不含 html / htm（双击网页应交给浏览器）、svg（归图片组）与 CSV / TSV（归 Excel 组），这些另并入文本判定；
- * `.ts` / `.mts` 在 macOS 上与 MPEG-2 视频同属一个系统类型，设默认会连带这类视频（ADR-0031）。
+ * `.ts` / `.mts` 在 macOS 上与 MPEG-2 视频同属一个系统类型，设默认会连带这类视频（ADR-0020）。
  */
 const TEXT_OPEN_WITH_EXTS = [
   'txt',

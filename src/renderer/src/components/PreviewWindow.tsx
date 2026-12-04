@@ -19,7 +19,7 @@ import type { FilesTypeCategory } from '@shared/files-type-filter'
 import { parentLogicalPath, type PreviewLaunch } from '@shared/preview-window'
 
 /**
- * Preview Window（预览窗口）的渲染层壳（docs/prd/file-preview-window.md）：
+ * Preview Window（预览窗口）的渲染层壳（docs/prd/files-preview.md）：
  * 顶栏 = 标题 + 「添加为项目 / 转到项目」+ 与主窗口完全一致的更新 / 设置钮与设置弹窗；正文就是 Files 面板本身（preview 宿主）。
  * 根由这里持有——「上一级」/「作为根目录」换根时面板按根重挂（key），打开的文件（Editor Tab 与分栏）带上留在新根里的那些
  * （主窗口「在新窗口中打开」项目时没有初始文件，正文空态）；

@@ -17,7 +17,7 @@ import { watchPreviewRoot } from './preview-watch'
 import { toSysPath } from './sys-path'
 
 /**
- * Preview Window（预览窗口）：系统带着一个文件拉起 DevCube 时开的独立窗口（docs/prd/file-preview-window.md）；
+ * Preview Window（预览窗口）：系统带着一个文件拉起 DevCube 时开的独立窗口（docs/prd/files-preview.md）；
  * 主窗口项目菜单「在新窗口中打开」则以项目根开窗、不带初始文件。窗口按根认：文件落在某个窗口的树里就在那个窗口
  * 打开（多个包含它时取根最深的），否则新开一窗；同一个根再「在新窗口中打开」即聚焦。可多开、不进项目列表、不落盘。
  */
@@ -64,7 +64,7 @@ function attachWatcher(entry: PreviewEntry): void {
 
 /**
  * 预览窗口只响应 Files 面板自己的键：筛选框聚焦、最近打开、Editor Tab 的关闭 / 切换 / 分屏、焦点轮转，都交给页面——
- * Cmd/Ctrl+W 由页面先关 Editor Tab，关掉最后一个（或本来就没有）才关窗（docs/prd/files-editor-tabs.md「键位」）。
+ * Cmd/Ctrl+W 由页面先关 Editor Tab，关掉最后一个（或本来就没有）才关窗（docs/prd/files.md「键位」）。
  * 项目 / Tab 类快捷键在此无意义，放行给页面。
  */
 const PREVIEW_SHORTCUTS = new Set<AppShortcut['id']>([
@@ -140,7 +140,7 @@ export function takePreviewQueuedFiles(win: BrowserWindow): string[] {
 
 function createPreview(launch: { file: string | null; root: string }, sysPath: string): void {
   const { file, root } = launch
-  // 几何与主窗口各记一份（ADR-0053），记忆跟着最近变化过或聚焦过的预览窗口实时更新：新窗跟它一样是否最大化、
+  // 几何与主窗口各记一份（ADR-0037），记忆跟着最近变化过或聚焦过的预览窗口实时更新：新窗跟它一样是否最大化、
   // 多大、在哪；它还开着且不是最大化 / 全屏时错位级联，别叠在同一位置（同一批连开的几个依次排开）
   const win = createRememberedWindow('preview', {
     defaults: PREVIEW_DEFAULTS,

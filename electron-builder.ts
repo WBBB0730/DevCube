@@ -28,13 +28,13 @@ const macHelperResources = existsSync(MAC_HELPER)
   ? [{ from: MAC_HELPER, to: 'default-app-helper' }]
   : []
 
-/** Windows「用 DevCube 压缩」右键扩展（scripts/build-win-shell.ts 产物，ADR-0049）；缺失时不带入，设置里该行显示不可用 */
+/** Windows「用 DevCube 压缩」右键扩展（scripts/build-win-shell.ts 产物，ADR-0014）；缺失时不带入，设置里该行显示不可用 */
 const WIN_SHELL = 'build/win/compress-menu.dll'
 const winShellResources = existsSync(WIN_SHELL)
   ? [{ from: WIN_SHELL, to: 'compress-menu.dll' }]
   : []
 
-/** WSL 小助手与 Linux 版 rg（scripts/build-wsl-helper.ts 产物，ADR-0055）：只进 Windows 安装包；缺失时不带入，WSL 项目连不上并说明原因 */
+/** WSL 小助手与 Linux 版 rg（scripts/build-wsl-helper.ts 产物，ADR-0039）：只进 Windows 安装包；缺失时不带入，WSL 项目连不上并说明原因 */
 const WSL_HELPER = 'build/wsl/out'
 const wslHelperResources = existsSync(WSL_HELPER) ? [{ from: WSL_HELPER, to: 'wsl' }] : []
 
@@ -61,14 +61,14 @@ const config: Configuration = {
     '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   ],
   // @vscode/ripgrep-*：rg 平台二进制须在 asar 外才能 spawn（运行时映射见 files-index.ts）
-  // sharp / @img/*：原生 addon 与 libvips 动态库须在 asar 外才能 dlopen（ADR-0029）
+  // sharp / @img/*：原生 addon 与 libvips 动态库须在 asar 外才能 dlopen（ADR-0018）
   asarUnpack: [
     'resources/**',
     '**/{@parcel/watcher,@parcel/watcher-*}/**',
     '**/@vscode/ripgrep-*/**',
     '**/{sharp,@img}/**'
   ],
-  // 应用自带运行期资源：PDF.js 字体映射表 / 标准字体 / wasm（ADR-0030）与表格解析 WebAssembly（ADR-0034），渲染层经 dc-media 协议读取
+  // 应用自带运行期资源：PDF.js 字体映射表 / 标准字体 / wasm（ADR-0019）与表格解析 WebAssembly（ADR-0023），渲染层经 dc-media 协议读取
   extraResources: [
     { from: 'node_modules/pdfjs-dist/cmaps', to: 'pdfjs/cmaps' },
     { from: 'node_modules/pdfjs-dist/standard_fonts', to: 'pdfjs/standard_fonts' },
@@ -80,7 +80,7 @@ const config: Configuration = {
     ...macHelperResources,
     ...winShellResources
   ],
-  // External Open deep link：scheme 按 Edition 分线（devcube / devcube-beta，ADR-0025）。
+  // External Open deep link：scheme 按 Edition 分线（devcube / devcube-beta，ADR-0014）。
   // macOS 写入 Info.plist CFBundleURLTypes；Windows 由运行时 setAsDefaultProtocolClient 注册。
   protocols: [{ name: edition.productName, schemes: [edition.name] }],
   win: {
@@ -110,16 +110,16 @@ const config: Configuration = {
     entitlementsInherit: 'build/entitlements.mac.inherit.plist',
     notarize: releaseBuild,
     // 更新制品名必须无空格：GitHub Release 会把空格改成 `.`，而 latest-mac.yml 常写成 `-`，
-    // productName「DevCube Beta」作默认 zip 名会让 url 与资产对不上（ADR-0015）。
+    // productName「DevCube Beta」作默认 zip 名会让 url 与资产对不上（ADR-0008）。
     // 用 ${name}（devcube / devcube-beta）与 Win / dmg 一致；显示名仍走 productName。
     artifactName: '${name}-${version}-${arch}-mac.${ext}',
     target: [
       { target: 'dmg', arch: ['arm64'] },
       { target: 'zip', arch: ['arm64'] }
     ],
-    // 「文件打开方式」（docs/prd/file-preview-window.md、ADR-0031）：写进 Info.plist，
+    // 「文件打开方式」（docs/prd/system-integration.md、ADR-0020）：写进 Info.plist，
     // 安装即出现在 Finder「打开方式」列表，但角色 Viewer + LSHandlerRank Alternate，
-    // 不因安装而改掉用户选过的默认（系统不认识的扩展名例外，见 ADR-0031）；设为默认走设置里的按钮。
+    // 不因安装而改掉用户选过的默认（系统不认识的扩展名例外，见 ADR-0020）；设为默认走设置里的按钮。
     // 只给 macOS：electron-builder 的 Windows 安装包会把各扩展名的默认程序直接改成本应用，
     // Windows 改由应用启动时自己登记候选（default-opener）；Linux 不声明（见 linux.mimeTypes）。
     // 扩展名表与 Files 类型判定同源。
@@ -142,7 +142,7 @@ const config: Configuration = {
       { ext: [...FILES_OPEN_WITH_EXTS.video], name: 'Video', role: 'Viewer', rank: 'Alternate' },
       { ext: [...FILES_OPEN_WITH_EXTS.text], name: 'Text', role: 'Viewer', rank: 'Alternate' }
     ],
-    // 只声明简体中文：系统自带的菜单项、对话框等随之固定中文，不跟系统语言（ADR-0037）
+    // 只声明简体中文：系统自带的菜单项、对话框等随之固定中文，不跟系统语言（ADR-0011）
     electronLanguages: ['zh_CN'],
     extendInfo: {
       CFBundleDevelopmentRegion: 'zh_CN',
@@ -168,7 +168,7 @@ const config: Configuration = {
     maintainer: 'WBBB',
     category: 'Utility',
     // 文件管理器「用其他应用打开」对目录可见（External Open 的 Linux 投影）。文件类型一个都不声明：desktop entry
-    // 没有「只当候选」的档位，声明了的类型只要系统没指定默认程序就归本应用打开；设为默认只走设置里的按钮（ADR-0031）
+    // 没有「只当候选」的档位，声明了的类型只要系统没指定默认程序就归本应用打开；设为默认只走设置里的按钮（ADR-0020）
     mimeTypes: ['inode/directory']
   },
   appImage: {
@@ -176,7 +176,7 @@ const config: Configuration = {
   },
   npmRebuild: false,
   // 更新日志：整份 CHANGELOG.md 写进更新说明单（latest*.yml）的 releaseNotes，随检查结果一起到应用里，
-  // 由应用挑出当前版本之后的各段（ADR-0035）。官方本意是只放这一版的说明，这里放整份；
+  // 由应用挑出当前版本之后的各段（ADR-0024）。官方本意是只放这一版的说明，这里放整份；
   // 若改成 electron-builder 自己 --publish，它也会拿这段当 Release 正文。
   releaseInfo: {
     releaseNotesFile: 'CHANGELOG.md'

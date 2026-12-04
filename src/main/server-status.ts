@@ -1,5 +1,5 @@
-// 服务器状态连接（Status Tab，见 docs/prd/server-status.md）：每台服务器至多一条，由主进程管理。
-// 经内置连接（ADR-0041）在服务器上跑 STATUS_SCRIPT（exec 通道）；连上后每 2 秒往它的标准输入写一个换行
+// 服务器状态连接（Status Tab，见 docs/prd/server.md）：每台服务器至多一条，由主进程管理。
+// 经内置连接（ADR-0027）在服务器上跑 STATUS_SCRIPT（exec 通道）；连上后每 2 秒往它的标准输入写一个换行
 // 触发一帧，不管 Tab 是否可见——曲线因此连续。连接保留到手动断开、网络断开、服务器被编辑 / 移除或 DevCube 退出。
 
 import type { Client, ClientChannel } from 'ssh2'

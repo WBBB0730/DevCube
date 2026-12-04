@@ -1,4 +1,4 @@
-// 每项目文件名索引（ADR-0027）：rg --files 一次枚举全项目文件（尊重 gitignore，
+// 每项目文件名索引（ADR-0016）：rg --files 一次枚举全项目文件（尊重 gitignore，
 // 非仓库不启用，与旧 check-ignore 语义一致），主进程按项目缓存扁平名单；
 // 树顶过滤按键只做内存匹配，名单随文件监听的 files:changed 作废。
 
@@ -27,7 +27,7 @@ export function getFilesIndex(projectPath: string): Promise<string[]> {
 
 function buildFilesIndex(rootLogical: string): Promise<string[]> {
   // --hidden：树展示本就包含隐藏条目；.git 用 glob 提前剪枝（不然 --hidden 会扫进去），
-  // 其余 IDE 忽略名条目量小，事后按路径段过滤即可。--follow：顺着符号链接列（ADR-0059），
+  // 其余 IDE 忽略名条目量小，事后按路径段过滤即可。--follow：顺着符号链接列（ADR-0043），
   // 链接本身与链接文件夹里的文件都在名单里。
   const chunks: Buffer[] = []
   const run = runRg(

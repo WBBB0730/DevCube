@@ -1,4 +1,4 @@
-// 连上后的 SQL 数据库的 Data Source Tab（docs/prd/database.md、ADR-0043；Redis 见 RedisView）：布局见 DataSourceLayout——
+// 连上后的 SQL 数据库的 Data Source Tab（docs/prd/database.md、ADR-0029；Redis 见 RedisView）：布局见 DataSourceLayout——
 // 右侧目录；左侧「当前对象」（表与视图看数据，其余看定义或信息表）与「控制台」两格。顶栏右端：登记的数据源有「最近打开」
 // （这个数据源最近打开的对象，它的各个 Tab 共用；点一项即打开，所在的库显示着时目录也展开并滚到它）；点开了对象时可
 // 「在目录中显示」（所在的库没显示时先把它勾上）。PostgreSQL、MySQL / MariaDB 的目录与控制台的「库」只列显示的库。

@@ -34,7 +34,7 @@ export function portError(port: number): string | null {
   return Number.isInteger(port) && port >= 1 && port <= 65535 ? null : '端口应为 1–65535 的整数'
 }
 
-/** 绕开代理直连只在 macOS / Windows 提供：Linux 按目标地址选路，普通进程绕不开 TUN（ADR-0039）。 */
+/** 绕开代理直连只在 macOS / Windows 提供：Linux 按目标地址选路，普通进程绕不开 TUN（ADR-0026）。 */
 export function supportsDirectRoute(platform: string): boolean {
   return platform === 'darwin' || platform === 'win32'
 }

@@ -242,7 +242,7 @@ type FilesConflict =
   | { kind: 'gone' }
 
 /**
- * 一个打开的文件：按路径一份，两栏开同一个文件时共用（docs/prd/files-editor-tabs.md「同一文件两栏」）。
+ * 一个打开的文件：按路径一份，两栏开同一个文件时共用（docs/prd/files.md「同一文件两栏」）。
  * 只留某栏正显示着的，和服务器上没保存的（手动保存）；本地文件切走即自动保存并放掉，切回来重读。
  */
 interface FilesDoc {
@@ -351,7 +351,7 @@ function PaneFindScope({
 }
 
 /**
- * 树根下各仓库的工作区状态，键为相对树根的路径（docs/prd/git-nested-repos.md）：仓库给的路径相对仓库根，
+ * 树根下各仓库的工作区状态，键为相对树根的路径（docs/prd/git.md）：仓库给的路径相对仓库根，
  * 换算后落在树根外的（项目是仓库的子目录时）丢掉；嵌套仓库里的文件按它自己的仓库（外层本就不报它们）。
  */
 async function loadWorkingTreeStatus(
@@ -382,7 +382,7 @@ async function loadWorkingTreeStatus(
 }
 
 /**
- * 面板宿主（docs/prd/file-preview-window.md「同一个组件、两种宿主」，docs/prd/server-files.md「面板宿主」）：
+ * 面板宿主（docs/prd/files-preview.md「同一个组件、两种宿主」，docs/prd/server.md「面板宿主」）：
  * - project：主窗口 Files Tab——根即 Project 根，状态按项目落盘，树菜单含「在终端中打开」。
  * - preview：Preview Window——根可在树菜单「上一级」/「作为根目录」换、初始文件由宿主给、状态只在窗口内存，
  *   树顶栏多「按类型筛选」（集合由宿主持有以跨换根保留）；「添加为项目 / 转到项目」在窗口顶栏与树空白区菜单各一份。
@@ -421,7 +421,7 @@ export type FilesPaneHost =
       /** 树顶类型筛选（勾选类别集合；全选即未筛选） */
       typeFilter: ReadonlySet<FilesTypeCategory>
       onTypeFilterChange: (next: ReadonlySet<FilesTypeCategory>) => void
-      /** 关窗：⌘W 关掉最后一个 Editor Tab、或本来就没有打开的文件时（docs/prd/files-editor-tabs.md「键位」） */
+      /** 关窗：⌘W 关掉最后一个 Editor Tab、或本来就没有打开的文件时（docs/prd/files.md「键位」） */
       onCloseWindow: () => void
     }
 
@@ -453,11 +453,11 @@ export function FilesPane({
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [childrenByDir, setChildrenByDir] = useState<Record<string, FilesDirEntry[]>>({})
   /**
-   * 文件树的选中（可多选）与焦点行（docs/prd/files-tree-move-copy.md「选中」）：独立于正文打开的文件，
+   * 文件树的选中（可多选）与焦点行（docs/prd/files.md「选中」）：独立于正文打开的文件，
    * 打开文件时换成它；树上只有这一种高亮
    */
   const [selection, setSelection] = useState<TreeSelection>(EMPTY_SELECTION)
-  /** 偏好「启用编辑器标签页」→ Tab 上限（docs/prd/files-editor-tabs.md、ADR-0061） */
+  /** 偏好「启用编辑器标签页」→ Tab 上限（docs/prd/files.md、ADR-0045） */
   const tabsEnabled = useApp((s) => s.filesEditorTabs)
   const limit = editorTabLimit(tabsEnabled)
   /** 打开的 Editor Tab 与分栏；一切变化经 transitionLayout */
@@ -521,7 +521,7 @@ export function FilesPane({
    */
   const [findMemory] = useState<FindMemory>(() => new Map())
   /**
-   * 阅读位置跟着文件走（docs/prd/files-tab.md「阅读位置」），按「栏 + 文件」各记一份交给正文视图。
+   * 阅读位置跟着文件走（docs/prd/files.md「阅读位置」），按「栏 + 文件」各记一份交给正文视图。
    * 会话内保持，不持久化；改名 / 删除时跟着改。渲染时取用即建（同一个键恒为同一份），不影响渲染结果
    */
   const [viewMemory] = useState<FilesViewMemory>(() => new Map())
@@ -543,7 +543,7 @@ export function FilesPane({
   )
   const editorJumpNonce = useRef(0)
   /**
-   * 进入正文（docs/prd/files-tab.md「按键归属」、ADR-0066）：
+   * 进入正文（docs/prd/files.md「按键归属」、ADR-0047）：
    * - paneBodyRefs：各栏正文区的外框（可聚焦）。⇧⌘E 走到进不去的正文（看图、音视频、空态）时焦点停在它上面；
    * - contentFocusRefs：各栏正文登记的聚焦方式（进得去的正文才登记，见 content-focus），连同登记时这一栏显示的文件；
    * - pendingEnterRef：要进、但正文还没登记（文件刚换上、编辑器还没建好）的那一次，登记上即进；
@@ -968,7 +968,7 @@ export function FilesPane({
   )
 
   /**
-   * 布局变化的唯一入口（docs/prd/files-editor-tabs.md、ADR-0061）：按当前布局算出新布局，先安顿要离开的文件，再换上。
+   * 布局变化的唯一入口（docs/prd/files.md、ADR-0045）：按当前布局算出新布局，先安顿要离开的文件，再换上。
    * 安顿要等用户回答或写盘，期间布局可能又变了，所以安顿完按那时的布局重算一遍。安顿不成（取消、存不上）返回 null。
    */
   const transitionLayout = useCallback(
@@ -1020,7 +1020,7 @@ export function FilesPane({
   }, [])
 
   /**
-   * 打开文件（docs/prd/files-editor-tabs.md「打开」）：在某栏（默认当前栏）打开并让它成为当前栏——已有它的 Tab 即激活，
+   * 打开文件（docs/prd/files.md「打开」）：在某栏（默认当前栏）打开并让它成为当前栏——已有它的 Tab 即激活，
    * 否则替换临时 Tab 或新开一个；pin 时同时固定（就地重读见 reloadDoc）。
    * 要离开的文件先安顿（本地自动保存，服务器上被关掉的未保存修改先问——不让人等完下载再被问）；没打开过的先读完再换布局：
    * 服务器上的文件先下载，期间那一栏盖上进度，「取消」即一切照旧；读不出来就去掉这个 Tab，原因留在那一栏的工具栏上。
@@ -1283,7 +1283,7 @@ export function FilesPane({
       }
       for (const e of nextChildren[dir]) {
         if (!stillActive()) return
-        // 不进符号链接文件夹：链接绕成圈时会一直展开下去（docs/prd/symlinks.md），只能手动展开
+        // 不进符号链接文件夹：链接绕成圈时会一直展开下去（docs/prd/files.md），只能手动展开
         if (e.isDirectory && e.symlink === undefined) await walk(e.path)
       }
     }
@@ -1339,7 +1339,7 @@ export function FilesPane({
   /**
    * 上一个 / 下一个媒体（看图时的 ← / →）：媒体 = 位图 / SVG / PDF / PPT / 音视频，按**树里当前可见的顺序**走——跨目录、
    * 跨类型、跳过别的文件，但只进已展开的目录（折叠的不自动钻），并尊重类型筛选；到头停下。以当前栏正显示的文件为起点，
-   * 走「打开」（于是开进临时 Tab，docs/prd/files-editor-tabs.md「方向键换文件」）。
+   * 走「打开」（于是开进临时 Tab，docs/prd/files.md「方向键换文件」）。
    * 当前栏正文是媒体才响应（看图 / SVG 预览态，及服务器上超过预览上限的媒体占位用到它）。
    * 服务器上的还在下载时，从正在打开的那个往下数：连按即连跳，不会反复重开同一个。
    */
@@ -1497,7 +1497,7 @@ export function FilesPane({
   )
 
   /**
-   * 前往一个条目（「前往路径」与「转到链接目标」共用，docs/prd/symlinks.md）：文件夹即展开并定位，文件即打开；
+   * 前往一个条目（「前往路径」与「转到链接目标」共用，docs/prd/files.md）：文件夹即展开并定位，文件即打开；
    * 焦点先交给文件树（目标行已选中并滚到），文本文件打开后再进编辑器。
    */
   const goToEntry = useCallback(
@@ -1589,7 +1589,7 @@ export function FilesPane({
         commitLayout(initial)
         if (shown !== null) {
           setSelection(selectOnly(shown))
-          // 预览窗口打开时焦点在正文（docs/prd/files-tree-move-copy.md「方向键归属」）；文件还没读进来，等正文登记
+          // 预览窗口打开时焦点在正文（docs/prd/files.md「方向键归属」）；文件还没读进来，等正文登记
           enterContent(initial.current)
         }
         setReady(true)
@@ -1672,7 +1672,7 @@ export function FilesPane({
   }, [ready, connected, layout, docs, remote, opening, loadShown])
 
   // 关掉「启用编辑器标签页」：只留当前栏的当前 Tab（成为临时），其余按关闭处理；服务器上没保存的选了「取消」或存不上，
-  // 开关退回开着（docs/prd/files-editor-tabs.md「开关」）
+  // 开关退回开着（docs/prd/files.md「开关」）
   const collapseToOne = useEffectEvent(async () => {
     const next = await transitionLayout((base) => {
       const one = normalizeEditorLayout(base, 1)
@@ -1713,7 +1713,7 @@ export function FilesPane({
         setPaneView(paneId, { sourcePreview: false })
         setEditorJump({ paneId, path: logical, ...req.at, nonce: ++editorJumpNonce.current })
       } else if (host.kind === 'preview' && activeEditorPath(layoutRef.current) === logical) {
-        // 系统带进预览窗口的文件：焦点进正文（docs/prd/files-tree-move-copy.md「方向键归属」）
+        // 系统带进预览窗口的文件：焦点进正文（docs/prd/files.md「方向键归属」）
         enterContent(paneId)
       }
     }
@@ -1758,7 +1758,7 @@ export function FilesPane({
     setRecentMenuOpen(true)
   }
 
-  // 离开 Files Tab / 失焦 → 保存（仅本地；服务器上的文件手动保存，见 docs/prd/server-files.md）
+  // 离开 Files Tab / 失焦 → 保存（仅本地；服务器上的文件手动保存，见 docs/prd/server.md）
   useEffect(() => {
     if (!visible && !remote) void flushAll()
   }, [visible, remote, flushAll])
@@ -1772,7 +1772,7 @@ export function FilesPane({
     return () => window.removeEventListener('blur', onBlur)
   }, [remote, flushAll])
 
-  // —— Editor Tab 的操作（docs/prd/files-editor-tabs.md）：都经 transitionLayout ——
+  // —— Editor Tab 的操作（docs/prd/files.md）：都经 transitionLayout ——
 
   /** 只换当前栏（在某栏里按下鼠标即是），不动任何 Tab */
   const focusPane = useCallback(
@@ -1801,7 +1801,7 @@ export function FilesPane({
   )
 
   /**
-   * ⇧⌘E：焦点在文件树与各栏正文之间轮转——文件树 → 左栏 → 右栏 → 文件树（docs/prd/files-tab.md「按键归属」）。
+   * ⇧⌘E：焦点在文件树与各栏正文之间轮转——文件树 → 左栏 → 右栏 → 文件树（docs/prd/files.md「按键归属」）。
    * 走到某栏即成为当前栏并进入它的正文（见 enterContent）；回到文件树时树隐藏着就先展开。
    */
   const cycleFocus = useCallback((): void => {
@@ -1962,7 +1962,7 @@ export function FilesPane({
   )
 
   /**
-   * 磁盘变更（ADR-0011）：重拉已缓存目录；过滤态重扫；同步打开着的文件。
+   * 磁盘变更（ADR-0007）：重拉已缓存目录；过滤态重扫；同步打开着的文件。
    * 隐藏不卸载时也跟进，切回 Files Tab 时树与正文已是新态。
    * 服务器：只重读已展开的目录与根（其余缓存丢掉，再展开时现读）；打开的文件先看修改时间与大小，
    * 变了才处理——文本重读，预览与占位重新打开；意外断开期间不刷新——读失败会被当成目录已删、把树收起。
@@ -2039,7 +2039,7 @@ export function FilesPane({
 
   /**
    * 主动刷新（手动、切回、窗口回到前台、自己的文件操作与上传之后）：进行中「刷新」钮的图标转圈、钮置灰，
-   * 结束后图标转回原位才恢复（RefreshButton）。本地不只靠监听通知（ADR-0011：系统的文件事件可能被压住、
+   * 结束后图标转回原位才恢复（RefreshButton）。本地不只靠监听通知（ADR-0007：系统的文件事件可能被压住、
    * 迟迟不到），这里一并作废文件名索引与工作区快照、重拉 Git 标记，筛选结果与文件颜色同步跟上。
    * 跟随监听通知的同步不走这里，免得构建等频繁变化时图标一直转。
    */
@@ -2066,7 +2066,7 @@ export function FilesPane({
   }, [ready, serverId, rootPath, refreshFromDisk, syncFromDisk])
 
   // 切回这个 Tab、窗口回到前台、断线后连回来时各主动刷新一次（首次就绪时刚读过，跳过）：
-  // 服务器上的变化没人通知，本地的监听通知也可能迟迟不到（ADR-0011）。
+  // 服务器上的变化没人通知，本地的监听通知也可能迟迟不到（ADR-0007）。
   const refreshRef = useRef(refreshFromDisk)
   const flushSaveRef = useRef(flushSave)
   const flushAllRef = useRef(flushAll)
@@ -2391,7 +2391,7 @@ export function FilesPane({
   )
 
   /**
-   * 逐项移动 / 复制到 destDir（docs/prd/files-tree-move-copy.md）：去掉被包含的与落点不成立的；同名逐个问「替换 / 跳过」，
+   * 逐项移动 / 复制到 destDir（docs/prd/files.md）：去掉被包含的与落点不成立的；同名逐个问「替换 / 跳过」，
    * 可对其余同名项一次决定；某项出错即停，已完成的保留。之后联动（移动的按新路径重映射）、从磁盘刷新，
    * 展开到落点并选中落定的条目。
    */
@@ -2543,7 +2543,7 @@ export function FilesPane({
   /** Editor Tab：服务器上有未保存修改的显示圆点 */
   const tabUnsaved = (path: string): boolean => remote && isDirtyDoc(docs[path])
 
-  // —— 拖拽（docs/prd/files-tree-move-copy.md「拖拽落点」「拖拽机制」） ——
+  // —— 拖拽（docs/prd/files.md「拖拽落点」「拖拽机制」） ——
 
   /** 正从这棵树拖出的条目：落回树内时判断落点成不成立；拖动结束后清掉（原生拖拽没有 dragend，见 startRowDrag） */
   const treeDragRef = useRef<string[] | null>(null)
@@ -2695,7 +2695,7 @@ export function FilesPane({
     )
   }
 
-  // —— 树上的点选与键盘（docs/prd/files-tree-move-copy.md「选中」「键盘」） ——
+  // —— 树上的点选与键盘（docs/prd/files.md「选中」「键盘」） ——
 
   const isDoubleClick = useDoubleClick()
   /**
@@ -2728,7 +2728,7 @@ export function FilesPane({
   }
 
   /**
-   * 进入文件（双击、Enter）：打开并固定（docs/prd/files-editor-tabs.md「固定」），再进入正文（见 enterContent）；
+   * 进入文件（双击、Enter）：打开并固定（docs/prd/files.md「固定」），再进入正文（见 enterContent）；
    * 没打开成的不进
    */
   const enterFile = (path: string): void => {
@@ -2792,7 +2792,7 @@ export function FilesPane({
   }, [visible])
 
   /**
-   * 文件树自己的操作（docs/prd/files-tree-move-copy.md「键盘」）：只在焦点在树上时有——Enter 进入文件 / 开合文件夹、F2、
+   * 文件树自己的操作（docs/prd/files.md「键盘」）：只在焦点在树上时有——Enter 进入文件 / 开合文件夹、F2、
    * 删除、全选、剪切复制粘贴，筛选有内容时 Esc 清空。方向键见 onArrowKey。
    */
   const onTreeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
@@ -2898,7 +2898,7 @@ export function FilesPane({
   const lastPaneId = layout.panes[layout.panes.length - 1].id
   const statusOfPath = (path: string): GitFileStatus | undefined =>
     statusByRel.get(relPathUnderRoot(rootLogical, path))
-  /** 文本改动（本栏键入的）：标未保存、固定它的 Tab（docs/prd/files-editor-tabs.md「固定」），本地排上空闲保存 */
+  /** 文本改动（本栏键入的）：标未保存、固定它的 Tab（docs/prd/files.md「固定」），本地排上空闲保存 */
   const changeText = (paneId: string, path: string, value: string): void => {
     // 文档一变，gutter 弹窗的 hunk 即过期，统一在此关闭（含弹窗内回滚）
     setHunkPopup(null)
@@ -3508,7 +3508,7 @@ function entryRefOf(row: FilesEntryRef): FilesEntryRef {
 }
 
 /**
- * 符号链接紧跟名称的标记：正常链接 `ArrowUpRight`、断链 `Link2Off`（docs/prd/symlinks.md）。
+ * 符号链接紧跟名称的标记：正常链接 `ArrowUpRight`、断链 `Link2Off`（docs/prd/files.md）。
  * 给 onJump（目标在树里）即可点：转到链接目标，不触发行的单击 / 双击；hover 只改字色。
  */
 function SymlinkMark({

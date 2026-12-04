@@ -591,7 +591,7 @@ export const filesTextMateTheme: Record<ThemeMode, TextMateTheme> = {
 /**
  * 同一方案的 TextMate 文法：编辑器外以 TextMate 文法着色的组件用（Git diff 面板），与 buildLanguageSupport
  * 逐项对齐——同样的扩展名、同样的近似（Svelte 按 HTML、GDScript 按 Python 等），改那边时同步这里。键为
- * Shiki 文法名，keys 为映射到它的扩展名（不带点）或整个文件名；只打包这里列出的文法（ADR-0062）。
+ * Shiki 文法名，keys 为映射到它的扩展名（不带点）或整个文件名；只打包这里列出的文法（ADR-0046）。
  * LiveScript、SML、XQuery 没有 TextMate 文法，按纯文本显示。
  */
 export const filesTextMateLanguages = {

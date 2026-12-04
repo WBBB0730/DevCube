@@ -8,7 +8,7 @@ import {
 } from './files-kind'
 
 /**
- * 树顶类型筛选（docs/prd/file-preview-window.md）：只按扩展名归类，不读魔数；
+ * 树顶类型筛选（docs/prd/files-preview.md）：只按扩展名归类，不读魔数；
  * 图片含 svg、Excel 含 CSV / TSV（与「文件打开方式」分组一致）；无扩展名 / 未知扩展名归「其他」。
  */
 export const FILES_TYPE_CATEGORIES = [

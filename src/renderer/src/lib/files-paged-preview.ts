@@ -1,7 +1,7 @@
 /**
  * Files Tab 分页文档预览（PDF / PPT）共用的操作外壳：键盘、拖拽抓手、Cmd/Ctrl+滚轮缩放；表格预览只借键盘与滚轮缩放，
  * 文本编辑器与 Markdown 预览只借查找键。
- * 渲染引擎各管各的，这里只把用户操作翻译成回调（docs/prd/files-pdf-preview.md、files-pptx-preview.md、files-xlsx-preview.md）。
+ * 渲染引擎各管各的，这里只把用户操作翻译成回调（docs/prd/files-preview.md）。
  */
 import { useContext, useEffect, useRef, useState, type RefObject } from 'react'
 import {
@@ -19,10 +19,10 @@ import { isPrimaryModifierEvent } from './shortcut-label'
 const SCROLL_PAGE_RATIO = 0.875
 
 /**
- * 正文的键盘（归属见 files-key-route，docs/prd/files-tab.md「按键归属」）：
+ * 正文的键盘（归属见 files-key-route，docs/prd/files.md「按键归属」）：
  * - Cmd/Ctrl+F 打开查找、Esc（焦点在预览内）关闭；
  * - Cmd/Ctrl+0 回基准倍率（分页文档 = 适应窗口，表格 = 工作表自带倍率）、Cmd/Ctrl +/- 逐档缩放。这三个键已从应用菜单的视图块里摘掉
- *  （Electron 的 viewMenu 自带整页缩放，菜单加速键优先级更高，留着就压住这里，见 ADR-0019）。
+ *  （Electron 的 viewMenu 自带整页缩放，菜单加速键优先级更高，留着就压住这里，见 ADR-0011）。
  *   不给缩放回调的正文（文本、Markdown）这三个键一概不接；
  * - 翻页滚动（PageUp / PageDown / Home / End / 空格）：焦点不在正文里（在文件树上或别处）时也滚这份正文；进了正文的
  *   由浏览器原生处理。不给滚动容器的正文不接；

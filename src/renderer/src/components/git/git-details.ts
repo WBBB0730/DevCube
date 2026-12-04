@@ -274,7 +274,7 @@ export function canPushAfterCommit(currentBranch: string | null, headHash: strin
 
 /**
  * 文件行能否在 Files Tab 打开工作区那份：已删除的没有工作区文件；指向文件夹的符号链接
- * 由 Files Tab 在文件树里展开并定位（docs/prd/symlinks.md）。与文件行菜单的「打开文件」同一条规则。
+ * 由 Files Tab 在文件树里展开并定位（docs/prd/files.md）。与文件行菜单的「打开文件」同一条规则。
  */
 export function canOpenWorkingTreeFile(file: GitFileChange): boolean {
   return file.type !== 'D'
@@ -493,7 +493,7 @@ export interface ChangeBlockStart {
 /**
  * 各改动块的首行（连续改动行合为一块，同 WebStorm 的 change；即 diff 库的 change 内容段）。有删除行时取删除侧首行
  * ——统一视图里删除行排在新增行前；否则取新增侧首行。按段、行序排列。段：文件与符号链接互换时 git 输出两段
- * （删掉旧类型、新增新类型，ADR-0059），diff 库解析成两个文件段。
+ * （删掉旧类型、新增新类型，ADR-0043），diff 库解析成两个文件段。
  */
 export function changeBlockStarts(sections: readonly FileDiffMetadata[]): ChangeBlockStart[] {
   const starts: ChangeBlockStart[] = []

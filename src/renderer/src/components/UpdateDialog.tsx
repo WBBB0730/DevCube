@@ -1,5 +1,5 @@
 // 更新弹窗：顶栏更新钮、「关于」页「立即更新」与开发版绿色预览钮共用——列出当前版本之后、到新版本为止的
-// 更新日志，确认后才执行更新动作（docs/prd/changelog.md）。日志是 Markdown：原始 HTML 不渲染（库默认），
+// 更新日志，确认后才执行更新动作（docs/prd/release-and-update.md）。日志是 Markdown：原始 HTML 不渲染（库默认），
 // 链接一律拦截默认跳转，http/https/mailto 交给系统浏览器（同 Files 的 Markdown 预览）。
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'

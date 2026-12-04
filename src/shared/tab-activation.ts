@@ -30,7 +30,7 @@ export function orderedTabKeysOf(input: Omit<TabActivationInput, 'stored'>): str
 }
 
 /**
- * 默认激活（ADR-0005）：有运行中的 Run Session → Tab 序第一个运行中的；
+ * 默认激活（ADR-0003）：有运行中的 Run Session → Tab 序第一个运行中的；
  * 否则按 Tab 序取第一个（Project 即 Git Tab，Server 即 Status Tab，Data Source 即它的 Data Source Tab）；
  * 一个 Tab 都没有时为 null。
  * 关闭邻接不走此函数。

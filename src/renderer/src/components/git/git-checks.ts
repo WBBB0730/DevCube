@@ -1,4 +1,4 @@
-// 提交检查的查询时机（docs/prd/github-checks.md）：从图谱提交与已有检查汇总里挑出这一次要去 GitHub 查的提交，
+// 提交检查的查询时机（docs/prd/git.md）：从图谱提交与已有检查汇总里挑出这一次要去 GitHub 查的提交，
 // 提交详情的各项检查是否还要定时重查，以及分挡轮询的间隔。纯函数，由 use-github-checks 调用。
 
 import { UNCOMMITTED, type GitCommit } from '@shared/git'

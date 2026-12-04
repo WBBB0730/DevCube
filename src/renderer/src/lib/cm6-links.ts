@@ -1,4 +1,4 @@
-// Files 编辑器里的网址（docs/prd/files-tab.md「网址」）：⌘ / Ctrl 点击用系统浏览器打开，同 WebStorm / VS Code；
+// Files 编辑器里的网址（docs/prd/files.md「网址」）：⌘ / Ctrl 点击用系统浏览器打开，同 WebStorm / VS Code；
 // 平时与普通文字一样，按住 ⌘ / Ctrl 悬停时显示成可点（链接色 + 下划线 + 手形，样式见 cm6-setup 的编辑器主题）。
 // 点在网址上不再添加光标（CodeMirror 默认 ⌘ / Ctrl 点击加光标），点在别处照旧。识别规则同 Git 提交信息正文（findUrls）。
 import { RangeSetBuilder, StateEffect, StateField, type Extension } from '@codemirror/state'

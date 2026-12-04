@@ -5,7 +5,7 @@ import { exec as sudoExec } from '@vscode/sudo-prompt'
 /**
  * macOS `devcube` 命令：userData/bin 下生成一行式脚本（经 LaunchServices 按 bundle id
  * 唤起，与应用安装位置解耦），软链到 /usr/local/bin；目录不可写时经 sudo-prompt 提权
- * （VS Code 同款做法）。仅 macOS，取舍见 ADR-0025。
+ * （VS Code 同款做法）。仅 macOS，取舍见 ADR-0014。
  */
 
 export const CLI_LINK_DIR = '/usr/local/bin'

@@ -1,5 +1,5 @@
 /**
- * Files Tab PPT 预览的纯逻辑（docs/prd/files-pptx-preview.md、ADR-0033）。
+ * Files Tab PPT 预览的纯逻辑（docs/prd/files-preview.md、ADR-0022）。
  * 页面列表：每页同尺寸（演示文稿只有一个页面尺寸），自上而下排、页间留白，所以几何全是等高行的算术；
  * 缩放只改倍率，页面内容不重画（pptx-renderer 先按原尺寸排好一页再整体 CSS 缩放）。
  */

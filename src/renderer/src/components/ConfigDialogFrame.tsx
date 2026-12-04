@@ -4,7 +4,7 @@ import { Button } from '@renderer/components/ui/button'
 
 /**
  * 配置对话框的外壳（命令配置与数据源上的配置共用）：SettingsModal、底栏左侧参数说明（hover 看格式与示例，
- * docs/prd/run-config-params.md）、右侧「取消 / 保存」。Esc 关闭（已被编辑器收下的不算），点遮罩不关。
+ * docs/prd/runner.md）、右侧「取消 / 保存」。Esc 关闭（已被编辑器收下的不算），点遮罩不关。
  * 保存只在 valid 时可点。
  */
 export function ConfigDialogFrame({

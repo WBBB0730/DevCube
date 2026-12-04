@@ -1,5 +1,5 @@
 /**
- * 准备 WSL 小助手（ADR-0055）：交叉编译 build/wsl 的 Go 程序为 Linux x86_64 静态程序，
+ * 准备 WSL 小助手（ADR-0039）：交叉编译 build/wsl 的 Go 程序为 Linux x86_64 静态程序，
  * 并取与 @vscode/ripgrep 同版本的 Linux x64 版 rg（静态链接），一起放到 build/wsl/out。
  * 打包 Windows 前运行（`pnpm build:win` / release 工作流）；产物只由 electron-builder 的 win.extraResources 带进 resources/wsl，
  * Mac 与 Linux 安装包不带。只出 x86_64（与 Windows 发布目标 x64 对应）。需要 Go 工具链。

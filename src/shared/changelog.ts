@@ -1,6 +1,6 @@
 /**
  * 更新日志（仓库根 CHANGELOG.md，手写）：一个正式版本一段，Beta 共用同号正式版那段。
- * 应用内更新弹窗、开发版本地预览与发版脚本共用这里的解析与挑段落；见 docs/prd/changelog.md、ADR-0035。
+ * 应用内更新弹窗、开发版本地预览与发版脚本共用这里的解析与挑段落；见 docs/prd/release-and-update.md、ADR-0024。
  */
 
 import { fromMarkdown } from 'mdast-util-from-markdown'

@@ -12,7 +12,7 @@ import { cn } from '@renderer/lib/utils'
 export const TREE_SCROLL = `${TREE_FOCUS_GROUP} min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5 pt-1 outline-none`
 
 /**
- * 面板外框：panel 底的可拖面板，放在面板组里、前面隔一条分隔线（ADR-0053）。宽度三处共用一份：面板组的主人用
+ * 面板外框：panel 底的可拖面板，放在面板组里、前面隔一条分隔线（ADR-0037）。宽度三处共用一份：面板组的主人用
  * `useRememberedPanel('treePanel')`，把 panelProps 给这里；其余属性（如拖放监听）原样给面板。
  */
 export function TreePanel({

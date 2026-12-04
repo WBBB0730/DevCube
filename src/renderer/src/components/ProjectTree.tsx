@@ -1387,7 +1387,7 @@ function EntryRow({
 
 /**
  * 项目行的文件夹图标：WSL 项目换成 Linux 企鹅（hover 说明在哪个发行版里与 Linux 路径，docs/prd/wsl-project.md）；
- * 链接工作树项目换成 FolderGit2（术语见 CONTEXT.md「Worktree」），hover 说明属于哪个主工作树——
+ * 链接工作树项目换成 FolderGit2（术语见 GLOSSARY.md「Worktree」），hover 说明属于哪个主工作树——
  * WSL 里的链接工作树仍用企鹅，hover 再加这一行；主工作树与普通项目仍是 Folder。
  */
 function ProjectFolderIcon({
@@ -1923,7 +1923,7 @@ function ProjectMenuItems({
         <FolderOpen className="size-4" /> 打开文件夹
       </DropdownMenuItem>
       <OpenInSubmenu projectPath={projectPath} />
-      {/* 以项目根开一个 Preview Window（同一根复开即聚焦），见 docs/prd/file-preview-window.md */}
+      {/* 以项目根开一个 Preview Window（同一根复开即聚焦），见 docs/prd/files-preview.md */}
       <DropdownMenuItem onClick={() => void window.api.previewOpenRoot(projectPath)}>
         <AppWindow className="size-4" /> 在新窗口中打开
       </DropdownMenuItem>

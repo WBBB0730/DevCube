@@ -1,7 +1,7 @@
 // Git Tab 顶部工具栏：左侧「分支：」标签 + 分支筛选下拉 + 工作树图标钮 + 视图选项 Popover + 查找；项目里不止一个
 // 仓库时最左边先是「仓库：」标签 + 仓库下拉（GitRepoDropdown）。右侧先是通往远程平台的一组：仓库在 GitHub 上而未登录时
-// 一个 GitHub 标志的「登录 GitHub」钮（docs/prd/github-checks.md；登录后即消失）+「在浏览器中打开」（打开当前分支推送用的
-// 远程的仓库网页，仓库没有远程时同一处换成「添加远程」——GitAddRemoteDialog；docs/prd/git-remote-github.md），分隔线后是
+// 一个 GitHub 标志的「登录 GitHub」钮（docs/prd/git.md；登录后即消失）+「在浏览器中打开」（打开当前分支推送用的
+// 远程的仓库网页，仓库没有远程时同一处换成「添加远程」——GitAddRemoteDialog；docs/prd/git.md），分隔线后是
 // Git 操作（提交 / 刷新 / 拉取 / 推送 / 创建分支 / 仓库设置）。高 40px、bg-panel，
 // 对齐 Console Tab 栏观感。刷新 = fetch + 静默软重载（store.refresh，fetch 期间换成转圈图标、
 // 结束后转回原位才换回刷新图标，不弹进行中遮罩）；创建分支预设目标后打开既有对话框（GitDialogs）。

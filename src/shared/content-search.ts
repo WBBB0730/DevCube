@@ -1,4 +1,4 @@
-/** Content Search（内容搜索）共享类型与纯逻辑（术语见 CONTEXT.md；引擎 rg --json）。 */
+/** Content Search（内容搜索）共享类型与纯逻辑（术语见 GLOSSARY.md；引擎 rg --json）。 */
 
 export interface ContentSearchOptions {
   caseSensitive: boolean
@@ -42,13 +42,13 @@ export type ContentSearchEvent =
 
 /**
  * 组装 rg 搜索参数（不含 cwd）。gitignore / 隐藏文件口径与文件名索引一致
- * （ADR-0027；IDE 忽略名由调用方按路径段后滤）。
+ * （ADR-0016；IDE 忽略名由调用方按路径段后滤）。
  * 末尾显式给搜索路径 `.`：spawn 下 stdin 是管道而非 TTY，不给路径 rg 会
  * 转而等待从 stdin 读入待搜内容、永不返回（输出路径因此带 `./` 前缀，
  * 由调用方归一时剥掉）。
  */
 export function buildRgSearchArgs(query: string, options: ContentSearchOptions): string[] {
-  // --follow 顺着符号链接搜（ADR-0059）；--no-messages 不报读不了的文件（断链、循环链接、没有权限），
+  // --follow 顺着符号链接搜（ADR-0043）；--no-messages 不报读不了的文件（断链、循环链接、没有权限），
   // stderr 只剩查询本身的错误（如正则无效）
   const args = ['--json', '--hidden', '--follow', '--no-messages', '-g', '!**/.git']
   args.push(options.caseSensitive ? '-s' : '-i')

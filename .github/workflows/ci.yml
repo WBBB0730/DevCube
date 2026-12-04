@@ -83,7 +83,7 @@ jobs:
           go-version-file: build/wsl/go.mod
           cache-dependency-path: build/wsl/go.sum
 
-      # WSL 小助手（ADR-0055）：用到 Unix 进程组，单测在 macOS 与 Linux 上跑；Windows 上照发版那样交叉编译并取 Linux 版 rg，
+      # WSL 小助手（ADR-0039）：用到 Unix 进程组，单测在 macOS 与 Linux 上跑；Windows 上照发版那样交叉编译并取 Linux 版 rg，
       # 构建问题在 main 上就暴露
       - name: Test WSL helper
         if: runner.os != 'Windows'

@@ -1,7 +1,7 @@
-// 数据源的连接：按类型建立到数据库的连接（docs/prd/database.md「加密」「直连」，ADR-0043）。
+// 数据源的连接：按类型建立到数据库的连接（docs/prd/database.md「加密」「直连」，ADR-0029）。
 // - 加密默认档「能加密就加密、不校验证书」：先按加密连，服务器明确回答不支持加密时改用不加密重连
 //   （同 libpq 的 sslmode=prefer、MySQL 的 PREFERRED；pg 与 mysql2 自己没有这一档）。连接串写明的要求照办。
-// - 绕开代理直连（ADR-0039）：从实体网卡连真实地址；驱动的 host 仍是原主机名，TLS 的 SNI 与证书校验不受影响。
+// - 绕开代理直连（ADR-0026）：从实体网卡连真实地址；驱动的 host 仍是原主机名，TLS 的 SNI 与证书校验不受影响。
 // - 每条连接一建立就挂上 error 监听（见 listenErrors），不论是会话的连接还是临时连接。
 
 import type { EventEmitter } from 'node:events'

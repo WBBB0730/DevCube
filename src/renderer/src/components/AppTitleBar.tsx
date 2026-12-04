@@ -33,7 +33,7 @@ const TITLE_GAP = 8
 /**
  * 自定义窗口顶栏：中间标题 + 右侧更新/设置；整条可拖拽，控件 no-drag。
  * 更新钮先开更新弹窗（列出更新日志），确认后才执行；未包装开发另常驻一颗绿色钮，
- * 读工作区 CHANGELOG.md 预览同一个弹窗（不联网，见 docs/prd/changelog.md）。
+ * 读工作区 CHANGELOG.md 预览同一个弹窗（不联网，见 docs/prd/release-and-update.md）。
  */
 export function AppTitleBar({
   title,

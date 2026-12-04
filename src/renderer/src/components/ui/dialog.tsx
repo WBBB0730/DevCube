@@ -1,4 +1,4 @@
-// 弹窗外壳的单一定义源（Base UI Dialog，结构照 shadcn base-nova 的 dialog；ADR-0052）：遮罩 + 居中面板，
+// 弹窗外壳的单一定义源（Base UI Dialog，结构照 shadcn base-nova 的 dialog；ADR-0036）：遮罩 + 居中面板，
 // 统一管关闭、焦点与「所在面板被隐藏」。小对话框族（ui/form-dialog）、设置弹层（SettingsModal）都建在它上面。
 // - Esc = 取消：里面的控件已收下这次 Esc（preventDefault，如关补全、清空输入框）时不关；输入法合成中不关（Base UI 自带）。
 // - 点遮罩默认不关（有文本输入的弹窗误触会丢内容），没有文本输入的弹窗用 dismissOnOutsidePress 打开；

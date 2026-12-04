@@ -56,7 +56,7 @@ jobs:
           go-version-file: build/wsl/go.mod
           cache-dependency-path: build/wsl/go.sum
 
-      # WSL 小助手（ADR-0055）跑在 Linux 发行版里：在 Linux 上做静态检查与单测
+      # WSL 小助手（ADR-0039）跑在 Linux 发行版里：在 Linux 上做静态检查与单测
       - name: Test WSL helper
         working-directory: build/wsl
         run: go vet ./... && go test ./...
@@ -127,7 +127,7 @@ jobs:
           go-version-file: build/wsl/go.mod
           cache-dependency-path: build/wsl/go.sum
 
-      # WSL 小助手与 Linux 版 rg 只进 Windows 安装包（ADR-0055）
+      # WSL 小助手与 Linux 版 rg 只进 Windows 安装包（ADR-0039）
       - name: Build WSL helper
         if: runner.os == 'Windows'
         run: pnpm build:wsl-helper

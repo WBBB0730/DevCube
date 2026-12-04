@@ -1,4 +1,4 @@
-// 左树条目：Project、Server 或 Data Source（术语见 CONTEXT.md）。三者共用排序、Pin、拖拽与名称筛选，
+// 左树条目：Project、Server 或 Data Source（术语见 GLOSSARY.md）。三者共用排序、Pin、拖拽与名称筛选，
 // 也都能挂 Tab。条目键：Project 为其绝对路径，Server 为 `server:<id>`，Data Source 为 `datasource:<id>`
 // ——绝对路径不可能以这两个前缀开头，三类键同处一个命名空间不会撞车（同 Tab 键的前缀约定）。
 

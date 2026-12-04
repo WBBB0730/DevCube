@@ -57,8 +57,8 @@ import type { WslHelperInfo } from './wsl-connection'
 import { ensureWslDiscovery, projectDiscovery } from './wsl-discovery'
 
 /**
- * 会话背后跑着的东西：本机是 PTY 里的进程（node-pty）；服务器上是内置连接（ADR-0041）上一个带伪终端的通道。
- * 数据源上的配置不在这里：它的结果是表格与语句列表而不是字节流，由 data-source-runs 执行并持有（ADR-0044），
+ * 会话背后跑着的东西：本机是 PTY 里的进程（node-pty）；服务器上是内置连接（ADR-0027）上一个带伪终端的通道。
+ * 数据源上的配置不在这里：它的结果是表格与语句列表而不是字节流，由 data-source-runs 执行并持有（ADR-0030），
  * 这里只把运行、停止、关闭转给它；对渲染端仍是同一套会话状态与移除推送。
  */
 interface SessionProcess {
@@ -75,7 +75,7 @@ interface Session {
   key: string
   /**
    * run = 某条配置的一次执行；terminal = 项目下的自由 shell；
-   * ssh = 连到某台服务器的 SSH Terminal，断开后会话保留、可原地重连（术语见 CONTEXT.md）
+   * ssh = 连到某台服务器的 SSH Terminal，断开后会话保留、可原地重连（术语见 GLOSSARY.md）
    */
   kind: 'run' | 'terminal' | 'ssh'
   /** terminal / ssh 使用：所属左树条目（Project 路径或 `server:<id>`），供渲染端重建 Tab 与按条目清理 */
@@ -191,7 +191,7 @@ interface Launch {
   env: Record<string, string>
 }
 
-/** 本机执行：经登录 shell，运行头由 shell 打印（在 ConPTY 启动清屏之后，ADR-0023）。 */
+/** 本机执行：经登录 shell，运行头由 shell 打印（在 ConPTY 启动清屏之后，ADR-0013）。 */
 function localLaunch(resolved: Resolved): Launch {
   const windowsShell = getAppPrefs().windowsShell
   const command = wrapWithRunHeader(
@@ -266,7 +266,7 @@ function resolveTarget(target: RunTarget): Resolved | ResolvedRemote | ResolvedD
     )
   }
   if (config.kind === 'dataSource') return { type: 'dataSource', key: configKey(config), config }
-  // 本机、服务器上的配置：先把渲染端问来的参数值换进去（ADR-0048）
+  // 本机、服务器上的配置：先把渲染端问来的参数值换进去（ADR-0034）
   const params = target.params ?? {}
   if (config.kind === 'remote') {
     return { type: 'remote', key: configKey(config), config: fillRunConfigParams(config, params) }
@@ -341,7 +341,7 @@ function killProcess(session: Session, signal: NodeJS.Signals): void {
 type RemoteEnd = { exitCode: number | null } | { reason: string }
 
 /**
- * 连上服务器，在 session 里开一个带伪终端的通道（ADR-0041），开好即成为它的进程。command 为 null 时是
+ * 连上服务器，在 session 里开一个带伪终端的通道（ADR-0027），开好即成为它的进程。command 为 null 时是
  * 登录 shell（ssh 配置里有 RemoteCommand 则执行它，同 ssh），否则执行 command。环境变量按 ssh 配置的
  * SendEnv / SetEnv；服务器的欢迎横幅写进会话。连不上时抛出（原因在 message 里）；连接期间会话被关掉或停止
  * 时也抛出，什么都不留下。onEnd：连接结束时调用（会话已被取代时不调）。
@@ -500,7 +500,7 @@ function wslHolder(session: Session): string {
 
 /**
  * WSL 项目的运行会话（docs/prd/wsl-project.md）：连上发行版（小助手的位置与登记目录取自连接），再在 PTY 里经
- * `wsl.exe` 由小助手的 launch 子命令起进程；运行头由发行版里的 shell 打印（ADR-0023）。连接期间被停止或关掉时
+ * `wsl.exe` 由小助手的 launch 子命令起进程；运行头由发行版里的 shell 打印（ADR-0013）。连接期间被停止或关掉时
  * 什么都不起；进程结束时放下「在用」并删掉进程组登记。
  */
 async function runWsl(session: Session, resolved: Resolved, distro: string): Promise<void> {
@@ -587,7 +587,7 @@ function wslRunProcess(pty: IPty, distro: string, id: string): SessionProcess {
   }
 }
 
-/** 服务器上的命令型配置：经内置连接在服务器上执行（ADR-0041），运行头由远端 shell 打印。 */
+/** 服务器上的命令型配置：经内置连接在服务器上执行（ADR-0027），运行头由远端 shell 打印。 */
 async function runRemote(session: Session, config: RemoteRunConfig): Promise<void> {
   const server = findServer(config.serverId)
   if (!server) {
@@ -775,7 +775,7 @@ export async function openSshTerminal(
 }
 
 /**
- * （重新）连接一个 SSH Terminal：经内置连接（ADR-0041）开 shell 通道，输出接着写在原有内容之后；
+ * （重新）连接一个 SSH Terminal：经内置连接（ADR-0027）开 shell 通道，输出接着写在原有内容之后；
  * 断开后会话保留、提示按回车重连。
  */
 async function connectSshTerminal(session: Session): Promise<void> {

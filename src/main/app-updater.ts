@@ -1,6 +1,6 @@
 /**
  * 应用内更新编排：检查节奏、身份过滤、下载/便携降级、状态推送。
- * 策略纯函数见 shared/app-update；产品范围见 docs/prd/in-app-update.md。
+ * 策略纯函数见 shared/app-update；产品范围见 docs/prd/release-and-update.md。
  */
 
 import { existsSync, readFileSync } from 'node:fs'
@@ -136,7 +136,7 @@ function resetDownload(): void {
 
 /**
  * 采纳 / 清空候选，版本号与更新日志一起换。日志来自说明单：打包时整份 CHANGELOG.md 写进
- * releaseNotes（ADR-0035），这里挑出当前版本之后、到候选为止的段落。说明单里没有这一项的旧版本，
+ * releaseNotes（ADR-0024），这里挑出当前版本之后、到候选为止的段落。说明单里没有这一项的旧版本，
  * electron-updater 会退回读 Release 正文（HTML），里面没有版本标题，挑出来为空。
  */
 function setCandidate(info: UpdateInfo | null): void {
@@ -417,7 +417,7 @@ export function takeRunsToRerun(): string[] {
   return ids
 }
 
-/** 开发版顶栏绿色按钮：读工作区 CHANGELOG.md 做本地预览，不联网（docs/prd/changelog.md）。 */
+/** 开发版顶栏绿色按钮：读工作区 CHANGELOG.md 做本地预览，不联网（docs/prd/release-and-update.md）。 */
 export async function getDevChangelogPreview(): Promise<DevUpdatePreview> {
   const markdown = await readFile(join(app.getAppPath(), 'CHANGELOG.md'), 'utf8')
   return {

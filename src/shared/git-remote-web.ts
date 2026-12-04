@@ -1,5 +1,5 @@
 /**
- * 远程地址 → 仓库网页地址（Git Tab 工具栏「在浏览器中打开」；docs/prd/git-remote-github.md）。
+ * 远程地址 → 仓库网页地址（Git Tab 工具栏「在浏览器中打开」；docs/prd/git.md）。
  * 纯解析（不访问磁盘与网络、不依赖 node / electron），main / renderer 均可导入；SSH 主机别名由主进程先用
  * `ssh -G` 解出真实主机名再交给 remoteWebUrl。
  */

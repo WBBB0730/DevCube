@@ -297,7 +297,7 @@ export async function applySystemIntegration(
 
 /**
  * 启动时对齐 Windows 入口：
- * - 安装版登记「文件打开方式」候选（安装包不写，见 ADR-0031；便携版与 Dev 只在设置里点按钮时登记）；
+ * - 安装版登记「文件打开方式」候选（安装包不写，见 ADR-0020；便携版与 Dev 只在设置里点按钮时登记）；
  * - 已开启的压缩右键扩展：DLL 换了版本或唤起命令变了就重新登记。
  */
 export async function syncSystemIntegration(): Promise<void> {

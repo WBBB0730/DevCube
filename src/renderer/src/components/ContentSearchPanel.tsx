@@ -143,7 +143,7 @@ export function ContentSearchPanel({
   const [collapsedRels, setCollapsedRels] = useState<Set<string>>(new Set())
   const [preview, setPreview] = useState<{ rel: string; content: string | null } | null>(null)
 
-  /** 预览区占比：五五开默认，可拖 [20%, 80%]，全局记一份（ADR-0053） */
+  /** 预览区占比：五五开默认，可拖 [20%, 80%]，全局记一份（ADR-0037） */
   const previewSplit = useRememberedPanel('contentSearchSplit')
 
   const seqRef = useRef(0)

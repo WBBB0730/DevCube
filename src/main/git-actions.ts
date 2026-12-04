@@ -284,7 +284,7 @@ export function buildFetchIntoLocalArgs(action: ActionOf<'fetch-into-local'>): s
 
 /**
  * pull-branch：先单独 fetch 该分支（下载阶段，可取消），再执行真正的 git pull（其中的获取已没有新内容，
- * 主要是整合，不可取消）——git pull 的下载在它另起的子进程里，叫停外层停不掉它（ADR-0058）。
+ * 主要是整合，不可取消）——git pull 的下载在它另起的子进程里，叫停外层停不掉它（ADR-0042）。
  * 整合方式三选一：merge（可叠加 --no-ff）/ rebase / squash；squash 的自动提交链在运行时串联。
  * noFastForward 仅 merge 模式有意义。merge / squash 必须显式 --no-rebase：用户在对话框里选的是整合方式本身，
  * 不能被仓库/全局的 pull.rebase、branch.<name>.rebase 配置悄悄改成变基。
@@ -616,7 +616,7 @@ async function runSequence(cwd: string, commands: string[][]): Promise<(string |
 
 /**
  * 联网动作（Task）的执行上下文——任务登记处里的那个 Task：轮到时开始、回报进度、可取消
- * （docs/prd/task-progress.md、ADR-0058）。由 IPC 层按 gitTaskTitle 创建。
+ * （docs/prd/task-progress.md、ADR-0042）。由 IPC 层按 gitTaskTitle 创建。
  */
 export type GitTaskContext = Pick<TaskHandle, 'signal' | 'start' | 'report' | 'setCancellable'>
 

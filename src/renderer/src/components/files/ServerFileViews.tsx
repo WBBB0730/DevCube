@@ -1,4 +1,4 @@
-// 服务器上的文件在正文区的几样东西（docs/prd/server-files.md）：打开时的下载进度（可取消）；
+// 服务器上的文件在正文区的几样东西（docs/prd/server.md）：打开时的下载进度（可取消）；
 // 不在此打开的占位——较大的文件（图片、PDF 等可「仍然打开」）与不能预览的二进制；文本文件的保存栏（手动保存）。
 import { LoaderCircle } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
@@ -99,7 +99,7 @@ export function ServerFilePlaceholder({
   )
 }
 
-/** 服务器上的文本文件的保存状态（手动保存，docs/prd/server-files.md）。 */
+/** 服务器上的文本文件的保存状态（手动保存，docs/prd/server.md）。 */
 export type ServerSaveState =
   | { kind: 'clean' }
   | { kind: 'dirty' }

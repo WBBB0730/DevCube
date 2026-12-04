@@ -502,7 +502,7 @@ const CommitRow = memo(function CommitRow({
   rowActive: boolean
   findMatch: boolean
   findActive: boolean
-  /** GitHub 检查汇总；没查过为 undefined（docs/prd/github-checks.md） */
+  /** GitHub 检查汇总；没查过为 undefined（docs/prd/git.md） */
   checkState: CommitCheckState | undefined
   actions: RowActions
 }): React.JSX.Element {

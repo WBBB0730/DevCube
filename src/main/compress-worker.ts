@@ -1,8 +1,8 @@
 // 压缩线程（docs/prd/compress.md「写包」）：按主线程给的清单边读边写 zip，压大文件夹时主进程照常响应。
-// 用 yazl 写包（ADR-0050）：文件名带 UTF-8 标记，外部属性写 Unix 权限位，符号链接存为链接条目，超出 4 GB 自动转 ZIP64。
+// 用 yazl 写包：文件名带 UTF-8 标记，外部属性写 Unix 权限位，符号链接存为链接条目，超出 4 GB 自动转 ZIP64。
 // 取消即由主线程结束本线程，写了一半的临时文件由主线程删除。
 
-// 用不带 asar 改装的原版 fs：用户文件里的 .asar 按普通文件读（ADR-0051）
+// 用不带 asar 改装的原版 fs：用户文件里的 .asar 按普通文件读（ADR-0035）
 import { createReadStream, createWriteStream } from 'original-fs'
 import { parentPort, workerData } from 'node:worker_threads'
 import { ZipFile } from 'yazl'

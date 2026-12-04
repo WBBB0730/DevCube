@@ -1,4 +1,4 @@
-// 任务登记处（docs/prd/task-progress.md、ADR-0058）：主进程里唯一持有 Task 状态的地方。
+// 任务登记处（docs/prd/task-progress.md、ADR-0042）：主进程里唯一持有 Task 状态的地方。
 // 执行方只往里报进度值；速度与剩余时间在这里统一算。状态变化立即推、进度按 200ms 节流推全量快照。
 // 不依赖 electron：推送、Dock 进度、退出确认由 IPC 层与退出流程订阅 / 读取后接线。
 

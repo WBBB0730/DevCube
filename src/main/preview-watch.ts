@@ -12,7 +12,7 @@ const FILES_DEBOUNCE_MS = 750
 /**
  * Preview Window 当前根的递归文件监听（与项目监听同栈，见 dir-watch，只驱动 files 通道）：
  * 尾沿防抖后作废该根的文件名索引并回调；根切换 / 关窗时 dispose。根在 WSL 发行版里时，开着期间算「在用」，
- * 连上后再订阅（docs/prd/wsl-project.md）。经符号链接列到根以外的目录另起监听（linked-dir-watch，ADR-0059），
+ * 连上后再订阅（docs/prd/wsl-project.md）。经符号链接列到根以外的目录另起监听（linked-dir-watch，ADR-0043），
  * WSL 里的根不做。
  */
 export function watchPreviewRoot(

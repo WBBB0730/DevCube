@@ -367,7 +367,7 @@ export function parseStatusFilesZ(stdout: string): GitStatusFiles {
 
 // —— §7.3-§7.5 文件变更（name-status / numstat / 合成） ——
 
-/** git diff --name-status -z 的一条记录（diff-filter=AMDRT 已排除其它状态；类型变化 T 记为修改，ADR-0059）。 */
+/** git diff --name-status -z 的一条记录（diff-filter=AMDRT 已排除其它状态；类型变化 T 记为修改，ADR-0043）。 */
 export interface DiffNameStatusRecord {
   type: 'A' | 'M' | 'D' | 'R'
   oldFilePath: string

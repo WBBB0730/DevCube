@@ -3,7 +3,7 @@
  *
  * 主进程按偏好把 `nativeTheme.themeSource` 钉成对应值，渲染层的 CSS 只需响应
  * `prefers-color-scheme`——它跟随的是这个强制值而非系统外观，因此样式表在解析时
- * 就已定音，首帧不会闪；原生菜单 / 托盘 / 系统对话框也一并跟随（见 ADR-0026）。
+ * 就已定音，首帧不会闪；原生菜单 / 托盘 / 系统对话框也一并跟随（见 ADR-0015）。
  */
 export type ThemeMode = 'dark' | 'light'
 

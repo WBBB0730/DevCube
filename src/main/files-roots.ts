@@ -3,7 +3,7 @@ import { serverFilesCacheRoot } from './server-files-cache'
 import { getProjects } from './store'
 
 /**
- * Files 面板的根授权表（docs/prd/file-preview-window.md）：主进程的目录列举 / 读写 /
+ * Files 面板的根授权表（docs/prd/files-preview.md）：主进程的目录列举 / 读写 /
  * 媒体协议 / 瓦片只放行「已登记 Project 根」「Preview Window 当前根」与服务器文件的本机缓存之内的路径。
  * 项目根天然在表内；预览根按窗口生命周期登记 / 上翻替换 / 关窗撤销；
  * 服务器文件缓存只供预览，不算在「在其他应用中打开 / 在文件夹中显示」放行的范围里。

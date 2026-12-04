@@ -1,6 +1,6 @@
 // 「连接到服务器」/「连接到数据源」二级菜单：每个已登记的服务器 / 数据源一项（图标 + 名称，hover 显示连接目标），
 // 按左树当前的排序（置顶的在前）；点击即在 ownerKey 条目下开一个连到它的 SSH Terminal / Data Source Tab 并立即连接。
-// 项目右键菜单与 Tab 栏「+」菜单共用（见 docs/prd/ssh-server.md、docs/prd/database.md）：前者一个都没有时不出这一项；
+// 项目右键菜单与 Tab 栏「+」菜单共用（见 docs/prd/server.md、docs/prd/database.md）：前者一个都没有时不出这一项；
 // 后者（addable）总是出，末尾多一项「添加服务器…」/「添加数据源…」。
 import { Database, Plus, Server as ServerIcon } from 'lucide-react'
 import {

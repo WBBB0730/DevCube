@@ -1,4 +1,4 @@
-// 提交面板（ADR-0006）：未提交更改行的详情从只读升级为带暂存区的提交面板，行为对齐
+// 提交面板（ADR-0005）：未提交更改行的详情从只读升级为带暂存区的提交面板，行为对齐
 // SourceTree —— 左栏 CommitForm（提交信息 + 修正 / 绕过钩子 / 推送勾选 + 提交），右栏
 // UncommittedFileSections（「已暂存 / 未暂存」两段文件树：勾选即 git add、取消勾选即
 // unstage、区头 = 全部；同一文件可同时出现在两段——已暂存是暂存那一刻的快照）。
@@ -38,7 +38,7 @@ const EMPTY_FILES: GitFileChange[] = []
 const EMPTY_KEYS: ReadonlySet<string> = new Set()
 
 /**
- * 文件树显式选区（提交面板多选，ADR-0006）：活跃段 + 选中行 key 集。key = 文件行的
+ * 文件树显式选区（提交面板多选，ADR-0005）：活跃段 + 选中行 key 集。key = 文件行的
  * newFilePath 或目录行的 folderPath；跨段互斥，只保留一份、切段即清空。
  * 只由多选类手势产生（目录行单击 / Cmd/Shift / 右键选区外行重置）；文件行普通单击不写
  * 选区——高亮回落到 diffView 派生的影子（见 FileSection），选区存在时全局压制影子。

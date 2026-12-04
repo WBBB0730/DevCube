@@ -1,4 +1,4 @@
-// 内置 SSH 连接的决策与提问（docs/prd/ssh-connection.md、ADR-0041）：主机密钥核对结果怎么处理、
+// 内置 SSH 连接的决策与提问（docs/prd/server.md、ADR-0027）：主机密钥核对结果怎么处理、
 // 交互式认证的提问是不是在问密码、连接失败的中文原因，以及主进程交给用户回答的提问。
 
 import { networkErrorReason } from './connection'

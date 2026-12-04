@@ -1,11 +1,11 @@
-// 服务器文件连接（Server 的 Files Tab，docs/prd/server-files.md）：每台服务器至多一条，由主进程管理，
-// 独立于 SSH Terminal 与状态连接。经内置连接（ADR-0041）开两个 SFTP 通道：浏览（列目录、查信息、读写、
+// 服务器文件连接（Server 的 Files Tab，docs/prd/server.md）：每台服务器至多一条，由主进程管理，
+// 独立于 SSH Terminal 与状态连接。经内置连接（ADR-0027）开两个 SFTP 通道：浏览（列目录、查信息、读写、
 // 打开时的下载）与传输（上传 / 下载队列），互不堵塞；通道出错或被关后下次使用时重开。
 // 点「连接」才建立；保留到手动断开、网络断开、服务器被编辑 / 移除或 DevCube 退出。
 // 上传 / 下载按服务器排队、一次一个；同名时经渲染端询问。
 
 import { randomUUID } from 'node:crypto'
-// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0051）
+// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0035）
 import { promises as originalFs } from 'original-fs'
 import path from 'node:path'
 import type { Client } from 'ssh2'
@@ -343,7 +343,7 @@ async function statTarget(client: SftpClient, remotePath: string): Promise<SftpA
 }
 
 /**
- * 按真实路径看，destDir 是不是 entryPath 自身或在它里面（entryPath 是文件夹、不是链接时），同本地（ADR-0059）：
+ * 按真实路径看，destDir 是不是 entryPath 自身或在它里面（entryPath 是文件夹、不是链接时），同本地（ADR-0043）：
  * 经符号链接把文件夹移进它自己里面，路径上看不出来。取不到真实路径时不算。
  */
 async function realSelfOrInside(
@@ -371,7 +371,7 @@ async function existsRemote(client: SftpClient, remotePath: string): Promise<boo
   }
 }
 
-/** 列目录：隐藏规则同本地；符号链接同本地（docs/prd/symlinks.md）：按目标类型显示，指向目录的可以展开，断链按文件。 */
+/** 列目录：隐藏规则同本地；符号链接同本地（docs/prd/files.md）：按目标类型显示，指向目录的可以展开，断链按文件。 */
 export async function listServerDir(serverId: string, dir: string): Promise<FilesDirEntry[]> {
   const { client } = await connected(serverId)
   const names = await client.readdir(dir)
@@ -714,7 +714,7 @@ export async function renameServerEntry(
 }
 
 /**
- * 把条目移到 destDir 下（SFTP 跨目录改名，docs/prd/files-tree-move-copy.md「服务器」）。落回原处等于没动；
+ * 把条目移到 destDir 下（SFTP 跨目录改名，docs/prd/files.md「服务器」）。落回原处等于没动；
  * 目标处已有同名条目时，没说替换即交回渲染端去问，替换则先删掉原有的（服务器上没有回收站）。
  */
 export async function moveServerEntry(
@@ -922,7 +922,7 @@ type LocalItem =
 
 /**
  * 清点本机要上传的内容；文件的符号链接照目标上传。目录的符号链接：直接选中的照目标上传（同下载时直接选中的），
- * 文件夹里面的跳过（免得绕圈，ADR-0059）。
+ * 文件夹里面的跳过（免得绕圈，ADR-0043）。
  */
 async function collectLocal(
   local: string,

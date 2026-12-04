@@ -1,4 +1,4 @@
-// 内置 SSH 连接的提问（docs/prd/ssh-connection.md「提问弹窗」）：主机指纹、密码、私钥口令、服务器的交互式提问
+// 内置 SSH 连接的提问（docs/prd/server.md「提问弹窗」）：主机指纹、密码、私钥口令、服务器的交互式提问
 // 都经这里交给渲染端弹窗（渲染端排队，一次显示一个）。连接中途结束时，还没回答的提问随之撤下。
 
 import { randomUUID } from 'node:crypto'

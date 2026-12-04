@@ -1,4 +1,4 @@
-/** Discovered Script / 引用型配置的来源标识（ADR-0020）。 */
+/** Discovered Script / 引用型配置的来源标识（ADR-0012）。 */
 export type DiscoverSource = 'scripts' | 'go' | 'cargo' | 'flutter' | 'dotnet' | 'compose'
 
 export const SCRIPT_SOURCE: DiscoverSource = 'scripts'

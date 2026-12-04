@@ -51,7 +51,7 @@ import { syncSystemIntegration } from './system-integration'
 // 必须早于 app.ready、Store 初始化和 Chromium Session 创建，隔离 Stable / Beta / Dev。
 configureUserData(app)
 
-// 界面一律中文：Chromium 自己的文案（画中画小窗等）跟应用语言走，各平台与开发版都钉成简体中文（ADR-0037）。
+// 界面一律中文：Chromium 自己的文案（画中画小窗等）跟应用语言走，各平台与开发版都钉成简体中文（ADR-0011）。
 // 必须早于 app.ready。
 app.commandLine.appendSwitch('lang', 'zh-CN')
 
@@ -60,7 +60,7 @@ app.commandLine.appendSwitch('lang', 'zh-CN')
 if (!app.requestSingleInstanceLock()) app.exit(0)
 
 // External Open：deep link 按 Edition 分线（devcube / devcube-beta）；Dev 不注册，
-// 避免抢注已安装版本（ADR-0025）。事件监听必须早于 ready，冷启动事件先排队。
+// 避免抢注已安装版本（ADR-0014）。事件监听必须早于 ready，冷启动事件先排队。
 const deepLinkScheme = resolveReleaseEdition(app.getVersion()).name
 if (app.isPackaged) app.setAsDefaultProtocolClient(deepLinkScheme)
 
@@ -117,7 +117,7 @@ function liveMainWindow(): BrowserWindow | null {
 }
 
 function createWindow(): BrowserWindow {
-  // 几何由布局记忆跟着窗口实时记（ADR-0053）：macOS 点 Dock 重开时恢复；「记住窗口和面板布局」开着时同时落盘，重启后恢复。
+  // 几何由布局记忆跟着窗口实时记（ADR-0037）：macOS 点 Dock 重开时恢复；「记住窗口和面板布局」开着时同时落盘，重启后恢复。
   const win = createRememberedWindow('main', { defaults: WINDOW_DEFAULTS })
 
   // Windows：点关闭隐藏到托盘，真正退出走托盘「退出」/ before-quit。
@@ -141,7 +141,7 @@ function createWindow(): BrowserWindow {
   // 渲染端没了，它登记的未保存文件也随之作废
   win.on('closed', () => setUnsavedServerFileCount(0))
 
-  // 应用快捷键：主进程 before-input-event 优先拦截（见 ADR-0013 / docs）。
+  // 应用快捷键：主进程 before-input-event 优先拦截（见 ADR-0009 / docs）。
   wireAppShortcuts(win)
   return win
 }
@@ -180,7 +180,7 @@ app.whenReady().then(async () => {
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
   // zoom: true —— 该钩子默认还会拦下 CmdOrCtrl+- 与 CmdOrCtrl+Shift+=（它以为是网页缩放键），
-  // 页面连 keydown 都收不到；这两个键归 Files 预览用，菜单里也早无缩放角色（ADR-0019）。
+  // 页面连 keydown 都收不到；这两个键归 Files 预览用，菜单里也早无缩放角色（ADR-0011）。
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window, { zoom: true })
   })
@@ -310,7 +310,7 @@ app.on('before-quit', (event) => {
     }
 
     // 有待装更新：标 exiting 后跳出 before-quit 再 install（Squirrel.Mac 忌在带
-    // preventDefault 的 before-quit 同步栈里 quitAndInstall，见 ADR-0016）。
+    // preventDefault 的 before-quit 同步栈里 quitAndInstall，见 ADR-0010）。
     if (canInstallUpdateOnQuit()) {
       quitPhase = 'exiting'
       setImmediate(() => installDownloadedUpdate())

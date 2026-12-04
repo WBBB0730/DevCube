@@ -1,4 +1,4 @@
-/** 系统集成（External Open 入口）的开关状态；全部实时探测、不落盘。术语见 CONTEXT.md。 */
+/** 系统集成（External Open 入口）的开关状态；全部实时探测、不落盘。术语见 GLOSSARY.md。 */
 
 export const SYSTEM_INTEGRATION_FEATURE_IDS = [
   'quickAction',
@@ -16,7 +16,7 @@ export const SYSTEM_INTEGRATION_FEATURE_IDS = [
   'openWithText'
 ] as const
 
-/** 「文件打开方式」各类型子项（docs/prd/file-preview-window.md）：设为默认而非安装 / 移除 */
+/** 「文件打开方式」各类型子项（docs/prd/system-integration.md）：设为默认而非安装 / 移除 */
 export const OPEN_WITH_FEATURE_IDS = [
   'openWithImage',
   'openWithPdf',

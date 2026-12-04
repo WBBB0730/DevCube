@@ -1,7 +1,7 @@
 // 「添加服务器 / 编辑服务器」对话框（左树「+」菜单「添加服务器…」、服务器行菜单「编辑」）：
 // 服务器不绑定任何项目，故挂在 App 根上。添加有两种来源——从 `~/.ssh/config` 勾选（可多选），
-// 或手填地址 / 用户名 / 端口 / 私钥 / 密码；DevCube 只写自己的配置，不改 `~/.ssh/config`（ADR-0038）。
-// 每台服务器可单独打开「绕开代理直连」（ADR-0039）。
+// 或手填地址 / 用户名 / 端口 / 私钥 / 密码；DevCube 只写自己的配置，不改 `~/.ssh/config`（ADR-0027）。
+// 每台服务器可单独打开「绕开代理直连」（ADR-0026）。
 import { useEffect, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
 import { Checkbox } from '@renderer/components/ui/checkbox'

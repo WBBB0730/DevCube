@@ -136,7 +136,7 @@ describe('startContentSearch（真实 rg 进程）', () => {
   })
 })
 
-// 顺着符号链接搜（ADR-0059）：链接文件、链接文件夹（含指向项目外的）里的内容都搜得到；断链与循环链接不算出错
+// 顺着符号链接搜（ADR-0043）：链接文件、链接文件夹（含指向项目外的）里的内容都搜得到；断链与循环链接不算出错
 describe.skipIf(process.platform === 'win32')(
   'startContentSearch 与符号链接（真实 rg 进程）',
   () => {

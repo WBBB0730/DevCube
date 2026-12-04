@@ -1,5 +1,5 @@
 /**
- * 记住尺寸的可拖面板（docs/prd/resizable-panels.md、ADR-0053）：键 → 尺寸，全局各一份（不按项目）。
+ * 记住尺寸的可拖面板（docs/prd/workspace.md、ADR-0037）：键 → 尺寸，全局各一份（不按项目）。
  * 侧栏宽与 Git 详情高存像素；各处分栏存所在面板组的百分比（单位与限位见渲染端 lib/remembered-panel）。
  * 没有某个键 = 没拖过，用默认尺寸。
  */
@@ -14,7 +14,7 @@ export const PANEL_SIZE_KEYS = [
   'gitDetailsSplit',
   /** 内容搜索预览区占比 */
   'contentSearchSplit',
-  /** Files 左右分栏时左栏占比（docs/prd/files-editor-tabs.md） */
+  /** Files 左右分栏时左栏占比（docs/prd/files.md） */
   'filesEditorSplit'
 ] as const
 

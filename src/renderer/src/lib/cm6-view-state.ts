@@ -1,5 +1,5 @@
 /**
- * Files 编辑器的阅读位置（docs/prd/files-tab.md「阅读位置」）：滚动与选区一变就写进这个文件的记录，
+ * Files 编辑器的阅读位置（docs/prd/files.md「阅读位置」）：滚动与选区一变就写进这个文件的记录，
  * 新建编辑器时按记录恢复视口顶边所在的行与选区。行按源码行记（带行内进度），与 Markdown 预览、CSV 表格共用。
  */
 import { EditorSelection, type Extension, type StateEffect } from '@codemirror/state'

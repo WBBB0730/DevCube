@@ -1,5 +1,5 @@
 /**
- * Files 面板的 Editor Tab 与分栏（docs/prd/files-editor-tabs.md、ADR-0061）：一套纯函数模型。
+ * Files 面板的 Editor Tab 与分栏（docs/prd/files.md、ADR-0045）：一套纯函数模型。
  * 偏好「启用编辑器标签页」只决定上限 limit：开着为不限，关着为 1。上限为 1 时只有一栏、一个 Tab，
  * 且它恒为临时（固定之后再打开别的文件就要第二个位置），「一次一个」由同一套规则自然推出，不另写一套。
  * 各函数在什么都不变时原样返回传入的布局（调用方据此判断无事发生）。
@@ -76,7 +76,7 @@ export function deactivatedEditorPaths(base: EditorLayout, next: EditorLayout): 
 }
 
 /**
- * 从 base 到 next 要离开、得先安顿的文件（docs/prd/files-editor-tabs.md「保存与外部变更」）：被关掉的，加上被切走的——
+ * 从 base 到 next 要离开、得先安顿的文件（docs/prd/files.md「保存与外部变更」）：被关掉的，加上被切走的——
  * 本地文件切走即自动保存；keepDeactivated（服务器上的文件手动保存）时切走的修改留着，不算离开。
  */
 export function leavingEditorPaths(

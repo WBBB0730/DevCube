@@ -1,5 +1,5 @@
-// 数据源（Data Source）的域模型与纯函数；术语见 CONTEXT.md，产品范围见 docs/prd/database.md，
-// 取舍见 ADR-0043。
+// 数据源（Data Source）的域模型与纯函数；术语见 GLOSSARY.md，产品范围见 docs/prd/database.md，
+// 取舍见 ADR-0029。
 
 import { networkErrorReason, portError, type PasswordChange } from './connection'
 import { lastPathSegment } from './files-path'
@@ -57,7 +57,7 @@ interface NetworkFields {
   user: string
   /** 默认库；空串 = 不指定。Redis 为库编号（非负整数的文字） */
   database: string
-  /** 绕开代理直连（ADR-0039）：只在 macOS / Windows 生效 */
+  /** 绕开代理直连（ADR-0026）：只在 macOS / Windows 生效 */
   direct: boolean
 }
 
@@ -240,7 +240,7 @@ export function dataSourceFailureMessage(
 }
 
 /**
- * 连上后的默认库（CONTEXT.md）：连接信息里填的库；PostgreSQL 没填时为连上后所在的库 current（current_database()，填了时
+ * 连上后的默认库（GLOSSARY.md）：连接信息里填的库；PostgreSQL 没填时为连上后所在的库 current（current_database()，填了时
  * 即填的那个），MySQL / MariaDB 没填时没有（空串）。SQLite、Redis 用不到，为空串。
  */
 export function defaultDatabaseOf(target: DataSourceTarget, current: string): string {

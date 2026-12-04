@@ -1,5 +1,5 @@
-// 服务器文件管理（Server 的 Files Tab，docs/prd/server-files.md）的共享类型与纯函数。
-// 连接经内置实现的 SFTP 通道（ADR-0041）；服务器上的路径一律按 POSIX 处理。
+// 服务器文件管理（Server 的 Files Tab，docs/prd/server.md）的共享类型与纯函数。
+// 连接经内置实现的 SFTP 通道（ADR-0027）；服务器上的路径一律按 POSIX 处理。
 import type { FilesOpenKind } from './files-kind'
 import {
   FILES_TEXT_MAX_BYTES,

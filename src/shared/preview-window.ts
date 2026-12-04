@@ -1,7 +1,7 @@
 import { childPathPrefix, isLogicalRoot, logicalParentPath, normalizePath } from './files-path'
 
 /**
- * Preview Window（预览窗口）的纯逻辑（docs/prd/file-preview-window.md）：
+ * Preview Window（预览窗口）的纯逻辑（docs/prd/files-preview.md）：
  * 根解析、上翻、以及主进程 ↔ 渲染层之间用 URL 查询串传递的启动参数。
  */
 

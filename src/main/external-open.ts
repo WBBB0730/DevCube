@@ -1,11 +1,11 @@
-// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0051）
+// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0035）
 import { readFileSync, rmSync, statSync } from 'original-fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, resolve } from 'node:path'
 
 /**
- * External Open（外部唤起）：deep link / 启动参数的解析与「就绪前排队」。术语见 CONTEXT.md。
- * 打开：目录 → 项目语义（登记或聚焦）；文件 → Preview Window（docs/prd/file-preview-window.md）。
+ * External Open（外部唤起）：deep link / 启动参数的解析与「就绪前排队」。术语见 GLOSSARY.md。
+ * 打开：目录 → 项目语义（登记或聚焦）；文件 → Preview Window（docs/prd/files-preview.md）。
  * 压缩：一组路径 → 压缩窗口（docs/prd/compress.md）。
  */
 
@@ -21,7 +21,7 @@ export type ExternalOpenDeps = {
   takeCompressList: (file: string) => string[]
 }
 
-/** 压缩请求的启动参数：Windows 右键扩展以 `--compress <路径…>` 启动（ADR-0049）。 */
+/** 压缩请求的启动参数：Windows 右键扩展以 `--compress <路径…>` 启动（ADR-0014）。 */
 export const COMPRESS_ARG = '--compress'
 /** 路径太多、命令行装不下时，右键扩展改把清单写进临时目录，以 `--compress-list=<文件>` 传入。 */
 export const COMPRESS_LIST_ARG = '--compress-list='

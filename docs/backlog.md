@@ -1,6 +1,6 @@
 # 待办与结论（临时）
 
-头脑风暴结论暂存。每做完一项，删掉对应条目并把结论落到 PRD / ADR / CONTEXT.md；全部做完后删除本文件。
+头脑风暴结论暂存。每做完一项，删掉对应条目并把结论落到 PRD / ADR / GLOSSARY.md；全部做完后删除本文件。
 
 ## 产品方向
 
@@ -13,13 +13,13 @@
 ### SSH 终端
 
 - 替代 FinalShell / Termius / Xshell。
-- 「绕开代理直连」（ADR-0039，`docs/prd/ssh-server.md` 用户故事 23–25）待实测：Windows（含 mihomo / sing-box 开 `strict-route`、物理网卡被 Hyper-V 外部交换机桥接）；macOS 上基于 NetworkExtension 的代理（Surge、Stash 等）。
-- 内置连接（ADR-0041）待实测：实测清单见 `docs/prd/ssh-connection.md`；Windows 上 `ProxyCommand` 的执行方式（暂经 cmd）、是否启用 Pageant。
+- 「绕开代理直连」（ADR-0026，`docs/prd/server.md`）待实测：Windows（含 mihomo / sing-box 开 `strict-route`、物理网卡被 Hyper-V 外部交换机桥接）；macOS 上基于 NetworkExtension 的代理（Surge、Stash 等）。
+- 内置连接（ADR-0027）待实测（`docs/prd/server.md`）：Windows 上 `ProxyCommand` 的执行方式（暂经 cmd）、是否启用 Pageant。
 
 ### 远程文件管理
 
 - 替代 WinSCP。
-- 待实测：经界面连真实服务器的整体效果，见 `docs/prd/server-files.md`。
+- 待实测：经界面连真实服务器的整体效果，见 `docs/prd/server.md`。
 
 ### 服务器状态面板
 
@@ -34,7 +34,7 @@
 - 不包含：**Git Tab**、**Files Tab**。
 - 显示：排序菜单里加一个「显示无项目」开关；开启时固定显示在最上面、不参与排序，关闭时隐藏。
 - 待确认：这个开关是否并入排序菜单的类型勾选（项目 / 服务器 / 数据源），成为同一组的第四项。
-- 需要在 CONTEXT.md 新增术语，并为「**Project** 恒有 **Git Tab** / **Files Tab**」这条开例外；考虑写一篇 ADR。
+- 需要在 GLOSSARY.md 新增术语，并为「**Project** 恒有 **Git Tab** / **Files Tab**」这条开例外；考虑写一篇 ADR。
 
 ### 工具箱
 
@@ -45,12 +45,12 @@
 
 ### 子目录的探测脚本
 
-- 待实测：Windows 与 WSL 项目；应用里的整条链路，见 `docs/prd/discovered-script-subdirs.md`「Further Notes」。
+- 待实测：Windows 与 WSL 项目；应用里的整条链路，见 `docs/prd/runner.md`。
 
 ### 压缩
 
 - 替代 Finder 自带的压缩。
-- Windows 待实测，实测清单见 `docs/prd/compress.md`。
+- Windows 待实测（`docs/prd/compress.md`）。
 
 ### 对比
 
@@ -61,20 +61,20 @@
 
 - 替代 WebStorm 的数据库插件。
 - 以后再加：在表格里直接改数据（改动先标色，提交前预览 SQL，整批提交）；改表结构（建表、改列、索引、外键）；经由服务器的 SSH 隧道连接（届时让 **Data Source** 引用一台已登记的 **Server**）；添加 **Data Source** 时从项目里导入连接串（如 `.env` 里的 `DATABASE_URL`）。
-- 以后再加（这一轮明确推迟）：ORDER BY 的叠加排序（按住 Alt 点表头追加一列）与 WHERE / ORDER BY 的输入历史；表格里 JSON 值的「查看值」面板（同 Redis 字符串值那样排版显示）；运行配置的定时运行（参数要由界面问、语句要由界面切好交给主进程，见 ADR-0044）；从控制台存为配置；**Run Session**「在左树中显示」（定位到左树里它的配置）；项目里的 **Data Source Tab** 跳到左树里对应的数据源；控制台里按光标所在的表名定位到目录。
+- 以后再加（这一轮明确推迟）：ORDER BY 的叠加排序（按住 Alt 点表头追加一列）与 WHERE / ORDER BY 的输入历史；表格里 JSON 值的「查看值」面板（同 Redis 字符串值那样排版显示）；运行配置的定时运行（参数要由界面问、语句要由界面切好交给主进程，见 ADR-0030）；从控制台存为配置；**Run Session**「在左树中显示」（定位到左树里它的配置）；项目里的 **Data Source Tab** 跳到左树里对应的数据源；控制台里按光标所在的表名定位到目录。
 - 以后再补：Redis 键名含非 UTF-8 字节时的端到端支持。现在列键、看键都把键名当 UTF-8 文字处理，这样的键名解码后已不是原来的键；要按原始字节取回、显示与操作（列键、看键、复制键名、最近打开），显示参照 RedisInsight 的二进制键名显示。
-- 以后再补：SQLite 查询真正立刻中断。`better-sqlite3` 没有 `sqlite3_interrupt`，取消、停止、断开时正在做的一步原生调用要做完才停（见 `docs/prd/database.md`「已知的边界情况」）。可选做法：查询放进 Electron 的 `utilityProcess` 子进程，取消即结束进程；或给 `better-sqlite3` 打补丁，接上 `sqlite3_interrupt`。
+- 以后再补：SQLite 查询真正立刻中断。`better-sqlite3` 没有 `sqlite3_interrupt`，取消、停止、断开时正在做的一步原生调用要做完才停（见 `docs/prd/database.md`）。可选做法：查询放进 Electron 的 `utilityProcess` 子进程，取消即结束进程；或给 `better-sqlite3` 打补丁，接上 `sqlite3_interrupt`。
 
 ### 应用内通知
 
-- 参照 WebStorm 的通知：右下角气泡 + 通知列表（留存记录）。用于后台操作的结果（不是 **Task** 的 Git 操作「隐藏」后失败、导出或查询失败等），不打断手上的事，消息里写明来自哪个项目；现在这类结果是弹在它所在 Tab 里的错误框，切回那个 Tab 才看到（ADR-0052）。
-- **Task** 隐藏后的失败现在留在任务清单（ADR-0058）；做通知时，Task 的成功与失败一并发通知。
+- 参照 WebStorm 的通知：右下角气泡 + 通知列表（留存记录）。用于后台操作的结果（不是 **Task** 的 Git 操作「隐藏」后失败、导出或查询失败等），不打断手上的事，消息里写明来自哪个项目；现在这类结果是弹在它所在 Tab 里的错误框，切回那个 Tab 才看到（ADR-0036）。
+- **Task** 隐藏后的失败现在留在任务清单（ADR-0042）；做通知时，Task 的成功与失败一并发通知。
 - 需要做选择才能继续的询问（磁盘冲突、传输同名、SSH 提问）仍用弹窗。
-- 做的时候要重新定「弹窗报错一律用错误框」这条设计规则（DESIGN.md「设置弹层」）。与「不做」里需要服务器的推送通知无关。
+- 做的时候要重新定「弹窗报错一律用错误框」这条设计规则（DESIGN.md「通用控件与交互反馈」）。与「不做」里需要服务器的推送通知无关。
 
 ### 用 GitHub 账号推拉
 
-- 用 DevCube 登录的 GitHub 账号负责 HTTPS 的推送与拉取（同 GitHub Desktop、VS Code），登录后推拉 github.com 不用另外配账号；现在推拉用的是本机 git 自己的凭据或 SSH 密钥（`docs/prd/git-remote-github.md`）。
+- 用 DevCube 登录的 GitHub 账号负责 HTTPS 的推送与拉取（同 GitHub Desktop、VS Code），登录后推拉 github.com 不用另外配账号；现在推拉用的是本机 git 自己的凭据或 SSH 密钥（`docs/prd/git.md`）。
 - 要先定本机 git 原有的账号与 DevCube 登录的账号谁优先：原有的优先，原来能推的不受影响，但 DevCube 的凭证会被 git 顺手存进系统钥匙串，退出登录后终端里的 git 仍在用它；只用 DevCube 的（GitHub Desktop 的做法），不碰钥匙串，但登的不是平时推送的账号、或组织没批准 DevCube 时会推不上。
 - WSL 项目的 git 在发行版里运行，要单独打通。
 

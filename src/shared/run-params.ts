@@ -1,4 +1,4 @@
-// 运行配置的参数（docs/prd/run-config-params.md，ADR-0048）：命令型配置里写成 `${{名称}}`、每次运行前填值的占位。
+// 运行配置的参数（docs/prd/runner.md，ADR-0034）：命令型配置里写成 `${{名称}}`、每次运行前填值的占位。
 // 认参数与替换：渲染端问参数、数据源上的配置换好再切语句；主进程运行本机、服务器上的配置时换好再执行。
 
 import type { CommandRunConfig, EditableRunConfig, RemoteRunConfig } from './types'

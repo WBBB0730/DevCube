@@ -158,7 +158,7 @@ export const SHORTCUT = {
   refresh: { mod: true, key: 'R' } satisfies ShortcutChord,
   /** Files 看图 / PDF 回适应窗口：渲染层自持的预览键，不进 matchAppShortcut，只用于 title 文案 */
   fitWindow: { mod: true, key: '0' } satisfies ShortcutChord,
-  /** 服务器上的文件手动保存（docs/prd/server-files.md）：渲染层自持，不进 matchAppShortcut */
+  /** 服务器上的文件手动保存（docs/prd/server.md）：渲染层自持，不进 matchAppShortcut */
   save: { mod: true, key: 'S' } satisfies ShortcutChord,
   /** 数据源控制台执行光标所在的语句或选中的部分（docs/prd/database.md）：渲染层自持，不进 matchAppShortcut */
   runStatement: { mod: true, key: 'Enter' } satisfies ShortcutChord,
@@ -166,9 +166,9 @@ export const SHORTCUT = {
   format: { mod: true, alt: true, key: 'L' } satisfies ShortcutChord,
   cycleTabNext: { ctrl: true, key: 'Tab' } satisfies ShortcutChord,
   cycleTabPrev: { ctrl: true, shift: true, key: 'Tab' } satisfies ShortcutChord,
-  /** Files 向右分屏（docs/prd/files-editor-tabs.md）；上一个 / 下一个 Editor Tab 随平台不同，见 editorTabShortcuts */
+  /** Files 向右分屏（docs/prd/files.md）；上一个 / 下一个 Editor Tab 随平台不同，见 editorTabShortcuts */
   splitEditor: { mod: true, key: '\\' } satisfies ShortcutChord,
-  /** Files 的焦点在文件树与各栏正文之间轮转（docs/prd/files-tab.md「按键归属」） */
+  /** Files 的焦点在文件树与各栏正文之间轮转（docs/prd/files.md「按键归属」） */
   cycleFilesFocus: { mod: true, shift: true, key: 'E' } satisfies ShortcutChord,
   // 以下为各视图自持的键（不进 matchAppShortcut），设置的快捷键列表与按钮 title 都要用；只在列表里出现的就地写在列表里
   /** 查找栏里的下一个 / 上一个（Files、Git、终端、数据源的查找栏） */

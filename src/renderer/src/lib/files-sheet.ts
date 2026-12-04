@@ -1,5 +1,5 @@
 /**
- * Files Tab 表格预览（Excel / CSV）的纯逻辑（docs/prd/files-xlsx-preview.md、ADR-0034）：
+ * Files Tab 表格预览（Excel / CSV）的纯逻辑（docs/prd/files-preview.md、ADR-0023）：
  * CSV 转工作簿与源码行对应、查找命中与命中底色（数据源的表格也用）、缩放倍率。倍率是库的整数百分比（100 = 原大），库里每个尺寸都乘同一个倍率。
  */
 import Papa from 'papaparse'
@@ -49,7 +49,7 @@ export function parseCsv(text: string, tsv: boolean): string[][] {
 }
 
 /**
- * CSV 源码行与表格行号的对应点（docs/prd/files-xlsx-preview.md「阅读位置」）：每行数据的起始源码行对应它的行号，
+ * CSV 源码行与表格行号的对应点（docs/prd/files-preview.md「阅读位置」）：每行数据的起始源码行对应它的行号，
  * 末尾补一点（源码总行数对应总行数），最后一行之内也按比例对应。
  */
 export function csvLinePoints(text: string, tsv: boolean): LinePoint[] {

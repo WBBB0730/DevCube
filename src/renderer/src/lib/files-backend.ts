@@ -1,5 +1,5 @@
-// Files 面板的数据来源（docs/prd/server-files.md「面板宿主」）：本机（项目 / 预览窗口）走 files:* IPC，
-// 服务器走 server-files:*（SFTP，ADR-0041）。面板只认这一组操作，宿主差异不渗进读写流程。
+// Files 面板的数据来源（docs/prd/server.md「面板宿主」）：本机（项目 / 预览窗口）走 files:* IPC，
+// 服务器走 server-files:*（SFTP，ADR-0027）。面板只认这一组操作，宿主差异不渗进读写流程。
 import {
   DEFAULT_FILES_UI,
   type FileVersion,
@@ -45,7 +45,7 @@ export interface FilesBackend {
   ): Promise<FilesWriteResult>
   create(dir: string, name: string, kind: 'file' | 'directory'): Promise<FilesDirEntry>
   rename(path: string, newName: string): Promise<{ path: string }>
-  /** 移到 destDir 下；目标处已有同名条目且 replace 为假时给 conflict（docs/prd/files-tree-move-copy.md） */
+  /** 移到 destDir 下；目标处已有同名条目且 replace 为假时给 conflict（docs/prd/files.md） */
   move(path: string, destDir: string, replace: boolean): Promise<FilesTransferResult>
   /** 复制到 destDir 下（来源可在根外）；服务器上没有复制，为 null */
   copy: ((source: string, destDir: string, replace: boolean) => Promise<FilesTransferResult>) | null

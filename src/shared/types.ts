@@ -1,5 +1,5 @@
 // Run —— main / preload / renderer 三端共享的域模型与 IPC 契约。
-// 术语见 CONTEXT.md：Project / Discovered Script / Run Configuration（引用型·命令型）/ Run Session。
+// 术语见 GLOSSARY.md：Project / Discovered Script / Run Configuration（引用型·命令型）/ Run Session。
 // Git 图谱（Git Tab）的域模型与 API 在 ./git.ts，经 GitAPI 并入 RunAPI。
 
 import type { AppShortcut } from './app-shortcut'
@@ -184,22 +184,22 @@ export interface AppPrefs {
   dataPageSize: number
   /** 压缩窗口的勾选（记住上次的选择，全局；docs/prd/compress.md） */
   compressOptions: CompressOptions
-  /** 记住窗口和面板布局：开着时窗口几何与面板尺寸落盘、重启恢复（docs/prd/resizable-panels.md） */
+  /** 记住窗口和面板布局：开着时窗口几何与面板尺寸落盘、重启恢复（docs/prd/workspace.md） */
   rememberLayout: boolean
   /** 闲置后断开 WSL：一个发行版的 WSL 项目都不在用满这么多分钟即断开，null 为从不（仅 win32 生效，docs/prd/wsl-project.md） */
   wslIdleMinutes: WslIdleMinutes
-  /** 设置 → 快捷键里收起的分组（全局，记住上次的选择；docs/prd/settings-keymap.md） */
+  /** 设置 → 快捷键里收起的分组（全局，记住上次的选择；docs/prd/workspace.md） */
   collapsedShortcutGroups: AppShortcutGroupId[]
-  /** 从 GitHub 选仓库时填哪种地址（设置 → 账号；docs/prd/git-remote-github.md） */
+  /** 从 GitHub 选仓库时填哪种地址（设置 → 账号；docs/prd/git.md） */
   githubRepoProtocol: GitHubRepoProtocol
-  /** 启用编辑器标签页：Files 面板的 Editor Tab 与分栏（docs/prd/files-editor-tabs.md）；关着时一次只开一个文件 */
+  /** 启用编辑器标签页：Files 面板的 Editor Tab 与分栏（docs/prd/files.md）；关着时一次只开一个文件 */
   filesEditorTabs: boolean
 }
 
 export const WINDOWS_SHELLS: readonly WindowsShell[] = ['git-bash', 'powershell', 'cmd']
 
 /**
- * shell 默认 Git Bash，探测不到时运行时回退 PowerShell（见 ADR-0022）；主题默认深色；自动获取默认开；
+ * shell 默认 Git Bash，探测不到时运行时回退 PowerShell（见 docs/prd/runner.md）；主题默认深色；自动获取默认开；
  * 数据源表格每页 500 行；压缩窗口的勾选见 DEFAULT_COMPRESS_OPTIONS；记住窗口和面板布局默认开；
  * 闲置 15 分钟后断开 WSL；快捷键分组全部展开；从 GitHub 选仓库时填 HTTPS 地址；Files 一次只开一个文件。
  */
@@ -261,7 +261,7 @@ export interface CommandRunConfig {
 }
 
 /**
- * 命令型（服务器上）：属于某台 Server 的命令型配置，经内置连接在服务器上执行（ADR-0041）。
+ * 命令型（服务器上）：属于某台 Server 的命令型配置，经内置连接在服务器上执行（ADR-0027）。
  * 字段同命令型，只是工作目录是服务器上的目录（缺省即登录后的目录），环境变量在服务器端导出。
  */
 export interface RemoteRunConfig {
@@ -276,7 +276,7 @@ export interface RemoteRunConfig {
 }
 
 /**
- * 命令型（数据源上）：属于某个 Data Source，内容是一段 SQL（Redis 为一行一条命令），在它的某个库上执行（ADR-0044）。
+ * 命令型（数据源上）：属于某个 Data Source，内容是一段 SQL（Redis 为一行一条命令），在它的某个库上执行（ADR-0030）。
  * 数据源改了类型时配置原样保留，运行时按当前类型执行。
  */
 export interface DataSourceRunConfig {
@@ -305,13 +305,13 @@ export type EditableRunConfigInput =
 /** 落盘的持久化状态（存于 electron-store 的 JSON）。 */
 export interface PersistedState {
   projects: Project[]
-  /** 已登记的服务器（ADR-0038） */
+  /** 已登记的服务器（ADR-0027） */
   servers: Server[]
   /** 记住的服务器密码：键 = 服务器 id，值 = safeStorage 密文的 base64（不下发渲染端） */
   serverSecrets: Record<string, string>
-  /** 记住的私钥口令：键 = 私钥文件的绝对路径，值同 serverSecrets（ADR-0041） */
+  /** 记住的私钥口令：键 = 私钥文件的绝对路径，值同 serverSecrets（ADR-0027） */
   keyPassphrases: Record<string, string>
-  /** 已登记的数据源（ADR-0043） */
+  /** 已登记的数据源（ADR-0029） */
   dataSources: DataSource[]
   /** 记住的数据源密码：键 = 数据源 id，值同 serverSecrets（不下发渲染端） */
   dataSourceSecrets: Record<string, string>
@@ -347,7 +347,7 @@ export interface PersistedState {
   gitUi: Record<string, GitUiState>
   /** 跨项目 git 视图偏好（查找选项、「不再提示」标记） */
   gitViewPrefs: GitViewPrefs
-  /** 登录的 GitHub 账号：登录名 + 凭证的 safeStorage 密文 base64（不下发渲染端；ADR-0054）；未登录为 null */
+  /** 登录的 GitHub 账号：登录名 + 凭证的 safeStorage 密文 base64（不下发渲染端；ADR-0038）；未登录为 null */
   githubAccount: { login: string; token: string } | null
   /** 左树项目列表排序偏好 */
   projectSortPrefs: ProjectSortPrefs
@@ -370,7 +370,7 @@ export interface ProjectNode {
   discovered: DiscoveredScript[]
   configs: RunConfig[]
   /**
-   * 该项目是链接工作树时，其主工作树目录（左树角标用；术语见 CONTEXT.md「Worktree」）；
+   * 该项目是链接工作树时，其主工作树目录（左树角标用；术语见 GLOSSARY.md「Worktree」）；
    * 主工作树 / 非仓库 / 主进程尚未解析 gitdir 时为 null
    */
   worktreeOf: string | null
@@ -408,7 +408,7 @@ export type SessionStatus = 'running' | 'exited' | 'failed'
 
 /**
  * 运行目标：一条探测脚本，或一条已保存配置。params 只有本机、服务器上的配置才带：渲染端问好的参数值，主进程换进
- * 配置再执行（ADR-0048）。dataSource 只有数据源上的配置才带：要执行的语句由渲染端换好参数、切好交来（见
+ * 配置再执行（ADR-0034）。dataSource 只有数据源上的配置才带：要执行的语句由渲染端换好参数、切好交来（见
  * DataSourceRunInput），所以这类配置只能由渲染端发起运行。
  */
 export type RunTarget =
@@ -447,7 +447,7 @@ export interface SessionBufferSnapshot {
   rows: number
 }
 
-/** 一个活跃 Terminal / SSH Terminal 的最小信息，供渲染端重建其 Tab（术语见 CONTEXT.md）。 */
+/** 一个活跃 Terminal / SSH Terminal 的最小信息，供渲染端重建其 Tab（术语见 GLOSSARY.md）。 */
 export interface TerminalInfo {
   /** 会话唯一键（`terminal:<uuid>` / `ssh:<uuid>`），与 Run Session 共用同一套输出/输入/缓冲通道 */
   key: string
@@ -500,7 +500,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
   /** 「记住密码」为什么不可用（没有可用的系统钥匙串）；可用时为 null。服务器与数据源的对话框共用 */
   getPasswordUnavailableReason(): Promise<string | null>
 
-  // —— 数据源（Data Source，ADR-0043） ——
+  // —— 数据源（Data Source，ADR-0029） ——
   getDataSources(): Promise<DataSourceNode[]>
   /** 主进程改了数据源列表（如连接时记住或忘掉密码）时推送 */
   onDataSourcesChanged(cb: (dataSources: DataSourceNode[]) => void): () => void
@@ -676,7 +676,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
     file: string
   ): Promise<ExportResult>
 
-  // —— 服务器（Server，ADR-0038） ——
+  // —— 服务器（Server，ADR-0027） ——
   getServers(): Promise<ServerNode[]>
   /** `~/.ssh/config`（含 Include）里可直接连接的主机，连接信息按 `ssh -G` 解析 */
   listSshConfigHosts(): Promise<SshConfigHost[]>
@@ -708,7 +708,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
   disconnectServerStatus(serverId: string): Promise<void>
   /** 某台服务器的状态有变化（每帧一次） */
   onServerStatusChanged(cb: (event: ServerStatusEvent) => void): () => void
-  // —— 服务器文件（Server 的 Files Tab，ADR-0041） ——
+  // —— 服务器文件（Server 的 Files Tab，ADR-0027） ——
   /** 某台服务器文件连接的当前状态（Files Tab 挂载时取一次，之后靠推送） */
   getServerFilesState(serverId: string): Promise<ServerFilesState>
   /** 点「连接」/「重新连接」：建立文件连接 */
@@ -786,7 +786,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
   stop(key: string): Promise<void>
   writeStdin(key: string, data: string): void
   resize(key: string, cols: number, rows: number): void
-  /** 焦点进出终端（xterm）时上报：主进程据此把与 shell 冲突的快捷键让出去（见 ADR-0013） */
+  /** 焦点进出终端（xterm）时上报：主进程据此把与 shell 冲突的快捷键让出去（见 ADR-0009） */
   setTerminalFocused(focused: boolean): void
   /** 拉取某会话的屏幕快照（切换选择/刷新时回填控制台；含累计流长度用于去重） */
   getSessionBuffer(key: string): Promise<SessionBufferSnapshot>
@@ -816,7 +816,7 @@ export interface RunAPI extends GitAPI, GitHubAPI {
    * 提示按回车连接，已存在则原样返回。cwd：登录后进入服务器上的这个目录（不随壳持久化）。
    */
   openSshTerminal(ownerKey: string, serverId: string, key?: string, cwd?: string): Promise<string>
-  /** 读取工作台 UI 快照（ADR-0008） */
+  /** 读取工作台 UI 快照（ADR-0003） */
   getWorkspaceUi(): Promise<WorkspaceUiState>
   /** 整表覆写工作台 UI（渲染端为真相源，变更即写） */
   setWorkspaceUi(state: WorkspaceUiState): Promise<WorkspaceUiState>

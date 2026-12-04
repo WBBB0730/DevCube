@@ -9,7 +9,7 @@ import { openForwardCommand, shellQuote } from './cli-shim'
  * macOS Finder「快速操作」投影：往 ~/Library/Services 写一个 Automator 服务，移除即删整个 .workflow 目录。
  * 两种：「在 DevCube 中打开」只收文件夹（Info.plist NSServices 收 public.folder，「运行 Shell 脚本」`open -b <bundleId>`）；
  * 「用 DevCube 压缩」收文件与文件夹，把全部选中项编进一个 deep link 一次交给应用（docs/prd/compress.md）。
- * 不用 FinderSync 的取舍见 ADR-0025。
+ * 不用 FinderSync 的取舍见 ADR-0014。
  */
 
 export type QuickActionKind = 'open' | 'compress'

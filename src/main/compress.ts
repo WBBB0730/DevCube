@@ -1,6 +1,6 @@
 import { BrowserWindow, type WebContents } from 'electron'
 import { randomUUID } from 'node:crypto'
-// 用不带 asar 改装的原版 fs：读写的是用户的文件（ADR-0051）
+// 用不带 asar 改装的原版 fs：读写的是用户的文件（ADR-0035）
 import { promises as originalFs } from 'original-fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'

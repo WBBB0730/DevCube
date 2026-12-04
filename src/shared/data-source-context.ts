@@ -1,4 +1,4 @@
-// 控制台上下文（docs/prd/database.md「控制台上下文」、ADR-0046）：Data Source Tab 的控制台在哪个库上执行——PostgreSQL 为库与
+// 控制台上下文（docs/prd/database.md「控制台上下文」、ADR-0032）：Data Source Tab 的控制台在哪个库上执行——PostgreSQL 为库与
 // search_path（其中第一个存在的模式即不写前缀时用的模式），MySQL / MariaDB 为控制台所在的库，Redis 为库编号（键列表也列
 // 这个库的键）。
 // 以服务器实际状态为准：主进程在切换后、执行了改它的语句后回查并推送给界面；按 Tab 记住，重连、重启后重新应用。

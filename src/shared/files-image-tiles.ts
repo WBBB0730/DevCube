@@ -1,7 +1,7 @@
 /**
  * Files Tab 看图分档与瓦片金字塔（Tile Pyramid）描述。
  * 普通位图交给浏览器原生 `<img>` 流水线；超大位图由主进程用 sharp 切成 Deep Zoom 金字塔，
- * 渲染层用 OpenSeadragon 只取可见瓦片（见 ADR-0029）。
+ * 渲染层用 OpenSeadragon 只取可见瓦片（见 ADR-0018）。
  */
 
 /** 像素数超过此值，或任一边超过 Chromium 单张 GPU 纹理上限（16384），走瓦片金字塔。 */

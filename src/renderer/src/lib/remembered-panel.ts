@@ -1,4 +1,4 @@
-// 记住尺寸的可拖面板（docs/prd/resizable-panels.md、ADR-0053）：各尺寸的单位与限位、全局共享的尺寸
+// 记住尺寸的可拖面板（docs/prd/workspace.md、ADR-0037）：各尺寸的单位与限位、全局共享的尺寸
 // （主进程记一份，推给全部窗口），以及把它接到面板组 / 面板 / 分隔线上的 hook。
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react'
 import {

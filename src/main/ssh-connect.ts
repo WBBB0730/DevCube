@@ -1,4 +1,4 @@
-// 内置 SSH 连接（ADR-0041、docs/prd/ssh-connection.md）：配置交给系统 OpenSSH 解析（`ssh -G`），连接、认证、
+// 内置 SSH 连接（ADR-0027、docs/prd/server.md）：配置交给系统 OpenSSH 解析（`ssh -G`），连接、认证、
 // 主机密钥核对、跳板机、代理命令、直连由 DevCube 用 ssh2 完成，语义同 OpenSSH。
 
 import { execFile, spawn } from 'node:child_process'
@@ -93,7 +93,7 @@ export async function sshConfigOutput(
 
 export interface SshConnectOptions {
   target: ServerTarget
-  /** 绕开代理直连（ADR-0039）：只作用于目标本身；用户配置了跳板机、代理命令或绑定地址时不插手 */
+  /** 绕开代理直连（ADR-0026）：只作用于目标本身；用户配置了跳板机、代理命令或绑定地址时不插手 */
   direct: boolean
   /** 已登记的服务器（用于记住密码）；测试尚未保存的连接时为 null */
   serverId: string | null

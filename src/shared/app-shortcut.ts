@@ -17,11 +17,11 @@ export type AppShortcut =
   | { id: 'closeTab' }
   | { id: 'cycleTabNext' }
   | { id: 'cycleTabPrev' }
-  /** Files 的 Editor Tab（docs/prd/files-editor-tabs.md）：当前栏里上一个 / 下一个，向右分屏 */
+  /** Files 的 Editor Tab（docs/prd/files.md）：当前栏里上一个 / 下一个，向右分屏 */
   | { id: 'prevEditorTab' }
   | { id: 'nextEditorTab' }
   | { id: 'splitEditor' }
-  /** Files 的焦点在文件树与各栏正文之间轮转（docs/prd/files-tab.md「按键归属」） */
+  /** Files 的焦点在文件树与各栏正文之间轮转（docs/prd/files.md「按键归属」） */
   | { id: 'cycleFilesFocus' }
 
 /** 与 Electron `Input` / DOM KeyboardEvent 对齐的最小字段。 */

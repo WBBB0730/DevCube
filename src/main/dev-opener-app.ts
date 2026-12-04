@@ -9,7 +9,7 @@ import { FILES_OPEN_WITH_EXTS } from '../shared/files-kind'
 import { macHelperPath } from './default-opener'
 
 /**
- * Dev 身份的「文件打开方式」实体（docs/prd/file-preview-window.md）。
+ * Dev 身份的「文件打开方式」实体（docs/prd/system-integration.md）。
  * LaunchServices 只把**声明了文档类型**的应用列进「打开方式」，设默认对未声明的应用也静默无效；
  * dev 跑的 node_modules 里的 Electron.app 什么都没声明。于是同快速操作的思路：用系统自带的
  * `osacompile` 在 Dev 数据目录生成一个「DevCube Dev.app」AppleScript 小壳，Info.plist 声明「文件打开方式」各类文件，

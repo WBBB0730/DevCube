@@ -1,72 +1,43 @@
-# system-integration
+# 系统集成与平台适配
 
-**系统集成**
+## 问题
 
-## Problem Statement
+开发者日常在系统文件管理器、终端或 AI 编码工具里看到一个项目或文件时，希望直接顺手交给 DevCube 打开或压缩，而不是先切回主窗口再层层点选；同时 DevCube 需要覆盖 macOS、Windows 与 Linux 三大桌面平台，并在正式版与 Beta 并存时保持各系统入口互不抢注。
 
-DevCube 目前只能从自己的面板里添加 / 打开 **Project**（选择器、新建、拖拽）。日常工作流是反过来的：我正在 Finder / 资源管理器里看着一个文件夹、正在终端里 cd 在一个仓库里、正在 Codex 桌面端里开着一个会话——想把它丢进 DevCube 时，只能先切到 DevCube 再手动添加。DevCube 自己能「打开于」Claude / Codex / Cursor（ADR-0018），但别人打不开它。
+## 期望行为
 
-## Solution
+### External Open（外部唤起）
 
-让 DevCube 可以被系统与外部工具「带着一个目录路径唤起」（**External Open（外部唤起）**），并把入口铺到常用位置：
+- 命令行启动参数、deep link（`devcube://` / `devcube-beta://`，仅打包版注册）、macOS `open-file`/`open-url`、系统右键与「打开方式」统一汇聚到外部唤起层，按单实例转发给已运行的主实例（不存在的路径静默忽略）：
+  - **目录**：走「添加项目」语义——未登记则登记并选中滚入视口，已登记则直接聚焦选中。
+  - **文件**：按根路由打开或聚焦 **Preview Window**；冷启动仅带文件时不创建主窗口。
+  - **压缩**：带一组路径弹出独立压缩窗口，不聚焦主窗口；冷启动仅压缩且未打开主窗口时，最后一个压缩窗口关掉即退出应用。
+- 正式版、Beta 与开发版的系统入口按 **Release Edition** 分线命名与注册，并装互不覆盖。
 
-1. **外部唤起层**：单实例 + `devcube://` deep link（Beta 分线 `devcube-beta://`）+ macOS `open-file`/`open-url` + 启动参数路径。目录走「添加项目」语义（未登记则登记，已登记则聚焦选中），文件开 **Preview Window**，压缩开压缩窗口。
-2. **macOS Finder**：设置里一键安装「快速操作」——右键文件夹 → 快速操作 → 「在 DevCube 中打开」。
-3. **Windows 资源管理器**：设置里一键添加右键菜单（文件夹与目录空白处）——「在 DevCube 中打开」。
-4. **Linux**：desktop entry 声明 `inode/directory`，出现在文件管理器「用其他应用打开」。
-5. **Codex 桌面端（ChatGPT）**：设置里一键注册到 Codex 用户级配置，Codex 的「打开方式」出现 DevCube。
-6. **命令行（macOS）**：设置里一键安装 `devcube` 命令到 `/usr/local/bin`，终端里 `devcube <路径>` 直接打开。
+### 系统入口与设置页
 
-## User Stories
+- 设置 → 系统集成实时探测并按当前平台平铺展示可用入口（不持久化状态，支持一键安装与移除）：
+  - **macOS**：Finder 快速操作「在 DevCube 中打开」与「用 DevCube 压缩」、`/usr/local/bin` 命令行工具 `devcube`（目录不可写时提权安装）、Codex 桌面端「打开方式」（仅检测到 Codex 或曾写入过时显示，外科手术式仅增删自家配置块，原文件有语法错时拒绝修改）。
+  - **Windows**：资源管理器文件夹及目录空白处右键「在 DevCube 中打开」、文件与文件夹右键「用 DevCube 压缩」（Windows 11 在「显示更多选项」）、Codex 桌面端「打开方式」；NSIS 真卸载（非覆盖更新）时兜底清理注册表项。
+  - **Linux**：设置页仅展示「文件打开方式」；deb 安装包自带 `/usr/bin` 命令行入口并通过 desktop entry 声明目录与协议入口，出现在文件管理器「用其他应用打开」。
 
-1. 作为用户，我想在 Finder 里右键一个文件夹经快速操作打开 DevCube，以便不用切换应用手动添加项目。
-2. 作为用户，我想在 Windows 资源管理器里右键文件夹（或目录空白处）打开 DevCube，以便与 macOS 同样顺手。
-3. 作为用户，我想在 Linux 文件管理器「用其他应用打开」里看到 DevCube，以便主流发行版也有入口。
-4. 作为用户，我想在 Codex 桌面端的「打开方式」里看到 DevCube，以便从 AI 会话一键跳回项目面板。
-5. 作为用户，我想在 macOS 终端里敲 `devcube .` 打开当前目录，以便在 Claude Code / Codex CLI 会话里快速把项目丢进 DevCube。
-6. 作为用户，我想任何外部入口打开一个已登记的项目时只是聚焦选中它，以便不产生重复登记。
-7. 作为用户，我想外部打开一个未登记的目录时它被登记并选中（同手动添加），以便入口之间行为一致。
-8. 作为用户，我想 DevCube 未运行时从外部入口打开也能启动并直达该项目，以便入口不依赖应用常驻。
-9. 作为用户，我想 DevCube 已运行（含 Windows 托盘隐藏）时外部打开会把窗口带到前台，以便不用自己找窗口。
-10. 作为用户，我想脚本或其他工具能用 `devcube://open?path=…` 唤起 DevCube，以便自动化集成。
-11. 作为用户，我想 Stable 与 Beta 各自有独立的协议与入口名（DevCube / DevCube Beta），以便双装互不抢注（对齐 Release Edition 隔离）。
-12. 作为用户，我想这些系统入口都在设置「系统集成」里显式开关，以便自主决定装什么、随时移除。
-13. 作为用户，我想未检测到 Codex 桌面端时设置里不出现该行，以便只看到实际可用的入口；若已经注册过、只是后来卸了 Codex，该行仍在，以便我能移除。
-14. 作为用户，我想注册 Codex 时只增删 DevCube 自己的 handler 条目，以便我 config.toml 里的其他内容与注释原样保留。
-15. 作为用户，我想 config.toml 本身有语法错误时 DevCube 拒绝修改并提示，以便不被工具改坏配置。
-16. 作为用户，我想卸载 DevCube（Windows 卸载器）时右键菜单一并清理，以便不留垃圾注册表项。
-17. 作为用户，我想传入的路径不存在时被静默忽略，以便入口对脏输入稳健。
+### 文件打开方式
 
-## Implementation Decisions
+- 设置 → 系统集成提供「文件打开方式」，下分**图片（含 SVG）、PDF、PPT、Excel（含 CSV/TSV）、音频、视频、文本（代码/Markdown/配置等，不含 HTML 与点文件名）**七个子项各自独立设为默认（完整扩展名放行内信息图标悬停，不铺满界面）。已是默认时显示带勾「默认」，未设默认时显示「设置」。
+- **绝不因安装篡改用户已选好的默认程序**：
+  - **macOS**：安装后作为候选出现在 Finder「打开方式」列表（系统不认识的动态扩展名可能由系统自行选为默认属平台常规行为）；点「设置」通过随包小助手一键设为默认。
+  - **Windows**：安装版首次启动（便携版/开发版在点「设置」时）登记为系统候选，点「设置」后跳系统「默认应用」页由用户确认。
+  - **Linux**：安装包不声明任何文件类型，避免在桌面未设默认时意外接管文件；点「设置」经 `xdg-mime` 写用户级默认。
 
-- **外部唤起层**（一切入口的汇聚点）：
-  - 单实例锁：第二实例把 argv 转发给主实例后立即退出；主实例恢复 / 聚焦窗口（Windows 托盘隐藏态先 show）。
-  - deep link：scheme 按 Release Edition 分线（`devcube` / `devcube-beta`），格式仅认 `<scheme>://open?path=<绝对路径>` 与 `<scheme>://compress?path=<绝对路径>&path=…`；macOS 由打包时写进 Info.plist，Windows 运行时注册，都只在打包后注册（Dev 不注册，避免抢注已安装版本）。
-  - macOS `open-file` 事件承接 Finder 快速操作、「打开方式」与 `open -b <bundleId> <路径>`；按 stat 分流——目录 → 项目语义，文件 → Preview Window（见 `file-preview-window.md`）。
-  - 启动参数：跳过 flag，取存在的目录或文件参数（相对路径按第二实例工作目录解析）；带 `--compress`（或 `--compress-list=<清单文件>`）时，路径合成一个压缩请求。
-  - 冷启动时项目在渲染层加载前登记，并把当前项目预置为该路径，随首屏快照带出；运行中则推送事件，渲染端复用「添加项目后的统一收尾」（选中 + 滚入视口）。
-- **macOS 快速操作**：生成只收文件夹、执行 `open -b <bundleId> "$@"` 的 `.workflow` 写入 `~/Library/Services`；移除即删目录。不用 FinderSync（见 ADR-0025）。
-- **Windows 右键菜单**：HKCU 下文件夹与目录空白处各一个 shell 键（command 指当前 exe；便携版指便携 exe 本身，而不是运行时解压到临时目录、退出即删的那份），由设置开关经 `reg.exe` 增删——单一机制同时覆盖 NSIS 与 portable，安装器不重复写；NSIS 真卸载（非更新）时兜底清理。
-- **Codex Open In**：外科手术式编辑 `~/.codex/config.toml`——只按表头增删 `[desktop.custom_file_handlers.<name>]` 自己的块，其余字节不动；写盘前用 TOML 解析器校验结果，原文件已损坏或编辑后不合法则拒绝写入。macOS 的 command 用 `/usr/bin/open -b <bundleId>`（无需 CLI 前置），Windows 用当前 exe 绝对路径。
-- **macOS CLI**：在应用数据目录下生成一行式脚本（经 `open -b <bundleId>` 唤起，与应用安装位置解耦），软链到 `/usr/local/bin/<name>`；目录不可写时经 @vscode/sudo-prompt 提权执行（VS Code 同款做法）。
-- **Linux**：electron-builder `linux.mimeTypes` 声明 `inode/directory`；deb 自带 `/usr/bin` 符号链接即 CLI，无需额外实现。GNOME 给文件夹指定了默认的文件管理器，DevCube 只是候选（Ubuntu 24.04 实测）；其他桌面未验证。
-- **设置「系统集成」**：设置弹层新增栏目；各行 = 名称 + 说明 + 安装/移除按钮；状态全部实时探测（文件 / 注册表 / TOML），不落盘持久化。Codex 行仅在检测到桌面端、或已写入 handler 时列出。
-- **Dev 身份**：未打包时各入口以「DevCube Dev」（name `devcube-dev`）独立分线注册，与正式 / Beta 并行不抢注——macOS 经 `open -a <electron App 路径>` 唤起（正在运行的 dev 实例收 open-file；未运行则仅拉起空 Electron），Windows 以 electron.exe + 项目入口启动。deep link 协议仍仅打包注册。
-- 所有涉及元数据集中于 Release Edition（appId / productName / name），打开类入口的文案统一「在 <ProductName> 中打开」。
+### 三端平台约定与 Linux 适配
 
-## Testing Decisions
+- **窗口与托盘**：macOS 关主窗口不退出（驻留 Dock，仅开预览窗口时可经窗口菜单或 Dock 右键「打开主窗口」）；Windows 关主窗口隐藏到系统托盘（托盘左键/双击或菜单恢复，真正退出走托盘「退出」），预览窗口和压缩窗口关窗即销毁；Linux 关主窗口即退出、不驻留托盘。
+- **应用菜单与语言**：生产环境 Windows/Linux 无窗口菜单栏，macOS 只保留精简中文菜单；全平台应用界面与 Chromium 内置文案统一锁定为简体中文。
+- **Linux 适配基准**：以 Ubuntu LTS 的 GNOME（Wayland）会话为验收基准，提供 x64 的 `deb` 与 `AppImage` 两种包，补齐多尺寸桌面图标集、自适应顶栏系统按钮留白，并从系统账户兜底解析登录 shell。未解锁系统密钥环的 Linux 桌面首次访问密码存储时交由系统弹解锁框，取消后「记住密码」与 GitHub 登录按不可用处理。
 
-只测外部行为可见的纯函数层，IO 经依赖注入隔离：deep link 与启动参数解析（脏输入 / 相对路径 / flag 混杂）；Codex TOML 块的增删（保注释与无关内容、重复注册幂等、原文件损坏拒改、Windows 路径转义）；各投影生成器产物包含关键要素（bundle id / exe 路径 / 菜单文案）。不为 Electron 事件挂接与真实注册表 / 文件系统写 e2e。
+## 不做什么
 
-## Out of Scope
-
-- Claude 桌面端的 Open In 菜单（硬编码名单，无注册机制，已实证）。
-- macOS FinderSync 一级右键菜单（Apple 定位为同步类应用专用，且有目录与并装限制，见 ADR-0025）。
-- Windows 11 新版一级右键菜单（所需的稀疏包要签名，Windows 包签名前不做，见 ADR-0049）。
-- Windows / Linux 的 CLI 安装（Windows 改用户 PATH 风险大且无成熟库；Linux deb 已自带，AppImage / snap 用户自理）。
-- 全局「复制路径」类与产品无关的系统工具。
-- 打开文件（非目录）语义已由 `file-preview-window.md` 承接：文件 → **Preview Window**，目录语义不变。
-
-## Further Notes
-
-Codex 桌面端（随 ChatGPT 分发）的 `desktop.custom_file_handlers` 见官方 Advanced Configuration 文档；改动 config.toml 后需重启 Codex 生效，设置行内注明。两处文档没写、实测得出的行为：`icon` 实为必填（缺失时整个键被丢弃，日志 `Dropping invalid desktop setting`）；未设 `supports_ssh` 的 handler 只出现在本地会话的「打开方式」，云端任务会被过滤（DevCube 只开本地目录，语义正确）。
+- Claude 桌面端「打开方式」注册（对方名单硬编码无扩展接口）。
+- macOS FinderSync 一级右键菜单、Quick Look 插件；Windows 11 一级右键菜单（稀疏包要求签名）、Windows 伪造签名强改默认应用、自动修改 Windows 用户 `PATH`。
+- Linux 的 snap / Flatpak / rpm 包、ARM64 安装包、文件管理器右键打开/压缩入口、Linux 托盘驻留及 GNOME 之外桌面的逐项验收。
+- 按单个扩展名细粒度设默认，或为无扩展名/点开头文件设系统默认打开方式。

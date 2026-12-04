@@ -1,4 +1,4 @@
-// 运行配置的参数 `${{…}}` 的自动补全（docs/prd/run-config-params.md）：照代码编辑器补括号的通行规则（CodeMirror 的
+// 运行配置的参数 `${{…}}` 的自动补全（docs/prd/runner.md）：照代码编辑器补括号的通行规则（CodeMirror 的
 // closeBrackets），输入 `${{` 时补上 `}}`、光标停在中间；在参数里输入 `}` 时跳过光标后已有的 `}`；刚补完、中间还空着
 // 时按退格，连同补上的 `}}` 一起删掉。规则写成纯函数，命令配置的输入框（onParamInputKeyDown）与数据源上的配置的
 // 编辑器（paramAutoClose）共用。

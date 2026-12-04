@@ -1,4 +1,4 @@
-// 数据源上的配置的一次运行（docs/prd/database.md「运行配置」，ADR-0044）：渲染端交来的运行输入、主进程持有的结果，
+// 数据源上的配置的一次运行（docs/prd/database.md「运行配置」，ADR-0030）：渲染端交来的运行输入、主进程持有的结果，
 // 以及据此得出的连接目标与结束状态。参数见 run-params。
 
 import type { DataSourceConnectPassword, DataSourceTarget } from './data-source'

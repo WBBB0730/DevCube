@@ -180,7 +180,7 @@ export function setDataSources(dataSources: DataSource[]): void {
   store.set('dataSources', dataSources)
 }
 
-/** 登录的 GitHub 账号：登录名 + 凭证密文（同 getServerSecret，ADR-0054）；未登录为 null。 */
+/** 登录的 GitHub 账号：登录名 + 凭证密文（同 getServerSecret，ADR-0038）；未登录为 null。 */
 export function getGitHubAccountRecord(): PersistedState['githubAccount'] {
   return store.get('githubAccount') ?? null
 }

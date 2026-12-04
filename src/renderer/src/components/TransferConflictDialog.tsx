@@ -1,6 +1,6 @@
 // 同名询问：选「替换」或「跳过」；一次处理不止一项时可勾「对其余同名项同样处理」。
-// 两处用：传输（docs/prd/server-files.md：上传时服务器上、或下载文件夹时本机上已有同名文件）与
-// 文件树的移动 / 复制（docs/prd/files-tree-move-copy.md「同名」）。
+// 两处用：传输（docs/prd/server.md：上传时服务器上、或下载文件夹时本机上已有同名文件）与
+// 文件树的移动 / 复制（docs/prd/files.md「同名」）。
 // 叠在别的弹窗上时 Esc 只作「跳过」这一次回答（同 SSH 提问弹窗）；点遮罩不收口。
 import { useState } from 'react'
 import { CHOICE_ROW, Checkbox } from '@renderer/components/ui/checkbox'

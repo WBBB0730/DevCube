@@ -689,7 +689,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
     return treeSnapshot()
   })
 
-  // —— 数据源（Data Source，ADR-0043） ——
+  // —— 数据源（Data Source，ADR-0029） ——
   ipcMain.handle(IPC.dataSourcesGet, () => listDataSourceNodes())
   ipcMain.handle(IPC.dataSourceAdd, (_e, input: DataSourceInput): DataSourceAddResult => ({
     focusId: addDataSource(input),
@@ -881,7 +881,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
     catalogLayers: (event) => broadcast(IPC.dataSourceCatalogLayersChanged, event)
   })
 
-  // —— 服务器（Server，ADR-0038） ——
+  // —— 服务器（Server，ADR-0027） ——
   ipcMain.handle(IPC.serversGet, () => listServerNodes())
   ipcMain.handle(IPC.serverSshConfigHosts, () => listSshConfigHosts())
   ipcMain.handle(IPC.serverAdd, (_e, inputs: ServerInput[]): ServerAddResult => {
@@ -925,7 +925,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   )
   setServerStatusSink((event) => liveMainWindow()?.webContents.send(IPC.serverStatusChanged, event))
 
-  // —— 服务器文件（Server 的 Files Tab，ADR-0041） ——
+  // —— 服务器文件（Server 的 Files Tab，ADR-0027） ——
   ipcMain.handle(IPC.serverFilesGet, (_e, serverId: string) => getServerFilesState(serverId))
   ipcMain.handle(IPC.serverFilesConnect, (_e, serverId: string) => connectServerFiles(serverId))
   ipcMain.handle(IPC.serverFilesDisconnect, (_e, serverId: string) =>
@@ -1114,10 +1114,10 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   // 用户关闭 Tab（Run Session / Terminal 通用）：温和停止 + 弃会话 + 通知渲染端移除 Tab。
   ipcMain.handle(IPC.sessionClose, (_e, key: string) => closeSession(key))
   ipcMain.handle(IPC.terminals, () => getTerminals())
-  // 焦点进出终端：应用快捷键据此让出与 shell 冲突的键（见 app-shortcuts / ADR-0013）。
+  // 焦点进出终端：应用快捷键据此让出与 shell 冲突的键（见 app-shortcuts / ADR-0009）。
   ipcMain.on(IPC.terminalFocus, (e, focused: boolean) => setTerminalFocused(e.sender, focused))
 
-  // —— 工作台 UI（ADR-0008） ——
+  // —— 工作台 UI（ADR-0003） ——
   // —— WSL 项目的连接（docs/prd/wsl-project.md） ——
   ipcMain.handle(IPC.wslStateGet, (_e, distro: unknown) =>
     typeof distro === 'string' ? getWslState(distro) : { status: 'disconnected' }
@@ -1360,7 +1360,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   )
 
   // —— Git 图谱 ——
-  // 项目里的仓库（docs/prd/git-nested-repos.md）：清单按项目缓存，变化时推 git:repos-changed
+  // 项目里的仓库（docs/prd/git.md）：清单按项目缓存，变化时推 git:repos-changed
   // 渲染端要清单（选中项目、打开它的 Git / 文件页）：第一次时完整发现，找到的嵌套仓库接进监听
   ipcMain.handle(IPC.gitRepos, async (_e, projectPath: string) => {
     const firstTime = !isFullyDiscovered(projectPath)
@@ -1437,7 +1437,7 @@ export function registerIpcHandlers(createMainWindow: () => BrowserWindow): void
   ipcMain.handle(IPC.gitViewPrefsGet, () => getGitViewPrefs())
   ipcMain.handle(IPC.gitViewPrefsSet, (_e, patch: Partial<GitViewPrefs>) => setGitViewPrefs(patch))
 
-  // —— GitHub 账号与提交检查（ADR-0054） ——
+  // —— GitHub 账号与提交检查（ADR-0038） ——
   ipcMain.handle(IPC.githubAccountGet, () => getGitHubAccount())
   // 设备授权的代码只推给发起登录的窗口（设置弹窗所在的那一个）
   ipcMain.handle(IPC.githubLogin, (e) =>

@@ -1,5 +1,5 @@
 import type { Stats } from 'node:fs'
-// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0051）
+// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0035）
 import { promises as originalFs } from 'original-fs'
 import { basename, join, relative } from 'node:path'
 import {
@@ -22,7 +22,7 @@ import { toSlashPath } from './sys-path'
  * 自己遍历、不跟随符号链接；「被 Git 忽略」交给 git 自己判定——仓库里的内容用
  * `git ls-files --cached --others --exclude-standard` 列出（已跟踪的加上未跟踪且没被忽略的，即 Git 眼中的项目），
  * 嵌套 .gitignore、全局排除、info/exclude、「已跟踪的文件不算忽略」都与 Git 一致。
- * 不用 ripgrep 文件索引（ADR-0027）：它顺着符号链接列出链接后面的文件（ADR-0059），这里要存链接本身；它也不列空文件夹，
+ * 不用 ripgrep 文件索引（ADR-0016）：它顺着符号链接列出链接后面的文件（ADR-0043），这里要存链接本身；它也不列空文件夹，
  * 不区分已跟踪的文件。
  * `.git` 与 Mac 专属文件只做标记，勾选变化时在内存里过滤，不必重新扫盘。
  */
@@ -343,7 +343,7 @@ export async function scanCompressItems(
     }
 
     // 空文件夹：git 不列目录。从已列出内容的目录（含 dir 本身）往下找没列到的子目录，交给
-    // `git check-ignore` 判定（-z 只能配合 --stdin，ADR-0009）：没被忽略的是空文件夹（或只剩空文件夹、
+    // `git check-ignore` 判定（-z 只能配合 --stdin）：没被忽略的是空文件夹（或只剩空文件夹、
     // 被忽略的文件），补上并继续往下找；被忽略的整支跳过，不进去遍历。按层批量判定。
     // 嵌套仓库不进去找：它的空文件夹由它自己那一轮补上；子模块里的路径交给 check-ignore 会直接报错。
     // 多选时只在所选条目里面找：跨子文件夹多选时为补路径加上的上层目录里，还有没选的内容

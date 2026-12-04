@@ -1,4 +1,4 @@
-// 文件名索引集成测试：spawn 真实 rg 打临时目录，验证顺着符号链接列（ADR-0059）。
+// 文件名索引集成测试：spawn 真实 rg 打临时目录，验证顺着符号链接列（ADR-0043）。
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

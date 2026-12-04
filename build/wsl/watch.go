@@ -23,7 +23,7 @@ type watchEvent struct {
 const watchBatchDelay = 50 * time.Millisecond
 
 // dirWatch 是一个目录的递归监听（inotify 不能递归：逐个目录加监听，新建的目录随后补上）。
-// 不按名字跳过任何目录——是否刷新由主进程按路径分类决定（ADR-0021 同款，不硬编码生态目录）。
+// 不按名字跳过任何目录——是否刷新由主进程按路径分类决定（ADR-0007 同款，不硬编码生态目录）。
 type dirWatch struct {
 	w       *fsnotify.Watcher
 	onBatch func([]watchEvent)

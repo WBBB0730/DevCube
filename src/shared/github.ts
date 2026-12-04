@@ -1,6 +1,6 @@
-// GitHub 账号、提交检查与仓库（docs/prd/github-checks.md、docs/prd/git-remote-github.md）—— main / preload / renderer
-// 三端共享的类型与 IPC 契约。只认 github.com 上的仓库；登录走 OAuth 设备授权，凭证只留在主进程（ADR-0054）。
-// 术语见 CONTEXT.md（Check）。
+// GitHub 账号、提交检查与仓库（docs/prd/git.md）—— main / preload / renderer
+// 三端共享的类型与 IPC 契约。只认 github.com 上的仓库；登录走 OAuth 设备授权，凭证只留在主进程（ADR-0038）。
+// 术语见 GLOSSARY.md（Check）。
 
 /** 已登录的 GitHub 账号（渲染端只拿得到登录名，凭证不出主进程）。 */
 export interface GitHubAccount {
@@ -40,7 +40,7 @@ export type GitHubLoginResult =
   | { status: 'cancelled' }
   | { status: 'error'; message: string }
 
-// —— 仓库（docs/prd/git-remote-github.md） ——
+// —— 仓库（docs/prd/git.md） ——
 
 /** 从 GitHub 选仓库时填哪种地址（设置 → 账号，全局记住）。 */
 export type GitHubRepoProtocol = 'https' | 'ssh'

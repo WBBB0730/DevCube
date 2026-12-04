@@ -1,4 +1,4 @@
-// Files 面板每栏最上面的 Editor Tab 行（docs/prd/files-editor-tabs.md、DESIGN.md「Editor Tab 与分栏」）：
+// Files 面板每栏最上面的 Editor Tab 行（docs/prd/files.md、DESIGN.md「Editor Tab 与分栏」）：
 // 外观与行为同项目 Tab 栏（共用 ui/tab-strip），字号与图标低一档；临时 Tab 斜体；服务器上未保存的在 × 的位置显示圆点。
 // 拖动按 dnd-kit 多列表互拖的做法（两栏的 Tab 行共用一个 EditorTabsDnd）：跟手的是浮层（DragOverlay，不被 Tab 行的
 // 横向滚动裁掉、也不撑大滚动范围），仅水平、钳制在指针所在那一栏的 Tab 范围里，原位留占位；指针进了另一栏，

@@ -1,5 +1,5 @@
 /**
- * Windows「文件打开方式」注册表投影（docs/prd/file-preview-window.md、ADR-0031）。
+ * Windows「文件打开方式」注册表投影（docs/prd/system-integration.md、ADR-0020）。
  * Win8 起默认程序选择由系统用用户级签名锁住，程序不可改；正规路线是把应用注册为候选
  * （各扩展名 OpenWithProgids + HKCU\Software\<App>\Capabilities + RegisteredApplications），
  * 再由用户在系统「默认应用」页点选。安装包不写这些（electron-builder 的文件关联会顺手改掉默认），

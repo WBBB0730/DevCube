@@ -1,5 +1,5 @@
 import { shell } from 'electron'
-// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0051）
+// 用户的文件用不带 asar 改装的原版 fs：Electron 改装过的 fs 会把 .asar 文件当成文件夹往里读（ADR-0035）
 import { promises as fs } from 'original-fs'
 import path from 'node:path'
 import { detectAv } from '@file-type/av'
@@ -104,9 +104,9 @@ export async function listDir(projectPath: string, dirPath: string): Promise<Fil
   const logical = within(projectPath, dirPath || '.')
   const sys = toSysPath(logical)
   // 类型随列目录一并取回（同 VS Code），不逐项 lstat：WSL 里的目录经文件共享访问，逐项查询要排队往返上千次。
-  // 只有符号链接再查一次目标（docs/prd/symlinks.md）
+  // 只有符号链接再查一次目标（docs/prd/files.md）
   const dirents = await fs.readdir(sys, { withFileTypes: true })
-  // 经符号链接列到监听范围以外时另起监听，树上展开着的链接文件夹也跟得上变化（ADR-0059）
+  // 经符号链接列到监听范围以外时另起监听，树上展开着的链接文件夹也跟得上变化（ADR-0043）
   noteListedDir(projectPath, sys)
   const shown = dirents.filter((dirent) => !isIdeIgnoredEntryName(dirent.name))
   // 有链接才取根的真实路径：根经过链接时，在根下的指向换回根的写法
@@ -133,7 +133,7 @@ function toRepoRel(repoRootLogical: string, logical: string): string {
 }
 
 /**
- * 树顶过滤：从文件名索引（rg --files 枚举 + 内存匹配，ADR-0027）构建过滤树。
+ * 树顶过滤：从文件名索引（rg --files 枚举 + 内存匹配，ADR-0016）构建过滤树。
  * 空查询返回空展开、仅根列举（调用方应短路不调）。
  */
 export async function filterFilesTreeQuery(
@@ -309,12 +309,12 @@ export function imagePyramidEntry(
 /**
  * 读取文件在 HEAD 的基线文本（编辑器 gutter diff 条纹的对比端），经 readCheckedOutBlob 取检出后的
  * 样子，与编辑器里磁盘上的文件同口径（如 LFS 文件取真实内容而非指针）。对比的是文件所在的仓库：
- * 从文件所在目录查仓库根，嵌套仓库里的文件取的就是嵌套仓库（docs/prd/git-nested-repos.md）。
+ * 从文件所在目录查仓库根，嵌套仓库里的文件取的就是嵌套仓库（docs/prd/git.md）。
  * 符号链接 / 非仓库 / HEAD 无此路径（未跟踪、未出生、重命名未提交）/ 读取失败 / 二进制 / 超限 → null（不显示条纹）。
  */
 export async function readHeadText(projectPath: string, filePath: string): Promise<string | null> {
   const logical = within(projectPath, filePath)
-  // 符号链接不显示条纹（同 VS Code、Zed，ADR-0059）：git 里存的是它指向的路径，编辑器里是目标的内容，比不到一起
+  // 符号链接不显示条纹（同 VS Code、Zed，ADR-0043）：git 里存的是它指向的路径，编辑器里是目标的内容，比不到一起
   if (await isSymlinkPath(toSysPath(logical))) return null
   const repoRootSys = await lookupRepoRoot(toSysPath(logicalParentPath(logical)))
   if (!repoRootSys) return null
@@ -414,7 +414,7 @@ async function entryExists(logical: string): Promise<boolean> {
 }
 
 /**
- * 移动与复制的落点（docs/prd/files-tree-move-copy.md）：目标处已有同名条目时，没说替换即交回渲染端去问，
+ * 移动与复制的落点（docs/prd/files.md）：目标处已有同名条目时，没说替换即交回渲染端去问，
  * 替换则原有条目先移到回收站（WSL 里直接删除）。
  */
 async function clearTarget(target: string, replace: boolean): Promise<boolean> {

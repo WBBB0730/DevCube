@@ -338,7 +338,7 @@ export function resolveOpInProgress(exists: boolean[]): GitOpInProgress | null {
 }
 
 /**
- * 五路 stdout 组装未提交三段列表（提交面板数据源，ADR-0006）：
+ * 五路 stdout 组装未提交三段列表（提交面板数据源，ADR-0005）：
  * 已暂存 = HEAD↔index（diff --cached）；未暂存 = index↔工作区（diff）+ status 的未跟踪文件；
  * 冲突（unmerged）= status 的冲突桶（diff 恒 --diff-filter=AMDRT，冲突记录只能从 status 取）。
  */
@@ -430,7 +430,7 @@ async function runGit(cwd: string, args: string[]): Promise<RunResult> {
   return { ok: true, stdout: result.stdout.toString('utf8') }
 }
 
-/** 工作区状态：未提交详情、与工作区比较、图谱的未提交计数共用一份（ADR-0056）。 */
+/** 工作区状态：未提交详情、与工作区比较、图谱的未提交计数共用一份（ADR-0040）。 */
 const statusReads = new WorkingTreeReads<RunResult>((result) => result.ok)
 
 function readStatus(root: string): Promise<RunResult> {
@@ -791,12 +791,12 @@ async function loadFileChanges(
 type UncommittedResult =
   { ok: true; uncommitted: GitUncommittedDetails } | { ok: false; error: string }
 
-/** 未提交详情：提交面板与 Files Tab 着色共用一份（ADR-0056）。 */
+/** 未提交详情：提交面板与 Files Tab 着色共用一份（ADR-0040）。 */
 const uncommittedReads = new WorkingTreeReads<UncommittedResult>((result) => result.ok)
 
 /**
- * 未提交两段列表（ADR-0006）：五路并行取素材——已暂存 name-status/numstat + 未暂存
- * name-status/numstat + 工作区状态。未跟踪文件不统计行数：git 不为它们提供 numstat（ADR-0056）。
+ * 未提交两段列表（ADR-0005）：五路并行取素材——已暂存 name-status/numstat + 未暂存
+ * name-status/numstat + 工作区状态。未跟踪文件不统计行数：git 不为它们提供 numstat（ADR-0040）。
  */
 async function loadUncommitted(root: string): Promise<UncommittedResult> {
   const [stagedNS, stagedNum, wtNS, wtNum, statusRes] = await Promise.all([
@@ -825,7 +825,7 @@ async function loadUncommitted(root: string): Promise<UncommittedResult> {
 
 /**
  * 详情四入口（data-read.md §7.6 表）：
- * commit（hasParents 决定 from=hash^）/ uncommitted（已暂存 + 未暂存两段并行合成，ADR-0006）/
+ * commit（hasParents 决定 from=hash^）/ uncommitted（已暂存 + 未暂存两段并行合成，ADR-0005）/
  * stash（第三父的未跟踪文件改标 U 追加）/ compare（to='*' 时与工作区比 + status）。
  */
 export async function getDetails(
@@ -918,7 +918,7 @@ export async function getFileDiff(
     newFilePath: request.newFilePath,
     type: request.type
   }
-  // 未跟踪的文件夹符号链接：--no-index 顺着它当文件夹读、对比不了，直接交回「没有差异可看」（ADR-0059）
+  // 未跟踪的文件夹符号链接：--no-index 顺着它当文件夹读、对比不了，直接交回「没有差异可看」（ADR-0043）
   if (
     request.type === 'U' &&
     request.toHash === UNCOMMITTED &&

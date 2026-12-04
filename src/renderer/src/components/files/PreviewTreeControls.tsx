@@ -1,4 +1,4 @@
-// Preview Window 专属的树顶栏控件（docs/prd/file-preview-window.md）：并入 Files 面板既有的树顶栏
+// Preview Window 专属的树顶栏控件（docs/prd/files-preview.md）：并入 Files 面板既有的树顶栏
 // （筛选框 + 全部展开 / 折叠 / 隐藏），不另起一行：右侧钮组最左「按类型筛选」下拉多选（非全选时点亮）。
 // 「上一级」在树空白区右键菜单（FilesTreeMenu），「添加为项目 / 转到项目」在窗口顶栏设置钮旁（PreviewWindow）。
 // 主窗口 Files Tab 没有这些。视觉见 DESIGN.md「Preview Window」。

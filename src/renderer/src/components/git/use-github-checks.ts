@@ -1,4 +1,4 @@
-// Git Tab 的 GitHub 提交检查（docs/prd/github-checks.md）：图谱检查汇总的查询时机，与提交详情里的各项检查。
+// Git Tab 的 GitHub 提交检查（docs/prd/git.md）：图谱检查汇总的查询时机，与提交详情里的各项检查。
 // 只在登录后、Git Tab 显示着时查；图谱的轮询只在前台（Tab 显示且窗口激活）进行。两处轮询都分挡：有变化即从
 // 5 秒一次重新开始，之后一直没变化就逐挡放慢到 30 秒（pollDelay）。挑哪些提交见 git-checks。
 

@@ -91,7 +91,7 @@ export function PasswordField({
   )
 }
 
-/** 「绕开代理直连」（ADR-0039）：只在 macOS / Windows 出现——Linux 上普通进程绕不开 TUN。 */
+/** 「绕开代理直连」（ADR-0026）：只在 macOS / Windows 出现——Linux 上普通进程绕不开 TUN。 */
 export function DirectField({
   checked,
   onChange

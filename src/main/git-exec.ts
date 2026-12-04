@@ -44,7 +44,7 @@ export interface GitExecResult {
  * GIT_EDITOR=true：会拉编辑器的命令（rebase/cherry-pick/revert --continue 等）
  * 直接零修改退出、git 用默认信息——应用内 git 永不交互，交互式变基走 Terminal 不经此处。
  * GIT_OPTIONAL_LOCKS=0：不做需要拿锁的顺带操作（如 status 顺手改写 index），免得读状态改动 .git、
- * 被项目监听当成变化再刷新一轮，也不与用户终端里的 git 抢锁；命令本身要做的事不受影响（ADR-0056）。
+ * 被项目监听当成变化再刷新一轮，也不与用户终端里的 git 抢锁；命令本身要做的事不受影响（ADR-0040）。
  */
 function gitEnv(shellEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return {
@@ -218,7 +218,7 @@ export function readCheckedOutBlob(cwd: string, spec: string): Promise<GitExecRe
 /** 一次流式 git 执行：进程已起，done 在结束时收口（永不 reject），cancel 可中途终止。 */
 export interface GitStreamRun {
   /**
-   * 取消：结束整棵进程树（ADR-0058）——git 会再起子进程（拉取的下载、推送前的钩子、子模块的克隆），
+   * 取消：结束整棵进程树（ADR-0042）——git 会再起子进程（拉取的下载、推送前的钩子、子模块的克隆），
    * 只结束最外层的 git 它们会照样跑完。posix 上整组收到 SIGTERM，各 git 进程照常做信号清理、删掉中途的产物
    */
   cancel: () => void
@@ -376,7 +376,7 @@ export function getErrorMessage(result: GitExecResult): string {
   return ''
 }
 
-// —— WSL 项目（ADR-0055、docs/prd/wsl-project.md）：仓库在 WSL 发行版里时，git 在那里执行 ——
+// —— WSL 项目（ADR-0039、docs/prd/wsl-project.md）：仓库在 WSL 发行版里时，git 在那里执行 ——
 
 /** 目录在 WSL 发行版里时的发行版名与 Linux 路径；否则（含未给目录）为 null。 */
 function wslTarget(cwd: string | undefined): { distro: string; path: string } | null {

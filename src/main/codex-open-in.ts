@@ -6,7 +6,7 @@ import { parse } from 'smol-toml'
 /**
  * Codex 桌面端（ChatGPT）「Open in」注册：外科手术式增删 `~/.codex/config.toml` 里
  * `[desktop.custom_file_handlers.<id>]` 自己的块——其余字节原样保留（含注释与格式），
- * 写盘前整体解析校验，绝不重写整个文件。取舍见 ADR-0025。
+ * 写盘前整体解析校验，绝不重写整个文件。取舍见 ADR-0014。
  */
 
 export type CodexHandlerSpec = {

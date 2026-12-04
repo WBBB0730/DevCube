@@ -1,4 +1,4 @@
-// 项目里的 Git 仓库（docs/prd/git-nested-repos.md，ADR-0060）：项目自己所在的仓库，加上项目里的嵌套仓库与子模块。
+// 项目里的 Git 仓库（docs/prd/git.md，ADR-0044）：项目自己所在的仓库，加上项目里的嵌套仓库与子模块。
 // - 项目自己所在的仓库：rev-parse 往上找；项目是上层仓库的子目录、却被那个仓库忽略时不认它（同 JetBrains）。
 // - 仓库里的嵌套仓库交给 git：`ls-files --others --exclude-standard` 里以 `/` 结尾的条目正是嵌套仓库（git 不进
 //   嵌套仓库，被忽略的不列）；子模块读 `.gitmodules`。两种都再经 rev-parse 确认是仓库根（子模块要已检出），

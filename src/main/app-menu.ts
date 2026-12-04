@@ -1,4 +1,4 @@
-// 应用菜单与 macOS Dock 菜单：模板按平台与是否开发分流（见 ADR-0019）。
+// 应用菜单与 macOS Dock 菜单：模板按平台与是否开发分流（见 ADR-0011）。
 import { app, Menu, type MenuItemConstructorOptions } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import {

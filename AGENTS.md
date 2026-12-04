@@ -2,123 +2,99 @@
 
 <!-- agdocs:begin -->
 
-## CONTEXT.md
+## 项目文档
 
-`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+下面这些文档由你自动读、自动维护，日常更新直接改就行，不用停下来问用户。
 
-Use its canonical terms, and avoid the listed aliases, wherever a domain concept appears in docs, tests, or implementation. Update it whenever a term is added, renamed, or clarified.
+- **开始任务前**：先读 `MEMORY.md`，再读这次任务会碰到的 `GLOSSARY.md`、`DESIGN.md`、相关 PRD 和 ADR。
+- **交付时保证文档同步**：方案敲定、落实改动时，把需要留存的新结论更新到对应文档，并改掉或删掉失效的旧内容；还在讨论、没定稿前不用改。
 
-**Format.**
+文档只用来说明背景和约定，不能替代你自己的工程判断。如果代码已经变了、旧前提不再成立，或者明显有更好的做法，按最优解来做，再修改或删掉过时的内容。
 
-```md
-# {Context Name}
+文档只记代码和 Git 里查不到的东西，不写文件路径、代码片段、具体实现，也不记已经做完的工作流水。同一条约定只写在一处最合适的文档里，其他文档需要时提一句即可，别来回抄。更新时优先覆盖和合并，过时或重复的直接删掉。
 
-{One or two sentence description of what this context is and why it exists.}
+### MEMORY.md
 
-## Language
+`MEMORY.md` 放跨会话、随仓库共享的项目记忆。属于其他文档的内容不放这里。每次开始任务前先读它，有持久变化时及时更新。
 
-**Order**:
-{A one or two sentence description of the term}
-_Avoid_: Purchase, transaction
-```
-
-**Rules.**
-
-- **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others as aliases to avoid.
-- **Flag conflicts explicitly.** If a term is used ambiguously, call it out in "Flagged ambiguities" with a clear resolution.
-- **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
-- **Show relationships.** Use bold term names and express cardinality where obvious.
-- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
-- **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
-- **Write an example dialogue.** A conversation between a dev and a domain expert that demonstrates how the terms interact naturally and clarifies boundaries between related concepts.
-
-## ADR (`docs/adr/0001-<slug>.md`)
-
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc. Create the directory lazily — only when the first ADR is needed. Scan `docs/adr/` for the highest existing number and increment by one. Read the ADRs touching an area before changing it, and add or update one when a qualifying decision changes.
-
-**When to write one.**
-
-An ADR records a decision that is costly to reverse. Skip everyday implementation choices. Write one when the choice is:
-
-1. **Consequential** — it constrains future work, shapes the architecture, or would be expensive to undo
-2. **Surprising without context** — a future reader will look at the code and wonder "why on earth did they do it this way?"
-
-If both apply, write the ADR. If only one applies, use judgment. If neither applies, skip it.
-
-**Optional.**
-
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`) — useful when decisions are revisited
-- **Alternatives considered** — useful when the rejected options are non-obvious
-
-## PRD (`docs/prd/<feature-slug>.md`)
-
-One PRD file per feature. Synthesize the PRD from the current conversation and codebase understanding — do NOT interview the user. Use the project's domain glossary vocabulary throughout, and respect any ADRs in the area you're touching. This repo keeps PRDs only: do not create issue or task files, and do not run a triage step, unless the user explicitly asks. Update the PRD when product scope, user flows, implementation decisions, or testing decisions change.
+**格式**
 
 ```md
-# <feature-slug>
+# 项目记忆
 
-**<Feature Name>**
-
-## Problem Statement
-
-The problem that the user is facing.
-
-## Solution
-
-The solution that the user is proposing.
-
-## User Stories
-
-How the user will interact with the feature.
-
-## Implementation Decisions
-
-Key decisions that the user has made about the feature.
-
-## Testing Decisions
-
-Key decisions that the user has made about testing the feature.
-
-## Out of Scope
-
-The things that are out of scope for this PRD.
-
-## Further Notes
-
-Any further notes about the feature.
+- **{主题}**：{结论，写清原因和什么时候生效，一两句话。}
 ```
 
-## MEMORY.md
+**规则**
 
-`MEMORY.md` holds project memory that survives across sessions. It is durable project memory and nothing else — anything that belongs in `AGENTS.md`, `CONTEXT.md`, `DESIGN.md`, an ADR, or a PRD does not belong here. Read it at the start of a task, and keep it current as durable facts change.
+- **同时满足“有用”和“持久”才记。** 有用是指能直接改变以后的做法，比如用户纠正或确认过的做法、代码里看不出的约束、踩过的坑、外部依赖入口；持久是指以后多个任务都会用到，不只是眼前这一次。拿不准是不是持久的，就当它不是，别记。
+- **写清原因和适用场景。** 每条一两句话，先说结论，再写为什么、什么时候生效，以后遇到边界情况你才能自己判断，不死守字面。带时间限制的写具体日期，别写“下周”这种相对时间。
+- **留意纠正和肯定。** 用户纠正了你的做法，或者明确认可了一个反直觉的做法，值得跨任务复用就记下来。如果对方说了“这次”“暂时”这类限定，只在本轮照做，不要存成长期规则。
+- **不记本机和个人绑定信息。** 这份文件要进仓库共享，不记本机路径、个人习惯或设备相关的信息（除非用户主动要求），也不记跨项目通用的编程规范、临时进度和密钥。
+- **先读再改，只保留现状。** 动笔前先看已有内容，同类条目直接合并、替换或删除，不要留重复项和历史记录。看到旧条目里的警告或限制，先想想前提现在还在不在，不在了直接删。
 
-**Format.**
+### GLOSSARY.md
+
+`GLOSSARY.md` 只做项目业务词汇表，不当需求文档、草稿纸，也不记实现决策。涉及业务概念或命名前先读它；如果项目里没有需要澄清的业务词，就让它空着。
+
+**格式**
 
 ```md
-# Project Memory
+# 术语表
 
-Durable project knowledge not captured elsewhere.
-
-## User-Requested
-
-- **{Topic}**: {A stable, project-scoped fact or preference the user asked to remember.}
-
-## Verified Learnings
-
-- **{Topic}**: {A verified, durable fact that stays useful across future tasks.}
+- **{术语}**：{一两句话，用直白的话说清它是什么。}
 ```
 
-**Rules.**
+**规则**
 
-- **Gate every change.** When the user explicitly asks to add, update, or forget an in-scope memory, make that change directly. If the content belongs elsewhere or is unsafe to store, explain why and propose the appropriate destination instead. For any change you identify yourself, show the exact proposed addition, replacement, or deletion and confirm before editing.
-- **Read before changing.** Read the existing file first, and merge, replace, or delete the matching entry instead of appending a duplicate.
-- **One entry, one fact.** Keep each entry to one or two sentences under a single topic. Update the existing entry when the topic recurs; never stack near-duplicates.
-- **Keep it durable.** Store only what stays useful across sessions. Costly-to-reverse decisions belong in an ADR. Drop transient progress, conversation transcripts, secrets, unverified guesses, and anything easily rediscovered from code or the other docs.
-- **Prune to a snapshot.** Keep the file a current snapshot, not a log: replace or delete stale entries through the change gate above rather than preserving history, and use no timelines, frontmatter, or IDs.
-- **When in doubt, leave it out.**
+- **只收本项目特有、容易叫混的业务词。** 超时、错误类型、工具类这些通用编程概念，项目里用得再多也别写进来。加之前先问自己一句：这是本项目独有的业务概念，还是通用编程概念？只收前者。
+- **定义要简短、直白。** 最多一两句话，说清它“是什么”，不说它“做什么”，也别为了显得专业硬造黑话。
+- **统一叫法。** 同一个概念有好几种叫法时，挑最自然的一个写进来，以后代码和文档都按这个叫。术语多了、自然分成几块时，再加子标题分组。
 
-## DESIGN.md
+### PRD（`docs/prd/<slug>.md`）
 
-The current workspace's visual and interaction direction. Read it before changing UI, and update it when those conventions stably change.
+PRD 放在 `docs/prd/`，只写需求本身，不绑死技术实现。改动功能前先读对应的 PRD，需求范围、用户流程或边界变了就更新；功能下线或文档已经没用时直接删掉。
+
+**格式**
+
+```md
+# {模块或功能名称}
+
+## 问题
+用户遇到了什么问题。
+
+## 期望行为
+用户能看到的核心流程、默认行为、空态与异常表现，以及容易猜错的边界条件。
+
+## 不做什么
+明确排除在范围之外的事。
+```
+
+**规则**
+
+- **按功能模块归并，别越拆越碎。** 小功能直接写进所属模块的 PRD，只有规则复杂、边界独立的功能才单开文件。文件变多变碎时，主动合并精简。
+- **站在用户视角把边界写清。** 全文沿用 `GLOSSARY.md` 里的叫法。说清要解决什么问题、用户看到什么行为、哪些明确不做；把容易猜错的边界和默认行为写具体，别为了求短省掉，但仍不写实现方案。
+
+### ADR（`docs/adr/0001-<slug>.md`）
+
+ADR 放在 `docs/adr/`，按顺序编号（`0001-slug.md`、`0002-slug.md`），新建时扫描已有最大编号加 1。改动相关模块前先读涉及它的 ADR，这类决策有变化时新增或更新。
+
+**格式**
+
+```md
+# {决策短标题}
+
+{1–3 句话：背景是什么、决定了什么、为什么这么选；有明显代价或限制时顺带说明。}
+```
+
+一篇 ADR 有一段话就够了，目的是记下“做了这个决定”和“为什么”，不是填满章节。确有价值时再补状态（`提议中 | 已采纳 | 已废弃 | 已被 ADR-NNNN 替代`）或备选方案。
+
+**什么时候写**
+
+必须同时满足三条才写：**难反悔**（以后想改代价很高）、**没上下文看不懂**（后面的人会纳闷为什么这么做）、**真做过权衡**（确实有别的合理方案）。普通功能实现和容易替换的工具选型跳过，只记整体架构、换起来代价大的核心选型、外部硬约束、有意偏离常规的做法，或容易被反复重提的否决方案。
+
+### DESIGN.md
+
+记当前项目的视觉和交互约定，把关键展示结构、状态反馈和关键视觉数值（如色值、尺寸）写具体，让接手的人不必靠猜。改动界面或交互前先读它，约定稳定变化时更新；没有用户界面或交互输出时留空。
 
 <!-- agdocs:end -->

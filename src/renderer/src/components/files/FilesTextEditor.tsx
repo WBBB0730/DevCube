@@ -1,6 +1,6 @@
-// Files 的文本正文（docs/prd/files-tab.md「编辑器」）：工具栏 + 服务器的保存栏 + CodeMirror 编辑器，
+// Files 的文本正文（docs/prd/files.md「编辑器」）：工具栏 + 服务器的保存栏 + CodeMirror 编辑器，
 // Markdown / SVG / CSV 可切成预览。同一个文件在两栏各开一个时，经 EditorDocSync 互相转发改动
-// （docs/prd/files-editor-tabs.md「同一文件两栏」）。
+// （docs/prd/files.md「同一文件两栏」）。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'

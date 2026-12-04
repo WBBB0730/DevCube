@@ -1,4 +1,4 @@
-// 服务器的 Status Tab 正文（见 docs/prd/server-status.md）：每台服务器常驻一个，切走仅隐藏。
+// 服务器的 Status Tab 正文（见 docs/prd/server.md）：每台服务器常驻一个，切走仅隐藏。
 // 连上后主进程每 2 秒推一次状态（含最近 5 分钟的曲线），不管 Tab 是否可见；系统卡底部可手动断开。
 // 上半部分四张卡（CPU / 内存 / 系统盘 / 网络）固定两列、分两行，各带自己的曲线；下半部分左进程、右系统信息。
 import { useState } from 'react'

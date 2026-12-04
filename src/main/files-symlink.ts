@@ -1,5 +1,5 @@
-// 本机 Files 的符号链接处理（docs/prd/symlinks.md，ADR-0059）：列目录时按目标的类型显示并给出指向，
-// 打开断链时报「链接目标不存在」，移动 / 复制按真实路径判断是否落进自己里面。用户的文件，用 original-fs（ADR-0051）。
+// 本机 Files 的符号链接处理（docs/prd/files.md，ADR-0043）：列目录时按目标的类型显示并给出指向，
+// 打开断链时报「链接目标不存在」，移动 / 复制按真实路径判断是否落进自己里面。用户的文件，用 original-fs（ADR-0035）。
 import type { Stats } from 'node:fs'
 import { promises as fs } from 'original-fs'
 import { normalizePath, remapPathPrefix } from '../shared/files-path'
@@ -83,7 +83,7 @@ export async function statTarget(sys: string): Promise<Stats> {
 
 /**
  * 按真实路径看，destSys 是不是 sourceSys 自身或在它里面（sourceSys 是文件夹、不是链接时）：经符号链接把文件夹
- * 移动 / 复制进它自己里面，路径上看不出来（ADR-0059）。链接本身移动 / 复制的是链接，不算；取不到真实路径时不算。
+ * 移动 / 复制进它自己里面，路径上看不出来（ADR-0043）。链接本身移动 / 复制的是链接，不算；取不到真实路径时不算。
  */
 export async function realSelfOrInside(sourceSys: string, destSys: string): Promise<boolean> {
   const st = await fs.lstat(sourceSys).catch(() => null)

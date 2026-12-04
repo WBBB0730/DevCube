@@ -9,7 +9,7 @@
 // 通道的订阅；主工作树与子模块的 gitdir 就在监听根内，不需要。
 // 项目里任一仓库有写动作排队 / 执行中（含余震）时，到点的通知挂起不发，转闲后补发一次——
 // 不与动作抢锁，也不丢动作期间的外部变化。
-// Files 经符号链接列到监听根以外的目录时，另起只驱动 files 通道的监听（linked-dir-watch，ADR-0059）。
+// Files 经符号链接列到监听根以外的目录时，另起只驱动 files 通道的监听（linked-dir-watch，ADR-0043）。
 
 import { promises as fs } from 'original-fs'
 import { wslDistroOf } from '../shared/wsl-path'
@@ -101,7 +101,7 @@ async function disposeEntry(projectPath: string, entry: ProjectWatcherEntry): Pr
 
 /** 工作区路径里有没被忽略的：git check-ignore 在仓库根跑（路径相对它）。 */
 async function hasUnignored(repoRoot: string, paths: string[]): Promise<boolean> {
-  // -z 只能配合 --stdin（ADR-0009）：路径经标准输入传入。分隔符统一为 `/`：WSL 仓库的 git 在发行版里执行，
+  // -z 只能配合 --stdin：路径经标准输入传入。分隔符统一为 `/`：WSL 仓库的 git 在发行版里执行，
   // 只认 `/`（Windows 版 git 两种都认）
   const input = paths.map(toSlashPath).join('\0') + '\0'
   const result = await execGit(

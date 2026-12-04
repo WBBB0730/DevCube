@@ -1,5 +1,5 @@
-// 在目录下跑 rg（文件名索引与内容搜索共用，ADR-0027）：WSL 项目在它的发行版里跑随包带的 Linux 版 rg
-// （ADR-0055，Windows 版 rg 隔着文件共享扫太慢），其余用 @vscode/ripgrep 的本机 rg。两者的输出都是相对路径。
+// 在目录下跑 rg（文件名索引与内容搜索共用，ADR-0016）：WSL 项目在它的发行版里跑随包带的 Linux 版 rg
+// （ADR-0039，Windows 版 rg 隔着文件共享扫太慢），其余用 @vscode/ripgrep 的本机 rg。两者的输出都是相对路径。
 import { spawn } from 'node:child_process'
 import { rgPath } from '@vscode/ripgrep'
 import { wslToLinuxPath } from '../shared/wsl-path'
