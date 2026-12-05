@@ -133,8 +133,12 @@ export function GitCommitDetails({
       ) : (
         <div className="min-h-0 flex-1">
           <ResizablePanelGroup {...split.groupProps}>
-            {/* 左栏：摘要（整栏可选中复制）；提交面板模式换成提交表单 */}
-            <ResizablePanel {...split.panelProps} className="select-text px-3 py-2">
+            {/* 左栏：摘要（整栏可选中复制），整栏随内容滚动；提交面板模式换成提交表单 */}
+            <ResizablePanel
+              {...split.panelProps}
+              className="select-text px-3 py-2"
+              style={{ overflow: 'auto' }}
+            >
               {isCommitPanel ? (
                 <CommitForm repoPath={repoPath} />
               ) : (
@@ -152,11 +156,11 @@ export function GitCommitDetails({
             {/* 两种文件树都用 StickyTree 的嵌套 sticky 逐级吸顶（目录头随滚动钉在容器顶），并按可见区间开窗：
               两者都自持滚动容器（h-full overflow-auto，开窗按它取可见区间），此处只给高度约束。 */}
             {isCommitPanel ? (
-              <ResizablePanel style={{ overflow: 'hidden' }}>
+              <ResizablePanel>
                 <UncommittedFileSections repoPath={repoPath} />
               </ResizablePanel>
             ) : (
-              <ResizablePanel style={{ overflow: 'hidden' }}>
+              <ResizablePanel>
                 <FileTreePane
                   key={`${exp.hash}|${exp.compareWith ?? ''}`}
                   repoPath={repoPath}

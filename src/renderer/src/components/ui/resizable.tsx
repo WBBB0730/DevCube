@@ -14,8 +14,13 @@ function ResizablePanelGroup(props: ResizablePrimitive.GroupProps): React.JSX.El
   return <ResizablePrimitive.Group resizeTargetMinimumSize={HIT_TARGET} {...props} />
 }
 
-function ResizablePanel(props: ResizablePrimitive.PanelProps): React.JSX.Element {
-  return <ResizablePrimitive.Panel {...props} />
+/**
+ * 面板：内容区默认 overflow: clip（库默认 auto，overflow 是它唯一允许覆盖的内联样式）。面板只管尺寸，滚动由面板里的
+ * 内容自己承担；外框若可滚，内容里任何溢出（如 xterm 故意不裁剪的辅助元素）都会让滚轮滚到底后把整栏连 Tab 栏一起带走，
+ * 聚焦与 scrollIntoView 也会滚它——clip 不是滚动容器，这些都滚不动。内容确要整块滚动的面板显式传 overflow: auto。
+ */
+function ResizablePanel({ style, ...props }: ResizablePrimitive.PanelProps): React.JSX.Element {
+  return <ResizablePrimitive.Panel style={{ overflow: 'clip', ...style }} {...props} />
 }
 
 /** 分隔线：横排的面板组里是竖线（aria-orientation=vertical），竖排的是横线 */
